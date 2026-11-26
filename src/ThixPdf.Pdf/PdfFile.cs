@@ -133,13 +133,27 @@ public sealed unsafe partial class PdfFile : IDisposable
         }
     }
 
-    /// <summary>Number of digital signatures in the document.</summary>
+    /// <summary>
+    /// Number of digital signatures in the document: signature fields that carry a signature (PDFium also counts empty signature fields – a form
+    /// with a field "Unterschrift" that nobody signed yet is not signed).
+    /// </summary>
     public int SignatureCount
     {
         get
         {
             using var scope = Enter();
-            return Math.Max(0, PdfiumNative.FPDF_GetSignatureCount(_document));
+            var count = Math.Max(0, PdfiumNative.FPDF_GetSignatureCount(_document));
+            var signed = 0;
+            for (var i = 0; i < count; i++)
+            {
+                var signature = PdfiumNative.FPDF_GetSignatureObject(_document, i);
+                if (signature != 0 && HasSignatureContents(signature))
+                {
+                    signed++;
+                }
+            }
+
+            return signed;
         }
     }
 

@@ -48,6 +48,9 @@ public static class MarkupPalette
         ("Orange", "#E8710A"),
     ];
 
+    /// <summary>The colour of new text (text frames, header and footer): the black of the ink palette.</summary>
+    public const string Text = "#151515";
+
     /// <summary>The colour of a new note (sticky note yellow).</summary>
     public const string Note = "#FFD33D";
 

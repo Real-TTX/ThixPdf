@@ -22,6 +22,11 @@ Entscheidungen:
 
 ## 2. Stand 0.1
 
+Seit 26.11.2026 (nach Rückmeldung: „Sollte sich beim Erstellen auch wie Word anfühlen“): **Elemente** – Textrahmen mit Absätzen und Formatierung,
+Bilder, Wasserzeichen, Kopf- und Fußzeile bleiben bearbeitbar (markierter Seiteninhalt), Formularfelder werden per Klick eingefügt und im Tab
+Formular verschoben, in der Größe geändert, dupliziert und in ihren Eigenschaften geändert; Menüband „Einfügen“ wie in Word. ThixPdf steht im
+Katalog des ThixLaunchers und auf thixapps.de/apps/pdf.
+
 Fertig: alles aus der Funktionstabelle der README – Ansehen, Kommentieren, Ausfüllen, Signieren (gezeichnet, getippt, Bild, digital),
 Formulare erstellen, Bearbeiten (Text, Bild, Schwärzen, Wasserzeichen, Seitenzahlen), Seitenwerkzeuge, Erstellen, Kennwort, Drucken,
 Exportieren, ThixDrive, Abgleich von Signaturen und Stempeln, Infobereich, Autostart, Setup, Updates, CI.
@@ -30,7 +35,9 @@ Exportieren, ThixDrive, Abgleich von Signaturen und Stempeln, Infobereich, Autos
 
 | Thema | Was fehlt | Idee |
 |---|---|---|
-| Vorhandenen Text ändern | Nur „Text hinzufügen“ und „Schwärzen“; bestehende Textobjekte lassen sich nicht direkt umschreiben | Textobjekt wählen, löschen und mit gleicher Position/Größe neu setzen (Schrift ggf. Ersatz) |
+| Fremden Text ändern | Was ThixPdf einfügt, bleibt bearbeitbar (Elemente); Text und Bilder, die andere Programme geschrieben haben, lassen sich nur schwärzen | Textobjekte und Bilder der Seite als Elemente anbieten (verschieben, löschen; Text mit Ersatzschrift neu setzen) |
+| Fließtext über Seiten | Textrahmen laufen nicht auf die nächste Seite weiter (Entscheidung 26.11.2026: erst Textrahmen) | Verkettete Rahmen: der Rest eines Rahmens fließt in einen Rahmen der nächsten Seite, neue Seiten nach Bedarf |
+| Textrahmen über Bildern | Beim Schreiben deckt der Rahmen seine Fläche ab (Papier oder Füllung) – darunterliegender Inhalt ist kurz verdeckt | Die Seite ohne das Element rendern, solange es bearbeitet wird |
 | Lesezeichen bearbeiten | Lesezeichen werden angezeigt, nicht angelegt | PDFsharp `PdfOutline` |
 | Seiten per Ziehen umsortieren | Umsortieren über „Nach vorne/hinten“ | Drag & Drop in den Miniaturen |
 | OCR | Gescannte PDFs haben keinen Text | Windows.Media.Ocr / Apple Vision, Text als unsichtbare Ebene |
@@ -38,6 +45,5 @@ Exportieren, ThixDrive, Abgleich von Signaturen und Stempeln, Infobereich, Autos
 | Komprimieren | Keine Bildverkleinerung | Bilder über PDFium lesen, mit Skia neu kodieren |
 | XFA-Formulare | Werden angezeigt (Vordergrund), nicht ausgefüllt | PDFium mit XFA-Build |
 | Vergleich | Kein Vergleich zweier PDFs | Text je Seite vergleichen |
-| ThixLauncher | ThixPdf steht noch nicht im Katalog | Eintrag `thixpdf` mit `branding/png/launcher-thixpdf.png` im Repository ThixLauncher |
 | Englisch | Oberfläche nur Deutsch (DESK-08) | Ressourcen wie die anderen Thix-Apps |
 | macOS | In CI gebaut und getestet, nicht von Hand auf einem Mac geprüft | Druck über CUPS, Dateizuordnung, Schlüsselbund ausprobieren |

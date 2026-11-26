@@ -105,7 +105,7 @@ public static class PdfCommands
         Markup(PdfCommandIds.StrikeOut, "Durchstreichen", "strikethrough", EditorTool.StrikeOut, ["streichen", "löschen"]);
         Markup(PdfCommandIds.Squiggly, "Wellenlinie", "waves", EditorTool.Squiggly, ["wellig", "korrektur"]);
         Tool(PdfCommandIds.Note, "Notiz", "sticky-note", EditorTool.Note, "Eine Haftnotiz mit Text an eine Stelle heften.", ["kommentar", "haftnotiz", "anmerkung"]);
-        Tool(PdfCommandIds.TextBox, "Textfeld", "text-box", EditorTool.TextBox, "Einen Kommentar als Text auf die Seite schreiben.", ["text", "kommentar", "schreiben"]);
+        Tool(PdfCommandIds.TextBox, "Textkommentar", "text-box", EditorTool.TextBox, "Einen Kommentar als Text auf die Seite schreiben (ein Kommentar, kein Seiteninhalt).", ["text", "kommentar", "schreiben", "textfeld"]);
         Tool(PdfCommandIds.Ink, "Freihand", "pen-line", EditorTool.Ink, "Mit Maus oder Stift auf die Seite zeichnen.", ["zeichnen", "stift", "malen"]);
         Tool(PdfCommandIds.Rectangle, "Rechteck", "square", EditorTool.Rectangle, "Ein Rechteck aufziehen.", ["form", "kasten"]);
         Tool(PdfCommandIds.Ellipse, "Ellipse", "circle", EditorTool.Ellipse, "Einen Kreis oder eine Ellipse aufziehen.", ["kreis", "form"]);
@@ -117,8 +117,8 @@ public static class PdfCommands
         Tool(PdfCommandIds.Check, "Häkchen", "check", EditorTool.Check, "Ein Häkchen setzen (für Formulare ohne Felder).", ["ankreuzen", "haken"]);
         Tool(PdfCommandIds.Cross, "Kreuz", "x", EditorTool.Cross, "Ein Kreuz setzen.", ["ankreuzen", "x"]);
         Tool(PdfCommandIds.Date, "Datum", "calendar", EditorTool.Date, "Das heutige Datum hinschreiben.", ["heute", "datum"]);
-        Tool(PdfCommandIds.AddText, "Text hinzufügen", "type", EditorTool.AddText, "Text fest in die Seite schreiben.", ["schreiben", "bearbeiten", "text"]);
-        Tool(PdfCommandIds.Image, "Bild", "image", EditorTool.Image, "Ein Bild (PNG, JPEG) auf die Seite setzen.", ["foto", "logo", "grafik"]);
+        Tool(PdfCommandIds.AddText, "Text", "type", EditorTool.AddText, "Einen Textrahmen auf die Seite setzen: klicken und schreiben – mit Absätzen und Formatierung wie in Word, später verschieb- und änderbar.", ["schreiben", "textrahmen", "textfeld", "absatz", "text hinzufügen"]);
+        Tool(PdfCommandIds.Image, "Bild", "image", EditorTool.Image, "Ein Bild (PNG, JPEG) auf die Seite setzen – danach verschieben, in der Größe ändern, ersetzen.", ["foto", "logo", "grafik"]);
         Tool(PdfCommandIds.Redact, "Schwärzen", "eye-off", EditorTool.Redact, "Inhalt endgültig entfernen und schwarz abdecken.", ["zensieren", "abdecken", "datenschutz", "entfernen"]);
         Tool(PdfCommandIds.Crop, "Zuschneiden", "crop", EditorTool.Crop, "Den sichtbaren Bereich der Seiten festlegen.", ["beschneiden", "ränder"]);
         Tool(PdfCommandIds.FieldText, "Textfeld", "text-cursor-input", EditorTool.FieldText, "Ein Formularfeld für eine Zeile Text anlegen.", ["formular", "eingabe", "feld"]);
@@ -193,12 +193,12 @@ public static class PdfCommands
             CanExecute = () => E()?.TextSelection is not null,
             YieldsToTextField = true,
         });
-        commands.Add(new AppCommand(PdfCommandIds.DeleteAnnotation, "Löschen", () => E()?.DeleteSelectedAnnotation())
+        commands.Add(new AppCommand(PdfCommandIds.DeleteAnnotation, "Löschen", () => E()?.DeleteSelection())
         {
             Icon = "trash",
-            Description = "Löscht den ausgewählten Kommentar, Stempel oder die Signatur.",
-            Keywords = ["entfernen", "kommentar löschen"],
-            CanExecute = () => E()?.SelectedAnnotation is not null,
+            Description = "Löscht den ausgewählten Kommentar, Stempel, Textrahmen, das Bild oder das Formularfeld.",
+            Keywords = ["entfernen", "kommentar löschen", "feld löschen", "bild löschen"],
+            CanExecute = () => E()?.HasSelection == true,
         });
         commands.Add(new AppCommand(PdfCommandIds.EditAnnotation, "Text bearbeiten", () =>
         {
@@ -313,16 +313,16 @@ public static class PdfCommands
             Description = "Kommentare und Formularfelder fest in die Seiten übernehmen.",
             Keywords = ["festschreiben", "einbrennen", "abschließen"],
         });
-        commands.Add(new AppCommand(PdfCommandIds.Watermark, "Wasserzeichen", () => E()?.AddWatermarkAsync() ?? Task.CompletedTask)
+        commands.Add(new AppCommand(PdfCommandIds.Watermark, "Wasserzeichen", () => E()?.EditWatermarkAsync() ?? Task.CompletedTask)
         {
             Icon = "fill",
-            Description = "Einen schrägen Text über die Seiten legen (VERTRAULICH, ENTWURF …).",
+            Description = "Einen schrägen Text über die Seiten legen (VERTRAULICH, ENTWURF …) – oder das vorhandene ändern oder entfernen.",
             Keywords = ["hintergrund", "vertraulich", "entwurf"],
         });
         commands.Add(new AppCommand(PdfCommandIds.PageNumbers, "Seitenzahlen", () => E()?.AddPageNumbersAsync() ?? Task.CompletedTask)
         {
             Icon = "page-number",
-            Description = "Seitenzahlen in die Kopf- oder Fußzeile schreiben.",
+            Description = "Seitenzahlen in die Kopf- oder Fußzeile schreiben – sie zählen mit, wenn Seiten dazukommen oder wegfallen.",
             Keywords = ["nummerieren", "paginierung", "fußzeile"],
         });
         commands.Add(new AppCommand(PdfCommandIds.Properties, "Eigenschaften", () => E()?.EditPropertiesAsync() ?? Task.CompletedTask)
@@ -354,6 +354,8 @@ public static class PdfCommands
             Keywords = ["drucker", "ausdrucken"],
             CanExecute = () => !PrintService.IsDisabled,
         });
+
+        PdfDesignCommands.Add(window);
 
         bool HasPages() => E()?.Document.PageCount > 0;
 

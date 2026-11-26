@@ -128,7 +128,6 @@ public static partial class PdfDocumentTools
 
         var flags = (field.IsReadOnly ? FlagReadOnly : 0) | (field.IsRequired ? FlagRequired : 0);
         var multiline = field.Kind == PdfNewFieldKind.MultilineText;
-        var fontSize = field.FontSize > 0 ? field.FontSize : FieldAppearances.AutoFontSize(context.Height, multiline);
         var defaultAppearance = $"/Helv {FieldAppearances.F(Math.Max(0, field.FontSize))} Tf 0 g";
         var value = field.DefaultValue ?? string.Empty;
         string? normal = null;
@@ -152,7 +151,7 @@ public static partial class PdfDocumentTools
                     widget.Elements["/DV"] = PdfSharpBridge.Text(value);
                 }
 
-                normal = FieldAppearances.TextField(context.Width, context.Height, value, fontSize, multiline);
+                normal = NormalAppearance(new FieldLook(field.Kind, value, field.FontSize), context.Width, context.Height);
                 break;
 
             case PdfNewFieldKind.ComboBox:
@@ -180,9 +179,7 @@ public static partial class PdfDocumentTools
                     widget.Elements["/I"] = new PdfArray(document, new PdfInteger(selected));
                 }
 
-                normal = isCombo
-                    ? FieldAppearances.TextField(context.Width, context.Height, selected >= 0 || field.IsEditable ? value : string.Empty, fontSize, false)
-                    : FieldAppearances.ListBox(context.Width, context.Height, field.Options, selected, field.FontSize > 0 ? field.FontSize : 10);
+                normal = NormalAppearance(new FieldLook(field.Kind, value, field.FontSize, field.Options, selected, field.IsEditable), context.Width, context.Height);
                 break;
 
             case PdfNewFieldKind.CheckBox:
@@ -197,7 +194,7 @@ public static partial class PdfDocumentTools
 
             case PdfNewFieldKind.Signature:
                 widget.Elements["/FT"] = new PdfName("/Sig");
-                normal = FieldAppearances.Border(context.Width, context.Height);
+                normal = NormalAppearance(new FieldLook(field.Kind, string.Empty, 0), context.Width, context.Height);
                 break;
 
             case PdfNewFieldKind.PushButton:
@@ -205,7 +202,7 @@ public static partial class PdfDocumentTools
                 flags |= FlagPushButton;
                 widget.Elements["/DA"] = new PdfString(defaultAppearance);
                 SetCharacteristics(context, widget, value);
-                normal = FieldAppearances.PushButton(context.Width, context.Height, value, field.FontSize > 0 ? field.FontSize : Math.Clamp((context.Height - 4) * 0.6, 4, 12));
+                normal = NormalAppearance(new FieldLook(field.Kind, value, field.FontSize), context.Width, context.Height);
                 break;
 
             default:
@@ -350,10 +347,15 @@ public static partial class PdfDocumentTools
 
     private static void SetOnOffAppearance(FieldContext context, PdfDictionary widget, string onState, string onContent, string offContent)
     {
-        var document = context.Document;
+        SetOnOffAppearance(context.Document, context.AcroForm, widget, context.Width, context.Height, context.Geometry.QuarterTurns, onState, onContent, offContent);
+    }
+
+    private static void SetOnOffAppearance(PdfDocument document, PdfDictionary acroForm, PdfDictionary widget, double width, double height, int quarterTurns,
+        string onState, string onContent, string offContent)
+    {
         var states = new PdfDictionary(document);
-        states.Elements[onState] = CreateAppearanceStream(context, onContent).Reference;
-        states.Elements["/Off"] = CreateAppearanceStream(context, offContent).Reference;
+        states.Elements[onState] = CreateAppearanceStream(document, acroForm, width, height, quarterTurns, onContent).Reference;
+        states.Elements["/Off"] = CreateAppearanceStream(document, acroForm, width, height, quarterTurns, offContent).Reference;
         var appearance = new PdfDictionary(document);
         appearance.Elements["/N"] = states;
         widget.Elements["/AP"] = appearance;
@@ -362,13 +364,18 @@ public static partial class PdfDocumentTools
     /// <summary>A form XObject with BBox = field size as the reader sees it, rotated with the page rotation.</summary>
     private static PdfDictionary CreateAppearanceStream(FieldContext context, string content)
     {
-        var document = context.Document;
+        return CreateAppearanceStream(context.Document, context.AcroForm, context.Width, context.Height, context.Geometry.QuarterTurns, content);
+    }
+
+    /// <summary>A form XObject with BBox = <paramref name="width"/> × <paramref name="height"/>, turned by quarter turns (the widget's /MK /R).</summary>
+    private static PdfDictionary CreateAppearanceStream(PdfDocument document, PdfDictionary acroForm, double width, double height, int quarterTurns, string content)
+    {
         var stream = new PdfDictionary(document);
         document.Internals.AddObject(stream);
         stream.Elements["/Type"] = new PdfName("/XObject");
         stream.Elements["/Subtype"] = new PdfName("/Form");
-        stream.Elements["/BBox"] = new PdfArray(document, new PdfReal(0), new PdfReal(0), new PdfReal(context.Width), new PdfReal(context.Height));
-        var matrix = (context.Geometry.QuarterTurns) switch
+        stream.Elements["/BBox"] = new PdfArray(document, new PdfReal(0), new PdfReal(0), new PdfReal(width), new PdfReal(height));
+        var matrix = (((quarterTurns % 4) + 4) % 4) switch
         {
             1 => new[] { 0, 1, -1, 0 },
             2 => new[] { -1, 0, 0, -1 },
@@ -381,10 +388,32 @@ public static partial class PdfDocumentTools
         }
 
         var resources = new PdfDictionary(document);
-        resources.Elements["/Font"] = GetFontResources(context.AcroForm);
+        resources.Elements["/Font"] = GetFontResources(acroForm);
         stream.Elements["/Resources"] = resources;
         stream.CreateStream(Encoding.ASCII.GetBytes(content));
         return stream;
+    }
+
+    /// <summary>How a field looks apart from its place: what <see cref="NormalAppearance"/> draws.</summary>
+    private sealed record FieldLook(PdfNewFieldKind Kind, string Value, double FontSize, IReadOnlyList<string>? Options = null, int SelectedIndex = -1, bool IsEditable = false);
+
+    /// <summary>
+    /// The normal appearance of text fields, combo and list boxes, signature fields and push buttons (check boxes and radio buttons have on/off
+    /// states). One drawing for new, moved and changed fields.
+    /// </summary>
+    private static string? NormalAppearance(FieldLook look, double width, double height)
+    {
+        var multiline = look.Kind == PdfNewFieldKind.MultilineText;
+        var fontSize = look.FontSize > 0 ? look.FontSize : FieldAppearances.AutoFontSize(height, multiline);
+        return look.Kind switch
+        {
+            PdfNewFieldKind.Text or PdfNewFieldKind.MultilineText => FieldAppearances.TextField(width, height, look.Value, fontSize, multiline),
+            PdfNewFieldKind.ComboBox => FieldAppearances.TextField(width, height, look.SelectedIndex >= 0 || look.IsEditable ? look.Value : string.Empty, fontSize, false),
+            PdfNewFieldKind.ListBox => FieldAppearances.ListBox(width, height, look.Options ?? [], look.SelectedIndex, look.FontSize > 0 ? look.FontSize : 10),
+            PdfNewFieldKind.Signature => FieldAppearances.Border(width, height),
+            PdfNewFieldKind.PushButton => FieldAppearances.PushButton(width, height, look.Value, look.FontSize > 0 ? look.FontSize : Math.Clamp((height - 4) * 0.6, 4, 12)),
+            _ => null,
+        };
     }
 
     // AcroForm plumbing -------------------------------------------------------------------

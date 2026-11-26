@@ -86,7 +86,9 @@ public sealed class PdfDocument : AppDocument, IDisposable
 
     /// <summary>
     /// One change of the document, one undo step: <paramref name="change"/> runs on the live document; <paramref name="pages"/> are the pages it
-    /// touched (null: all), <paramref name="structure"/> whether pages came, went, moved or turned. A failing change leaves the document as it was.
+    /// touched (null: all), <paramref name="structure"/> whether pages came, went, moved or turned. After a change of the structure the watermark
+    /// and header/footer follow the pages (page numbers counted anew, "every page" ones onto new pages) in the same step, like in Word. A failing
+    /// change leaves the document as it was.
     /// </summary>
     public void Edit(string description, Action<PdfFile> change, IReadOnlyList<int>? pages = null, bool structure = false)
     {
@@ -94,6 +96,11 @@ public sealed class PdfDocument : AppDocument, IDisposable
         try
         {
             change(_file);
+            if (structure)
+            {
+                _file.RefreshDecorations();
+                pages = null;
+            }
         }
         catch
         {

@@ -36,6 +36,26 @@ public static class PdfSelfTest
             Ensure(again.GetAnnotations(0).Any(annotation => annotation.Kind == PdfAnnotationKind.Underline), "the underline did not survive a save");
         }
 
+        // elements: a text frame with two looks, the watermark and the page numbers stay editable across a save (their settings are JSON in the page)
+        var frame = new PdfTextFrame
+        {
+            Paragraphs =
+            [
+                new PdfParagraph { Runs = [new PdfTextRun("Selbsttest ", PdfTextStyle.Default), new PdfTextRun("fett", PdfTextStyle.Default with { Bold = true })] },
+                new PdfParagraph { Runs = [new PdfTextRun("Punkt", PdfTextStyle.Default)], List = PdfListStyle.Bullet },
+            ],
+        };
+        var frameId = file.AddTextFrame(1, new PdfRect(72, 640, 300, 30), frame);
+        file.SetWatermark(new PdfWatermark { Text = "SELBSTTEST" });
+        file.SetHeaderFooter(new PdfHeaderFooter { FooterCenter = "Blatt {page} von {pages}" });
+        using (var again = PdfFile.Open(file.Save()))
+        {
+            Ensure(again.GetTextFrame(1, frameId).Paragraphs is [{ Runs: [_, { Style.Bold: true }] }, { List: PdfListStyle.Bullet }], "the text frame lost its looks across a save");
+            Ensure(again.GetWatermark()?.Text == "SELBSTTEST", "the watermark was not found again");
+            Ensure(again.GetText(1).Text.Contains("Blatt 2 von 2", StringComparison.Ordinal), "the page numbers are missing");
+            Ensure(PdfTextFrameLayout.Create(frame, 300).Lines.Count == 2, "the text frame was not laid out");
+        }
+
         const string password = "Selbsttest-Kennwort";
         var encrypted = PdfDocumentTools.Encrypt(bytes, password, null, PdfPermissions.All);
         Ensure(Throws<PdfPasswordException>(() => PdfFile.Open(encrypted).Dispose()), "the protected PDF opened without its password");

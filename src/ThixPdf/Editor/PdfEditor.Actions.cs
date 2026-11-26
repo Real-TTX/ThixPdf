@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Platform.Storage;
 using ThixPdf.Controls;
 using ThixPdf.Core.Business;
 using ThixPdf.Core.Infrastructure;
@@ -127,39 +126,6 @@ public sealed partial class PdfEditor
         Edit(isCheck ? "Häkchen" : "Kreuz", file => file.AddInk(page, strokes, ToPdfColor(color), 1.8, Author), [page]);
     }
 
-    /// <summary>Ein Bild: chosen in the system's dialog, placed at its natural size (at most half the page wide), movable like a stamp.</summary>
-    private async Task PlaceImageAsync(int page, PdfPoint point)
-    {
-        var files = await _window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = "Bild einfügen",
-            AllowMultiple = false,
-            FileTypeFilter = [new FilePickerFileType("Bilder") { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp"] }],
-        });
-        if (files.Count == 0 || files[0].TryGetLocalPath() is not { } path)
-        {
-            return;
-        }
-
-        try
-        {
-            var image = PdfImage.FromEncoded(await File.ReadAllBytesAsync(path));
-            var info = Document.PageInfo(page);
-            var width = Math.Min(image.Width * 72 / Math.Max(72, image.DpiX), info.Width / 2);
-            var height = width * image.Height / Math.Max(1, image.Width);
-            var rect = ClampToPage(page, new PdfRect(point.X - width / 2, point.Y - height / 2, width, height));
-            if (Edit("Bild einfügen", file => file.AddImageStamp(page, rect, image, PdfStampKind.Image, Path.GetFileName(path), Author), [page]))
-            {
-                SelectLastAnnotation(page);
-                Tool = EditorTool.Select;
-            }
-        }
-        catch (Exception exception) when (exception is PdfException or IOException)
-        {
-            _window.ShowMessage($"Das Bild lässt sich nicht einfügen: {exception.Message}", InfoSeverity.Error, isClosable: true);
-        }
-    }
-
     private void SelectLastAnnotation(int page)
     {
         if (Annotations(page).LastOrDefault() is { } last)
@@ -217,17 +183,6 @@ public sealed partial class PdfEditor
     /// <summary>All field names of the document (for unique names).</summary>
     public IReadOnlyList<string> FieldNames() =>
         [.. Enumerable.Range(0, Document.PageCount).SelectMany(FormFields).Select(field => field.Name).Distinct(StringComparer.Ordinal)];
-
-    private async Task CreateFieldAsync(int page, PdfRect rect, EditorTool tool)
-    {
-        var kind = FieldKindOf(tool);
-        var names = FieldNames();
-        await PdfDialogs.FieldAsync(_window, kind, names, settings =>
-        {
-            var field = PdfToolService.ToNewField(settings, page, rect, names);
-            return Transform(PdfDialogs.FieldTitle(kind), bytes => PdfDocumentTools.AddFormField(bytes, field));
-        });
-    }
 
     /// <summary>Deletes the form field under the selection of the side bar (Formular › Feld löschen).</summary>
     public async Task RemoveFieldAsync(string name)

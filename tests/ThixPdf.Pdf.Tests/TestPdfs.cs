@@ -10,7 +10,7 @@ internal static class TestPdfs
     public const double A4Height = 842;
 
     /// <summary>A page description. Content uses the font /F1 (Helvetica, WinAnsi) and may call /Fm1 Do.</summary>
-    public sealed record Page(double[] MediaBox, string Content = "", double[]? CropBox = null, int Rotate = 0, string? FormContent = null);
+    public sealed record Page(double[] MediaBox, string Content = "", double[]? CropBox = null, int Rotate = 0, string? FormContent = null, string ExtraResources = "");
 
     public static Page A4(string content = "", int rotate = 0) => new([0, 0, A4Width, A4Height], content, null, rotate);
 
@@ -62,7 +62,7 @@ internal static class TestPdfs
             objects[contentId - 1] = Stream(string.Empty, page.Content);
             var crop = page.CropBox is null ? string.Empty : $" /CropBox {Array(page.CropBox)}";
             var rotate = page.Rotate == 0 ? string.Empty : $" /Rotate {page.Rotate}";
-            objects[pageId - 1] = $"<< /Type /Page /Parent {pagesNode} 0 R /MediaBox {Array(page.MediaBox)}{crop}{rotate} /Resources << /Font << /F1 {font} 0 R >>{xobject} >> /Contents {contentId} 0 R ANNOTS{pageId}# >>";
+            objects[pageId - 1] = $"<< /Type /Page /Parent {pagesNode} 0 R /MediaBox {Array(page.MediaBox)}{crop}{rotate} /Resources << /Font << /F1 {font} 0 R >>{xobject} {page.ExtraResources} >> /Contents {contentId} 0 R ANNOTS{pageId}# >>";
         }
 
         var outline = string.Empty;

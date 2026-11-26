@@ -63,6 +63,16 @@ internal struct FsMatrix
     public float D;
     public float E;
     public float F;
+
+    public FsMatrix(float a, float b, float c, float d, float e, float f)
+    {
+        A = a;
+        B = b;
+        C = c;
+        D = d;
+        E = e;
+        F = f;
+    }
 }
 
 /// <summary>FPDF_LIBRARY_CONFIG (version 2).</summary>

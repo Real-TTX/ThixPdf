@@ -199,6 +199,7 @@ public sealed unsafe partial class PdfFile
     {
         CloseAllPages();
         _geometryCache.Clear();
+        _decorationState = null;
     }
 }
 

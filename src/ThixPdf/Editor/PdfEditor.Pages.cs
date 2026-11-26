@@ -2,6 +2,7 @@ using Avalonia.Platform.Storage;
 using ThixPdf.Controls;
 using ThixPdf.Core.Business;
 using ThixPdf.Core.Infrastructure;
+using ThixPdf.Core.Models;
 using ThixPdf.Dialogs;
 using ThixPdf.Pdf;
 
@@ -187,28 +188,93 @@ public sealed partial class PdfEditor
         }
     }
 
-    public async Task AddWatermarkAsync()
+    // ===== Page design: watermark, header and footer (kept editable) =====
+
+    private (PdfWatermark? Watermark, bool OtherWatermark, PdfHeaderFooter? HeaderFooter)? _design;
+
+    /// <summary>The document's watermark and header/footer (read once per state).</summary>
+    private (PdfWatermark? Watermark, bool OtherWatermark, PdfHeaderFooter? HeaderFooter) Design() =>
+        _design ??= (Safe(() => Document.File.GetWatermark(), null), Safe(() => Document.File.HasOtherWatermark(), false), Safe(() => Document.File.GetHeaderFooter(), null));
+
+    /// <summary>True when the document has a watermark (ThixPdf's or another program's).</summary>
+    public bool HasWatermark => Design() is var design && (design.Watermark is not null || design.OtherWatermark);
+
+    public bool HasHeaderFooter => Design().HeaderFooter is not null;
+
+    /// <summary>Wasserzeichen: set it, or change or remove the one there is (the dialog shows it).</summary>
+    public async Task EditWatermarkAsync()
     {
-        if (await PdfDialogs.WatermarkAsync(_window, Document.PageCount) is not { } settings)
+        CommitOpenEditors();
+        var design = Design();
+        var outcome = await PdfDialogs.WatermarkAsync(_window, PageDesignService.WatermarkFormOf(design.Watermark), Document.PageCount, HasWatermark);
+        if (outcome is null)
         {
             return;
         }
 
-        var pages = PdfToolService.PagesOf(settings.Pages, Document.PageCount);
-        var color = ToPdfColor(settings.Color).WithAlpha((byte)Math.Round(settings.OpacityPercent * 2.55));
-        Edit("Wasserzeichen", file => file.AddWatermark(pages, settings.Text, settings.FontSize, color, settings.Rotation), pages);
+        if (outcome.Remove)
+        {
+            RemoveWatermark();
+            return;
+        }
+
+        var watermark = outcome.Value!;
+        Edit(design.Watermark is null ? "Wasserzeichen" : "Wasserzeichen ändern", file => file.SetWatermark(watermark));
     }
 
+    public void RemoveWatermark()
+    {
+        var removed = 0;
+        if (Edit("Wasserzeichen entfernen", file => removed = file.RemoveWatermark()) && removed == 0)
+        {
+            _window.ShowMessage("Das Dokument hat kein Wasserzeichen.", InfoSeverity.Info, isClosable: true);
+        }
+    }
+
+    /// <summary>Kopf- und Fußzeile: set them, or change or remove the ones there are.</summary>
+    public async Task EditHeaderFooterAsync()
+    {
+        CommitOpenEditors();
+        var current = Design().HeaderFooter;
+        var outcome = await PdfDialogs.HeaderFooterAsync(_window, PageDesignService.HeaderFooterFormOf(current), Document.PageCount, current is not null);
+        if (outcome is null)
+        {
+            return;
+        }
+
+        if (outcome.Remove)
+        {
+            RemoveHeaderFooter();
+            return;
+        }
+
+        var headerFooter = outcome.Value!;
+        Edit(current is null ? "Kopf- und Fußzeile" : "Kopf- und Fußzeile ändern", file => file.SetHeaderFooter(headerFooter));
+    }
+
+    public void RemoveHeaderFooter() => Edit("Kopf- und Fußzeile entfernen", file => file.RemoveHeaderFooter());
+
+    /// <summary>Seitenzahlen: a page number into one place of the header and footer (its other texts stay); they count on when pages come or go.</summary>
     public async Task AddPageNumbersAsync()
     {
+        CommitOpenEditors();
         if (await PdfDialogs.PageNumbersAsync(_window, Document.PageCount) is not { } settings)
         {
             return;
         }
 
-        var pages = PdfToolService.PagesOf(settings.Pages, Document.PageCount);
-        var color = ToPdfColor(InkColor == Core.Models.MarkupPalette.Ink[0].Color ? Core.Models.MarkupPalette.Ink[3].Color : InkColor);
-        Edit("Seitenzahlen", file => file.AddPageNumbers(pages, settings.Format, settings.Position, settings.FontSize, color), pages);
+        PdfHeaderFooter headerFooter;
+        try
+        {
+            headerFooter = PageDesignService.WithPageNumbers(Design().HeaderFooter, settings.Position, settings.Format, settings.FontSize, settings.Pages, Document.PageCount);
+        }
+        catch (BusinessException exception)
+        {
+            _window.ShowMessage(exception.Message, InfoSeverity.Error, isClosable: true);
+            return;
+        }
+
+        Edit("Seitenzahlen", file => file.SetHeaderFooter(headerFooter));
     }
 
     /// <summary>Abflachen: annotations and form fields become part of the pages (nobody can move or change them any more).</summary>

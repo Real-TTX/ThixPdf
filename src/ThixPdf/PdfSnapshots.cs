@@ -72,6 +72,18 @@ public static class PdfSnapshots
                 editor.Sidebar.IsVisible = true;
                 editor.Sidebar.SelectPages([1]);
                 break;
+            case App.DesignScene:
+                ShowDesign(window, editor);
+                break;
+            case App.FormDesignScene:
+                window.Ribbon.SelectTab("form");
+                if (editor.FormFields(0).FirstOrDefault(field => field.Name == "Einzugsdatum") is { } dateField)
+                {
+                    editor.SelectField(new FieldRef(0, dateField.AnnotationIndex));
+                    editor.GoToPage(0, new PdfPoint(0, Math.Max(0, dateField.Rect.Y - 260)));
+                }
+
+                break;
             case App.SignaturesScene:
                 SampleSignature();
                 window.ShowBackstage(App.SignaturesPageId);
@@ -103,7 +115,8 @@ public static class PdfSnapshots
         var editor = (PdfEditor)window.Editor;
         editor.CommitOpenEditors();
         window.Backstage.Close();
-        if (name is App.FormScene or App.SignScene && window.Document is PdfDocument { FilePath: { } path, FileType: { } type } document)
+        editor.IsDesigningForm = false;
+        if (name is App.FormScene or App.SignScene or App.DesignScene or App.FormDesignScene && window.Document is PdfDocument { FilePath: { } path, FileType: { } type } document)
         {
             // the sample as it was, saved: the next pictures show no unsaved changes
             document.Load(SamplePdf.Contract());
@@ -115,6 +128,31 @@ public static class PdfSnapshots
         editor.Sidebar.ClearPageSelection();
         editor.GoToPage(0);
         window.Ribbon.SelectTab("home");
+    }
+
+    /// <summary>
+    /// Gestalten wie in Word: an ENTWURF watermark over the lease and, under the signatures of page 2, a text frame being written – a bold heading and a
+    /// list – with the tab Text in front.
+    /// </summary>
+    private static void ShowDesign(DocumentWindow window, PdfEditor editor)
+    {
+        editor.Edit("Wasserzeichen", file => file.SetWatermark(new PdfWatermark { Text = "ENTWURF", FontSize = 96, Color = new PdfColor(190, 18, 60, 38) }));
+        var top = editor.FormFields(1).FirstOrDefault(field => field.Kind == PdfFormFieldKind.Signature) is { } signature ? signature.Rect.Bottom + 56 : 520;
+        editor.GoToPage(1, new PdfPoint(0, Math.Max(0, top - 170)));
+        editor.StartTextFrame(1, new PdfPoint(72, top), new PdfRect(72, top, 451, 40));
+        if (editor.FrameEditor is not { } frameEditor)
+        {
+            return;
+        }
+
+        frameEditor.ReplaceSelection("Anlage: Hausordnung\nRuhezeiten von 22 bis 6 Uhr\nTreppenhaus und Keller im wöchentlichen Wechsel\nMüll nach Aushang trennen");
+        frameEditor.SelectRange(new FrameSelection(new PdfTextPosition(0, 0), new PdfTextPosition(0, 19)));
+        frameEditor.ApplyStyle(style => style with { Bold = true, Size = 13 });
+        frameEditor.SelectRange(new FrameSelection(new PdfTextPosition(1, 0), new PdfTextPosition(3, 0)));
+        frameEditor.ToggleList(PdfListStyle.Bullet);
+        frameEditor.PlaceCaret(new PdfTextPosition(3, 25));
+        frameEditor.Focus();
+        window.Ribbon.SelectTab("text");
     }
 
     /// <summary>The sample library: Anna's drawn signature (default) and her typed initials.</summary>

@@ -83,6 +83,8 @@ public sealed partial class PdfEditor : DocumentEditor
     private readonly Dictionary<int, PdfPageText> _texts = [];
     private readonly DispatcherTimer _statusTimer = new() { Interval = TimeSpan.FromMilliseconds(120) };
     private EditorTool _tool = EditorTool.Select;
+    private MatRibbon? _ribbon;
+    private string? _tabBeforeText;
     private FitMode _fit = FitMode.Width;
     private int _currentPage;
     private bool _isApplyingZoom;
@@ -115,6 +117,7 @@ public sealed partial class PdfEditor : DocumentEditor
         };
         _scroll.AddHandler(InputElement.PointerWheelChangedEvent, OnWheel, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         Panel.KeyDown += OnPanelKeyDown;
+        Panel.TextInput += OnPanelTextInput;
         _statusTimer.Tick += (_, _) =>
         {
             _statusTimer.Stop();
@@ -170,7 +173,7 @@ public sealed partial class PdfEditor : DocumentEditor
             Panel.Cursor = CursorOf(value);
             if (value != EditorTool.Select)
             {
-                SelectAnnotation(null);
+                ClearSelection();
             }
 
             CommandsChanged();
@@ -229,6 +232,11 @@ public sealed partial class PdfEditor : DocumentEditor
         var anchorPage = Panel.PageRects.Count > 0 ? Panel.PageAt(viewport.Center) : -1;
         var anchor = anchorPage >= 0 ? Panel.ToPage(anchorPage, viewport.Center) : default;
         Panel.Zoom = zoom;
+        if (_frameEditor is { } frameEditor)
+        {
+            frameEditor.Scale = Panel.Scale;
+        }
+
         Panel.UpdateLayout();
         if (anchorPage >= 0 && anchorPage < Panel.PageRects.Count)
         {
@@ -307,21 +315,68 @@ public sealed partial class PdfEditor : DocumentEditor
 
     public override void RequestZoomLevel() => Fit = FitMode.Width;
 
-    public override void FocusDocument() => Panel.Focus();
+    public override void FocusDocument()
+    {
+        if (_frameEditor is { } editor)
+        {
+            editor.Focus();
+            return;
+        }
+
+        Panel.Focus();
+    }
+
+    /// <summary>Saving keeps what an open text frame or field holds first.</summary>
+    public override Task<bool> ConfirmSaveAsync(string path)
+    {
+        CommitNudge();
+        CommitOpenEditors();
+        return base.ConfirmSaveAsync(path);
+    }
 
     public override void UpdateStatus(DocumentStatusBar statusBar)
     {
         statusBar.SetItem("page", PageStatus);
         var selection = SelectedAnnotation is { } selected && Annotation(selected) is { } info
             ? $"{KindName(info.Kind)} ausgewählt"
+            : _frameEditor is not null ? "Text bearbeiten – Esc oder ein Klick daneben schließt den Rahmen"
+            : SelectedElement is { } element && Element(element) is { } elementInfo ? ElementHint(elementInfo)
+            : SelectedField is { } field && Field(field) is { } formField ? $"Feld „{formField.Name}“ ausgewählt – ziehen verschiebt, Doppelklick öffnet die Eigenschaften"
             : TextSelection is { Count: > 0 } text ? $"{text.Count} Zeichen markiert" : ToolHint();
         statusBar.SetItem("selection", selection);
     }
 
-    public override void RibbonBound(DocumentWindow window) => CommandsChanged();
+    public override void RibbonBound(DocumentWindow window)
+    {
+        if (_ribbon is null)
+        {
+            _ribbon = window.Ribbon;
+            _ribbon.SelectedTabChanged += OnRibbonTabChanged;
+        }
+
+        CommandsChanged();
+    }
+
+    /// <summary>The tab Formular (and Feld) turns the fields into objects to arrange; another tab of its own turns them back into fields to fill.</summary>
+    private void OnRibbonTabChanged(object? sender, MatRibbonTab tab)
+    {
+        if (tab.Id is "form" or "field")
+        {
+            IsDesigningForm = true;
+        }
+        else if (tab.Context is null)
+        {
+            IsDesigningForm = false;
+        }
+    }
 
     public override void Detach()
     {
+        if (_ribbon is not null)
+        {
+            _ribbon.SelectedTabChanged -= OnRibbonTabChanged;
+        }
+
         Document.Edited -= OnEdited;
         SettingsService.Changed -= OnSettingsChanged;
         CommitOpenEditors();
@@ -374,28 +429,31 @@ public sealed partial class PdfEditor : DocumentEditor
         StatusChanged();
     }
 
-    public void StatusChanged() => _window.StatusBar.SetItem("page", PageStatus);
+    public void StatusChanged() => UpdateStatus(_window.StatusBar);
 
     /// <summary>Draws again (after a change of the selection or the tool's feedback).</summary>
     public void Redraw() => Panel.Redraw();
 
     private void OnEdited(object? sender, PdfChange change)
     {
+        _design = null;
         if (change.Structure)
         {
             _annotations.Clear();
             _fields.Clear();
             _links.Clear();
             _texts.Clear();
+            _elements.Clear();
         }
         else
         {
-            foreach (var page in change.Pages ?? [.. _annotations.Keys.Concat(_fields.Keys).Concat(_texts.Keys).Distinct()])
+            foreach (var page in change.Pages ?? [.. _annotations.Keys.Concat(_fields.Keys).Concat(_texts.Keys).Concat(_elements.Keys).Distinct()])
             {
                 _annotations.Remove(page);
                 _fields.Remove(page);
                 _links.Remove(page);
                 _texts.Remove(page);
+                _elements.Remove(page);
             }
 
             if (change.Pages is null)
@@ -404,6 +462,7 @@ public sealed partial class PdfEditor : DocumentEditor
                 _fields.Clear();
                 _links.Clear();
                 _texts.Clear();
+                _elements.Clear();
             }
         }
 
@@ -416,6 +475,18 @@ public sealed partial class PdfEditor : DocumentEditor
         {
             TextSelection = null;
         }
+
+        if (SelectedElement is { } element && Element(element) is null)
+        {
+            SelectedElement = null;
+        }
+
+        if (SelectedField is { } field && Field(field) is null)
+        {
+            SelectedField = null;
+        }
+
+        UpdateContexts();
 
         SearchHits = [];
         Renderer.Invalidate(change);
@@ -530,8 +601,13 @@ public sealed partial class PdfEditor : DocumentEditor
         _ => "Kommentar",
     };
 
+    private static string ElementHint(PdfElementInfo element) => element.Kind == PdfElementKind.Image
+        ? "Bild ausgewählt – ziehen verschiebt, die Griffe ändern die Größe, Strg+Ziehen kopiert"
+        : "Textrahmen ausgewählt – Klicken oder Eingabe schreibt hinein, ziehen verschiebt";
+
     private string ToolHint() => _tool switch
     {
+        EditorTool.Select when _isDesigningForm => "Felder anklicken und ziehen, die Griffe ändern die Größe, ein Doppelklick öffnet die Eigenschaften",
         EditorTool.Select => FormFields(_currentPage).Count > 0 ? "Klicken Sie in ein Formularfeld, um es auszufüllen" : "",
         EditorTool.Hand => "Ziehen, um die Seiten zu verschieben",
         EditorTool.Highlight or EditorTool.Underline or EditorTool.StrikeOut or EditorTool.Squiggly => "Text markieren – oder einen Bereich aufziehen",

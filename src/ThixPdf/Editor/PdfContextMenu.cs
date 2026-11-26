@@ -3,7 +3,7 @@ using ThixPdf.Shell;
 
 namespace ThixPdf.Editor;
 
-/// <summary>The right click on the pages: what fits there – the text (Kopieren, Markieren), a comment (Bearbeiten, Löschen), the page.</summary>
+/// <summary>The right click on the pages: what fits there – the text (Kopieren, Markieren), a comment (Bearbeiten, Löschen), a text frame, picture or form field (Anordnen, Eigenschaften), the page.</summary>
 public static class PdfContextMenu
 {
     public static ContextMenu Create(PdfEditor editor)
@@ -19,7 +19,28 @@ public static class PdfContextMenu
             entries.AddRange([PdfCommandIds.EditAnnotation, PdfCommandIds.DeleteAnnotation, null]);
         }
 
+        if (editor.SelectedTextFrame is not null)
+        {
+            entries.AddRange([PdfDesignCommandIds.EditText, null]);
+        }
+
+        if (editor.SelectedImage is not null)
+        {
+            entries.AddRange([PdfDesignCommandIds.ReplaceImage, null]);
+        }
+
+        if (editor.SelectedElement is not null)
+        {
+            entries.AddRange([PdfDesignCommandIds.BringToFront, PdfDesignCommandIds.SendToBack, PdfDesignCommandIds.Duplicate, PdfCommandIds.DeleteAnnotation, null]);
+        }
+
+        if (editor.SelectedField is not null)
+        {
+            entries.AddRange([PdfDesignCommandIds.FieldProperties, PdfDesignCommandIds.Duplicate, PdfCommandIds.DeleteAnnotation, null]);
+        }
+
         entries.AddRange([
+            PdfCommandIds.AddText,
             PdfCommandIds.Note,
             PdfCommandIds.TextBox,
             new CommandMenu.Submenu("Seite", "file", [PdfCommandIds.RotateLeft, PdfCommandIds.RotateRight, null, PdfCommandIds.InsertBlank, PdfCommandIds.Extract, null, PdfCommandIds.DeletePages]),

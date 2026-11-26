@@ -29,6 +29,8 @@ public partial class App : DocumentApplication
     public const string FormScene = "main-form";
     public const string SignScene = "main-sign";
     public const string PagesScene = "main-pages";
+    public const string DesignScene = "main-design";
+    public const string FormDesignScene = "main-form-design";
     public const string SignaturesScene = "backstage-signatures";
     public const string SignatureFormScene = "backstage-signature-form";
     public const string StampsScene = "backstage-stamps";
@@ -38,7 +40,7 @@ public partial class App : DocumentApplication
 
     public override string SampleDocumentName => "Mietvertrag Musterstraße 12";
 
-    public override IReadOnlyList<string> SnapshotScenes => [CommentScene, FormScene, SignScene, PagesScene, SignaturesScene, SignatureFormScene, StampsScene, PrintScene];
+    public override IReadOnlyList<string> SnapshotScenes => [CommentScene, FormScene, SignScene, PagesScene, DesignScene, FormDesignScene, SignaturesScene, SignatureFormScene, StampsScene, PrintScene];
 
     public override void Initialize()
     {

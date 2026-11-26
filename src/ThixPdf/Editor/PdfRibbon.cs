@@ -1,4 +1,5 @@
 using MatDesktop;
+using ThixPdf.Core.Business;
 using ThixPdf.Core.Commands;
 using ThixPdf.Core.Models;
 using ThixPdf.Shell;
@@ -16,11 +17,20 @@ public static class PdfRibbon
     /// <summary>The context of the tab Kommentar.</summary>
     public const string AnnotationContext = "annotation";
 
+    /// <summary>The context of the tab Text (a text frame being written or selected).</summary>
+    public const string TextFrameContext = "textframe";
+
+    /// <summary>The context of the tab Bild (a selected picture).</summary>
+    public const string ImageContext = "image";
+
+    /// <summary>The context of the tab Feld (a selected form field while designing the form).</summary>
+    public const string FieldContext = "field";
+
     public static MatRibbonDefinition Create(DocumentWindow window)
     {
         var definition = new MatRibbonDefinition { FileLabel = "Datei" };
         var b = new Places();
-        definition.Add(HomeTab(b), CommentTab(b), SignTab(b), EditTab(b), PagesTab(b), FormTab(b), ProtectTab(b), ViewTab(b), AnnotationTab(b));
+        definition.Add(HomeTab(b), InsertTab(b), CommentTab(b), SignTab(b), EditTab(b), PagesTab(b), FormTab(b), ProtectTab(b), ViewTab(b), AnnotationTab(b), TextTab(b), ImageTab(b), FieldTab(b));
         AddAliases(window, definition);
         return definition;
     }
@@ -55,6 +65,89 @@ public static class PdfRibbon
                     Button(b.Id(PdfCommandIds.GoToPage, "home")))),
             new MatRibbonGroup("output", "Ausgabe") { Icon = "print", ShrinkOrder = 1 }.Add(
                 Button(b.Id(PdfCommandIds.Print, "home"), MatRibbonSize.Large)));
+
+    /// <summary>Einfügen – like Word's: text, pictures, form fields, header/footer, page numbers, watermark, a blank page.</summary>
+    private static MatRibbonTab InsertTab(Places b) =>
+        new MatRibbonTab("insert", "Einfügen").Add(
+            new MatRibbonGroup("insert-pages", "Seiten") { Icon = "file-plus", ShrinkOrder = 1 }.Add(
+                Button(b.Id(PdfCommandIds.InsertBlank, "insert"), MatRibbonSize.Large)),
+            new MatRibbonGroup("insert-text", "Text") { Icon = "type", ShrinkOrder = 5 }.Add(
+                Toggle(b.Id(PdfCommandIds.AddText, "insert"), "tool", MatRibbonSize.Large)),
+            new MatRibbonGroup("insert-pictures", "Illustrationen") { Icon = "image", ShrinkOrder = 4 }.Add(
+                Toggle(b.Id(PdfCommandIds.Image, "insert"), "tool", MatRibbonSize.Large)),
+            new MatRibbonGroup("insert-fields", "Formularfelder") { Icon = "text-cursor-input", ShrinkOrder = 3 }.Add(
+                Toggle(b.Id(PdfCommandIds.FieldText, "insert"), "tool", MatRibbonSize.Large),
+                new MatRibbonStack("insert-field-rows",
+                    Toggle(b.Id(PdfCommandIds.FieldMultiline, "insert"), "tool"),
+                    Toggle(b.Id(PdfCommandIds.FieldCheckBox, "insert"), "tool"),
+                    Toggle(b.Id(PdfCommandIds.FieldRadio, "insert"), "tool")),
+                new MatRibbonStack("insert-field-rows-2",
+                    Toggle(b.Id(PdfCommandIds.FieldCombo, "insert"), "tool"),
+                    Toggle(b.Id(PdfCommandIds.FieldList, "insert"), "tool"),
+                    Toggle(b.Id(PdfCommandIds.FieldSignature, "insert"), "tool"))),
+            new MatRibbonGroup("insert-design", "Kopf- und Fußzeile") { Icon = "footer", ShrinkOrder = 2 }.Add(
+                Button(b.Id(PdfDesignCommandIds.HeaderFooter, "insert"), MatRibbonSize.Large),
+                Button(b.Id(PdfCommandIds.PageNumbers, "insert"), MatRibbonSize.Large),
+                Button(b.Id(PdfCommandIds.Watermark, "insert"), MatRibbonSize.Large)));
+
+    /// <summary>Text (while a text frame is written or selected): Schriftart, Absatz, the frame and its place – like Word's Start for a text box.</summary>
+    private static MatRibbonTab TextTab(Places b) =>
+        new MatRibbonTab("text", "Text") { Context = TextFrameContext }.Add(
+            new MatRibbonGroup("text-font", "Schriftart") { Icon = "type", ShrinkOrder = 4 }.Add(
+                new MatRibbonStack("text-font-rows",
+                    new MatRibbonRow("text-font-row-1",
+                        ComboBox(b.Id(PdfDesignCommandIds.Font, "text"), width: 120),
+                        ComboBox(b.Id(PdfDesignCommandIds.FontSize, "text"), width: 64, isEditable: true)),
+                    new MatRibbonRow("text-font-row-2",
+                        Toggle(b.Id(PdfDesignCommandIds.Bold, "text"), size: MatRibbonSize.Small),
+                        Toggle(b.Id(PdfDesignCommandIds.Italic, "text"), size: MatRibbonSize.Small),
+                        Toggle(b.Id(PdfDesignCommandIds.Underline, "text"), size: MatRibbonSize.Small),
+                        new MatRibbonSeparator("text-font-separator"),
+                        ColorPicker(b.Id(PdfDesignCommandIds.TextColor, "text"), MarkupPalette.Ink.Select(entry => entry.Color), null)))),
+            new MatRibbonGroup("text-paragraph", "Absatz") { Icon = "align-left", ShrinkOrder = 3 }.Add(
+                new MatRibbonStack("text-paragraph-rows",
+                    new MatRibbonRow("text-paragraph-row-1",
+                        Toggle(b.Id(PdfDesignCommandIds.Bullets, "text"), size: MatRibbonSize.Small),
+                        Toggle(b.Id(PdfDesignCommandIds.Numbering, "text"), size: MatRibbonSize.Small),
+                        Button(b.Id(PdfDesignCommandIds.IndentLess, "text"), MatRibbonSize.Small),
+                        Button(b.Id(PdfDesignCommandIds.IndentMore, "text"), MatRibbonSize.Small)),
+                    new MatRibbonRow("text-paragraph-row-2",
+                        Toggle(b.Id(PdfDesignCommandIds.AlignLeft, "text"), "align", MatRibbonSize.Small),
+                        Toggle(b.Id(PdfDesignCommandIds.AlignCenter, "text"), "align", MatRibbonSize.Small),
+                        Toggle(b.Id(PdfDesignCommandIds.AlignRight, "text"), "align", MatRibbonSize.Small),
+                        Toggle(b.Id(PdfDesignCommandIds.Justify, "text"), "align", MatRibbonSize.Small),
+                        new MatRibbonMenuButton(b.Id(PdfDesignCommandIds.LineSpacing, "text"), "", null,
+                            [.. TextFrameEditing.LineSpacings.Select(spacing => Toggle(b.Id(PdfDesignCommandIds.LineSpacingId(spacing), "text"), "lineSpacing"))]) { Size = MatRibbonSize.Small }))),
+            new MatRibbonGroup("text-frame", "Rahmen") { Icon = "borders", ShrinkOrder = 1 }.Add(
+                Button(b.Id(PdfDesignCommandIds.EditText, "text"), MatRibbonSize.Large),
+                new MatRibbonStack("text-frame-rows",
+                    ColorPicker(b.Id(PdfDesignCommandIds.FrameFill, "text"), [MarkupPalette.Paper, .. MarkupPalette.Highlight.Select(entry => entry.Color), .. MarkupPalette.Ink.Select(entry => entry.Color)], "Keine Füllung"),
+                    ColorPicker(b.Id(PdfDesignCommandIds.FrameBorder, "text"), MarkupPalette.Ink.Select(entry => entry.Color), "Keine Linie"))),
+            ArrangeGroup(b, "text"));
+
+    /// <summary>Bild (a selected picture): replace it, arrange it.</summary>
+    private static MatRibbonTab ImageTab(Places b) =>
+        new MatRibbonTab("image", "Bild") { Context = ImageContext }.Add(
+            new MatRibbonGroup("image-picture", "Bild") { Icon = "image", ShrinkOrder = 1 }.Add(
+                Button(b.Id(PdfDesignCommandIds.ReplaceImage, "image"), MatRibbonSize.Large)),
+            ArrangeGroup(b, "image"));
+
+    /// <summary>Feld (a selected form field while designing): its properties, a copy, delete.</summary>
+    private static MatRibbonTab FieldTab(Places b) =>
+        new MatRibbonTab("field", "Feld") { Context = FieldContext }.Add(
+            new MatRibbonGroup("field-edit", "Feld") { Icon = "text-cursor-input", ShrinkOrder = 1 }.Add(
+                Button(b.Id(PdfDesignCommandIds.FieldProperties, "field"), MatRibbonSize.Large),
+                Button(b.Id(PdfDesignCommandIds.Duplicate, "field"), MatRibbonSize.Large),
+                Button(b.Id(PdfCommandIds.DeleteAnnotation, "field"), MatRibbonSize.Large)));
+
+    /// <summary>Anordnen: front, back, a copy, delete – for text frames and pictures.</summary>
+    private static MatRibbonGroup ArrangeGroup(Places b, string place) =>
+        new MatRibbonGroup($"{place}-arrange", "Anordnen") { Icon = "layers", ShrinkOrder = 0 }.Add(
+            new MatRibbonStack($"{place}-arrange-rows",
+                Button(b.Id(PdfDesignCommandIds.BringToFront, place)),
+                Button(b.Id(PdfDesignCommandIds.SendToBack, place)),
+                Button(b.Id(PdfDesignCommandIds.Duplicate, place))),
+            Button(b.Id(PdfCommandIds.DeleteAnnotation, place), MatRibbonSize.Large));
 
     private static MatRibbonTab CommentTab(Places b) =>
         new MatRibbonTab("comment", "Kommentieren").Add(
@@ -113,11 +206,20 @@ public static class PdfRibbon
                 Toggle(b.Id(PdfCommandIds.AddText, "edit"), "tool", MatRibbonSize.Large),
                 Toggle(b.Id(PdfCommandIds.Image, "edit"), "tool", MatRibbonSize.Large),
                 ColorPicker(b.Id(PdfCommandIds.InkColor, "edit"), MarkupPalette.Ink.Select(entry => entry.Color), null)),
+            new MatRibbonGroup("edit-arrange", "Anordnen") { Icon = "layers", ShrinkOrder = 0 }.Add(
+                new MatRibbonStack("edit-arrange-rows",
+                    Button(b.Id(PdfDesignCommandIds.BringToFront, "edit")),
+                    Button(b.Id(PdfDesignCommandIds.SendToBack, "edit")),
+                    Button(b.Id(PdfDesignCommandIds.Duplicate, "edit")))),
             new MatRibbonGroup("redact", "Schwärzen") { Icon = "eye-off", ShrinkOrder = 2 }.Add(
                 Toggle(b.Id(PdfCommandIds.Redact, "edit"), "tool", MatRibbonSize.Large)),
             new MatRibbonGroup("decorate", "Seitengestaltung") { Icon = "fill", ShrinkOrder = 1 }.Add(
+                Button(b.Id(PdfDesignCommandIds.HeaderFooter, "edit"), MatRibbonSize.Large),
+                Button(b.Id(PdfCommandIds.PageNumbers, "edit"), MatRibbonSize.Large),
                 Button(b.Id(PdfCommandIds.Watermark, "edit"), MatRibbonSize.Large),
-                Button(b.Id(PdfCommandIds.PageNumbers, "edit"), MatRibbonSize.Large)));
+                new MatRibbonStack("decorate-rows",
+                    Button(b.Id(PdfDesignCommandIds.RemoveHeaderFooter, "edit")),
+                    Button(b.Id(PdfDesignCommandIds.RemoveWatermark, "edit")))));
 
     private static MatRibbonTab PagesTab(Places b) =>
         new MatRibbonTab("pages", "Seiten").Add(
@@ -129,7 +231,7 @@ public static class PdfRibbon
                     Button(b.Id(PdfCommandIds.MoveUp, "pages")),
                     Button(b.Id(PdfCommandIds.MoveDown, "pages")),
                     Button(b.Id(PdfCommandIds.DeletePages, "pages")))),
-            new MatRibbonGroup("insert", "Einfügen") { Icon = "file-plus", ShrinkOrder = 4 }.Add(
+            new MatRibbonGroup("pages-insert", "Einfügen") { Icon = "file-plus", ShrinkOrder = 4 }.Add(
                 Button(b.Id(PdfCommandIds.InsertBlank, "pages"), MatRibbonSize.Large),
                 new MatRibbonStack("insert-rows",
                     Button(b.Id(PdfCommandIds.InsertFile, "pages")),
@@ -151,6 +253,12 @@ public static class PdfRibbon
                     Toggle(b.Id(PdfCommandIds.FieldCombo, "form"), "tool"),
                     Toggle(b.Id(PdfCommandIds.FieldList, "form"), "tool"),
                     Toggle(b.Id(PdfCommandIds.FieldSignature, "form"), "tool"))),
+            new MatRibbonGroup("form-arrange", "Feld") { Icon = "edit", ShrinkOrder = 3 }.Add(
+                Toggle(b.Id(PdfDesignCommandIds.DesignForm, "form"), size: MatRibbonSize.Large),
+                new MatRibbonStack("form-arrange-rows",
+                    Button(b.Id(PdfDesignCommandIds.FieldProperties, "form")),
+                    Button(b.Id(PdfDesignCommandIds.Duplicate, "form")),
+                    Button(b.Id(PdfCommandIds.DeleteAnnotation, "form")))),
             new MatRibbonGroup("form-view", "Anzeige") { Icon = "eye", ShrinkOrder = 1 }.Add(
                 Toggle(b.Id(PdfCommandIds.HighlightFields, "form"), size: MatRibbonSize.Large),
                 Toggle(b.Id(PdfCommandIds.Select, "form"), "tool", MatRibbonSize.Large)));
