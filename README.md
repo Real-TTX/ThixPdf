@@ -1,0 +1,52 @@
+<p align="center"><img src="branding/png/thixpdf-full.png" alt="ThixPdf" width="420"></p>
+
+# ThixPdf
+
+**PDFs ansehen, kommentieren, ausfüllen, unterschreiben, bearbeiten und erstellen – für Windows und macOS.** Ein Dokumentprogramm der
+Thix-Familie: ein Fenster je PDF, Menüband, Backstage („Datei“) und Statusleiste wie in ThixWrite, ThixCalc und ThixShow. Ihre PDFs liegen auf
+Wunsch in **ThixDrive**, Ihre Signaturen und Stempel sind über die **ThixCloud** auf allen Geräten gleich.
+
+![ThixPdf](docs/images/thixpdf-main-light.png)
+
+## Funktionen
+
+| | |
+|---|---|
+| **Ansehen** | Seiten fortlaufend, gestochen scharf in jedem Zoom (10–500 %, Seitenbreite, ganze Seite), Seitenleiste mit Miniaturen, Lesezeichen und Kommentaren, Suche mit Treffern auf den Seiten, Links, Text markieren und kopieren. |
+| **Kommentieren** | Hervorheben, Unterstreichen, Durchstreichen, Wellenlinie (Farben wie Textmarker), Notizen, Textfelder, Freihand, Rechteck, Ellipse, Linie, Pfeil, Stempel (GENEHMIGT, GEPRÜFT, ENTWURF … und eigene, mit Name und Datum). Alles verschieben, Größe ändern, umfärben, löschen – jeder Schritt mit Rückgängig. |
+| **Ausfüllen & Signieren** | Formularfelder direkt ausfüllen (Text, Kontrollkästchen, Optionsfelder, Listen; Tab springt weiter), Felder hervorheben. Unterschrift und Kürzel **zeichnen, tippen oder als Bild** – einmal anlegen, mit einem Klick setzen. Häkchen, Kreuz, Datum. **Digital signieren** mit Ihrem Zertifikat (.pfx/.p12). Abflachen. |
+| **Formulare erstellen** | Textfeld, mehrzeilig, Kontrollkästchen, Optionsfeld, Auswahlliste, Listenfeld, Signaturfeld – aufziehen, benennen, fertig. |
+| **Bearbeiten** | Text und Bilder hinzufügen, **Schwärzen** (Inhalt wird wirklich entfernt), Wasserzeichen, Seitenzahlen. |
+| **Seiten** | Drehen, löschen, verschieben, leere Seite, Seiten aus anderen PDFs einfügen, zusammenführen, extrahieren, teilen, zuschneiden. |
+| **Erstellen** | Leeres PDF, PDF aus Bildern (Fotos, Scans), mehrere PDFs zu einem. |
+| **Schützen** | Kennwort mit AES-256, digitale Signatur, Schwärzen, Abflachen, Dokumenteigenschaften. Digital signierte PDFs werden angehängt gespeichert – die Signatur bleibt prüfbar. |
+| **Drucken & Exportieren** | Drucken mit Vorschau (mit oder ohne Kommentare, Farbe oder Graustufen), Seiten als PNG, Text als .txt. |
+| **ThixCloud** | PDFs in ThixDrive öffnen und speichern (wie ThixWrite), Signaturen und Stempel auf allen Geräten; Anmeldung im Browser oder über ThixLauncher. |
+| **Desktop** | Infobereich / Menüleiste mit den zuletzt verwendeten PDFs, Autostart (startet still im Infobereich), Hell/Dunkel, Updates über das Netz (auf Wunsch vollautomatisch), Setup ohne Administratorrechte (Windows), App-Bundle (macOS), „Öffnen mit“ für .pdf. |
+| **Richtlinien** | `LockConfiguration`, `DisableUpdates`, `DisableCloud`, `DisableFileAssociations`, `DisablePrinting`, `DisableSavedSignatures` – Windows `HKLM\SOFTWARE\Policies\ThixPdf`, macOS Profil `info.schmoldt.thixpdf`. |
+
+| | |
+|---|---|
+| ![Kommentieren](docs/images/thixpdf-main-comment-light.png) | ![Ausfüllen](docs/images/thixpdf-main-form-light.png) |
+| ![Signieren](docs/images/thixpdf-main-sign-dark.png) | ![Signaturen](docs/images/thixpdf-backstage-signatures-light.png) |
+| ![Seiten](docs/images/thixpdf-main-pages-light.png) | ![Stempel](docs/images/thixpdf-backstage-stamps-dark.png) |
+
+## Installation
+
+- **Windows:** `ThixPdfSetup.exe` aus den [Releases](https://github.com/Real-TTX/ThixPdf/releases) – installiert für Ihr Konto, ohne Administratorrechte.
+- **macOS:** `ThixPdf-macOS-arm64.dmg` (Apple Silicon) bzw. `-x64.dmg` (Intel) öffnen und ThixPdf in „Programme“ ziehen.
+
+Kanäle: `main` → Release (`0.1.<build>-<datum>`), `dev` → Nightly (`nightly-<build>-<datum>`); installierte Versionen aktualisieren sich selbst.
+
+## Entwicklung
+
+```
+dotnet build ThixPdf.slnx
+dotnet test ThixPdf.slnx
+dotnet run --project src/ThixPdf
+```
+
+Aufbau, Regeln und Tests: [CLAUDE.md](CLAUDE.md). Plan und Lücken: [docs/PLAN.md](docs/PLAN.md). Logo: [branding/](branding/README.md).
+Die PDF-Engine: [src/ThixPdf.Pdf](src/ThixPdf.Pdf/README.md) (PDFium, PDFsharp 6.2.4 – MIT; neuere PDFsharp-Versionen stehen unter AGPL und werden nicht verwendet).
+
+© Matthias Schmoldt

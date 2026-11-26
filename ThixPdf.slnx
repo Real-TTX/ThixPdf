@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ThixPdf.Pdf/ThixPdf.Pdf.csproj" />
+    <Project Path="src/ThixPdf.Core/ThixPdf.Core.csproj" />
+    <Project Path="src/ThixPdf/ThixPdf.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ThixPdf.Pdf.Tests/ThixPdf.Pdf.Tests.csproj" />
+    <Project Path="tests/ThixPdf.Tests/ThixPdf.Tests.csproj" />
+    <Project Path="tests/ThixPdf.UiTests/ThixPdf.UiTests.csproj" />
+  </Folder>
+</Solution>

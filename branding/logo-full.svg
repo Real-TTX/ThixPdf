@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="200" viewBox="0 0 720 200">
+  <!-- ThixPdf full logo: the app icon (logo-icon.svg) + word mark ("Thix" ink, "Pdf" in the accent #BE123C). For headers, README, about pages. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#F2557A"/>
+      <stop offset="1" stop-color="#A10E33"/>
+    </linearGradient>
+    <linearGradient id="sheet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FDEDF1"/>
+    </linearGradient>
+  </defs>
+  <g transform="scale(0.78125)">
+    <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)"/>
+    <path d="M78 42h74l40 40v118a14 14 0 0 1-14 14H78a14 14 0 0 1-14-14V56a14 14 0 0 1 14-14z" fill="url(#sheet)"/>
+    <path d="M152 42v28a12 12 0 0 0 12 12h28z" fill="#F5B3C3"/>
+    <line x1="84" y1="91" x2="144" y2="91" stroke="#EBC6D0" stroke-width="10" stroke-linecap="round"/>
+    <rect x="74" y="103" width="108" height="25" rx="8" fill="#FFB8CA"/>
+    <line x1="85" y1="115.5" x2="171" y2="115.5" stroke="#BE123C" stroke-width="10" stroke-linecap="round"/>
+    <path d="M84 186C104 180 126 160 124 146C122 132 100 136 100 156C100 176 114 188 134 180C148 174 156 166 176 162" fill="none" stroke="#BE123C" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="84" y1="198" x2="172" y2="198" stroke="#EBC6D0" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <text x="228" y="134" font-family="'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="104" font-weight="650" letter-spacing="-2">
+    <tspan fill="#111827">Thix</tspan><tspan fill="#BE123C">Pdf</tspan>
+  </text>
+</svg>

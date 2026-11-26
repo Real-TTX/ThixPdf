@@ -1,0 +1,33 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ThixPdf.App"
+             Name="ThixPdf"
+             RequestedThemeVariant="Default">
+  <!--
+    The look is MatDesktop's (MatDesktop/, copied from MatDesign): DocumentApplication.Initialize installs its theme with
+    ThixPdf's accent (ThixPdfApp.Accent) – Fluent in the colours of the tokens, a brush per token in light and dark,
+    the control themes, the icons of the sprite; every window takes the app's icon from it.
+
+    The symbols a PDF program needs that the sprite does not have yet, in the sprite's form (Lucide, ISC licence: 24 grid, drawn with
+    the stroke of MatIcon). MatIcon finds them by name like the sprite's own ("MatIcon.<name>"). They belong into MatDesign's sprite
+    (tools/icons.base.json) – until then they live here.
+  -->
+  <Application.Resources>
+    <StreamGeometry x:Key="MatIcon.pointer">M4.04,4.69 A0.5,0.5 0 0 1 4.69,4.04 L20.69,10.54 A0.5,0.5 0 0 1 20.62,11.49 L14.5,13.07 A2,2 0 0 0 13.06,14.5 L11.48,20.63 A0.5,0.5 0 0 1 10.53,20.69 Z</StreamGeometry>
+    <StreamGeometry x:Key="MatIcon.hand">M18,11 V6 A2,2 0 0 0 14,6 M14,10 V4 A2,2 0 0 0 10,4 V6 M10,10.5 V6 A2,2 0 0 0 6,6 V14 M18,8 A2,2 0 1 1 22,8 V14 A8,8 0 0 1 14,22 H12 C9.2,22 7.5,21.14 6.01,19.66 L2.41,16.06 A2,2 0 0 1 5.24,13.24 L7,15</StreamGeometry>
+    <StreamGeometry x:Key="MatIcon.rotate-cw">M21,12 A9,9 0 1 1 12,3 C14.52,3 16.93,4 18.74,5.74 L21,8 M21,3 V8 H16</StreamGeometry>
+    <StreamGeometry x:Key="MatIcon.rotate-ccw">M3,12 A9,9 0 1 0 12,3 A9.75,9.75 0 0 0 5.26,5.74 L3,8 M3,3 V8 H8</StreamGeometry>
+    <StreamGeometry x:Key="MatIcon.stamp">M5,22 H19 M19.27,13.73 A2.5,2.5 0 0 0 17.5,13 H6.5 A2.5,2.5 0 0 0 4,15.5 V17 A1,1 0 0 0 5,18 H19 A1,1 0 0 0 20,17 V15.5 C20,14.84 19.74,14.2 19.27,13.73 Z M14,13 V8.5 C14,7 15,7 15,5 A3,3 0 0 0 12,2 C10.31,2 9,3 9,5 C9,7 10,7 10,8.5 V13</StreamGeometry>
+    <StreamGeometry x:Key="MatIcon.signature">M21,17 L18.84,15.13 A0.5,0.5 0 0 0 18,15.5 V16 A1,1 0 0 1 17,17 H15 A1,1 0 0 1 14,16 C14,13.46 10.01,12.03 5.5,12 A2.5,2.5 0 0 0 5.5,17 C9.65,17 10.25,5.71 11.21,3.5 A2.5,2.5 0 1 1 14.52,6.78 M3,21 H21</StreamGeometry>
+    <StreamGeometry x:Key="MatIcon.pen-line">M12,20 H21 M16.38,3.62 A1,1 0 0 1 19.38,6.62 L7.37,18.64 A2,2 0 0 1 6.51,19.14 L3.64,19.98 A0.5,0.5 0 0 1 3.02,19.36 L3.86,16.49 A2,2 0 0 1 4.37,15.63 Z</StreamGeometry>
+    <StreamGeometry x:Key="MatIcon.sticky-note">M16,3 H5 A2,2 0 0 0 3,5 V19 A2,2 0 0 0 5,21 H19 A2,2 0 0 0 21,19 V8 Z M15,3 V7 A2,2 0 0 0 17,9 H21</StreamGeometry>
+    <StreamGeometry x:Key="MatIcon.text-cursor-input">M5,4 H6 A3,3 0 0 1 9,7 A3,3 0 0 1 12,4 H13 M13,20 H12 A3,3 0 0 1 9,17 A3,3 0 0 1 6,20 H5 M5,16 H4 A2,2 0 0 1 2,14 V10 A2,2 0 0 1 4,8 H5 M13,8 H20 A2,2 0 0 1 22,10 V14 A2,2 0 0 1 20,16 H13 M9,7 V17</StreamGeometry>
+    <StreamGeometry x:Key="MatIcon.circle-dot">M12,2 A10,10 0 1 0 12,22 A10,10 0 1 0 12,2 Z M12,11 A1,1 0 1 0 12,13 A1,1 0 1 0 12,11 Z</StreamGeometry>
+    <StreamGeometry x:Key="MatIcon.square">M5,3 H19 A2,2 0 0 1 21,5 V19 A2,2 0 0 1 19,21 H5 A2,2 0 0 1 3,19 V5 A2,2 0 0 1 5,3 Z</StreamGeometry>
+    <StreamGeometry x:Key="MatIcon.file-plus">M15,2 H6 A2,2 0 0 0 4,4 V20 A2,2 0 0 0 6,22 H18 A2,2 0 0 0 20,20 V7 Z M14,2 V6 A2,2 0 0 0 16,8 H20 M12,18 V12 M9,15 H15</StreamGeometry>
+    <StreamGeometry x:Key="MatIcon.files">M20,7 H15 A1,1 0 0 1 14,6 V2 M8,18 A2,2 0 0 1 6,16 V4 A2,2 0 0 1 8,2 H15 L20,7 V16 A2,2 0 0 1 18,18 Z M3,7.6 V20.4 A1.6,1.6 0 0 0 4.6,22 H14.4</StreamGeometry>
+    <StreamGeometry x:Key="MatIcon.eraser">M21,21 H8 A2,2 0 0 1 6.59,20.41 L3.6,17.42 A2,2 0 0 1 3.6,14.59 L13.59,4.6 A2,2 0 0 1 16.42,4.6 L20.41,8.59 A2,2 0 0 1 20.41,11.42 L11.83,20 M5.08,12.08 L13.92,20.92</StreamGeometry>
+    <StreamGeometry x:Key="MatIcon.waves">M2,6 C2.6,6.5 3.2,7 4.5,7 C7,7 7,5 9.5,5 C12.1,5 11.9,7 14.5,7 C17,7 17,5 19.5,5 C20.8,5 21.4,5.5 22,6 M2,12 C2.6,12.5 3.2,13 4.5,13 C7,13 7,11 9.5,11 C12.1,11 11.9,13 14.5,13 C17,13 17,11 19.5,11 C20.8,11 21.4,11.5 22,12 M2,18 C2.6,18.5 3.2,19 4.5,19 C7,19 7,17 9.5,17 C12.1,17 11.9,19 14.5,19 C17,19 17,17 19.5,17 C20.8,17 21.4,17.5 22,18</StreamGeometry>
+    <StreamGeometry x:Key="MatIcon.move-diagonal">M11,19 H5 V13 M13,5 H19 V11 M19,5 L5,19</StreamGeometry>
+  </Application.Resources>
+</Application>

@@ -1,0 +1,43 @@
+# ThixPdf – Plan
+
+Stand: 26.11.2026 (Version 0.1). Vorbild beim Funktionsumfang: „PDF X: PDF Editor & PDF Reader“ (Microsoft Store 9P3CP9G025RM) – Ansehen,
+Markieren (Hervorheben, Unterstreichen, Durchstreichen), Kommentare und Textfelder, Freihand, Wasserzeichen, Stempel, Formulare ausfüllen,
+Signieren, Seiten zusammenführen, teilen, extrahieren, drehen und löschen, Lesezeichen, Zoom, Textauswahl, Drucken.
+
+## 1. Architektur
+
+| Schicht | Projekt | Inhalt |
+|---|---|---|
+| PDF-Engine | `ThixPdf.Pdf` | PDFium (Anzeige, Text, Kommentare, Formulare ausfüllen, Seiten, Inhalt, Speichern) und PDFsharp 6.2.4 (Formularfelder anlegen, AES-256, digitale Signatur). Keine Oberfläche. |
+| Kern | `ThixPdf.Core` | Das Dokument-Grundgerüst von ThixOffice (Dateien, Zuletzt verwendet, Wiederherstellung, Einstellungen, Richtlinien, Setup, Updates, Drucken, ThixCloud, ThixDrive) und die Geschäftslogik von ThixPdf (PdfDocument, Signaturen, Stempel, Abgleich, Werkzeug-Prüfungen). |
+| Oberfläche | `ThixPdf` | Avalonia + MatDesktop 0.3.1: Fenster je Dokument mit Menüband, Backstage, Statusleiste; Editor (Seiten, Werkzeuge, Seitenleiste, Suche); Infobereich und Autostart. |
+
+Entscheidungen:
+- **Dokumentprogramm (DESK-11)** statt Menü-App: Wer PDFs bearbeitet, sucht die Funktionen in einem Menüband (wie PDF X, Acrobat, Word).
+- **PDFium** für alles, was es kann (schnell, verbreitet, BSD/Apache); **PDFsharp** nur für Formularfelder, Verschlüsselung und digitale
+  Signaturen – fest auf **6.2.4 (MIT)**, weil ab 6.5.0 AGPL-3.0 gilt.
+- **Rückgängig** über Schnappschüsse der Bytes vor jeder Änderung (höchstens 40 Schritte / 400 MB): robust für jede Art von Änderung.
+- **Autostart**: angeboten im Setup und in den Einstellungen, **standardmäßig aus** (wie bei den ThixOffice-Programmen). Eingeschaltet startet
+  ThixPdf still im Infobereich und bleibt nach dem letzten Fenster dort.
+
+## 2. Stand 0.1
+
+Fertig: alles aus der Funktionstabelle der README – Ansehen, Kommentieren, Ausfüllen, Signieren (gezeichnet, getippt, Bild, digital),
+Formulare erstellen, Bearbeiten (Text, Bild, Schwärzen, Wasserzeichen, Seitenzahlen), Seitenwerkzeuge, Erstellen, Kennwort, Drucken,
+Exportieren, ThixDrive, Abgleich von Signaturen und Stempeln, Infobereich, Autostart, Setup, Updates, CI.
+
+## 3. Lücken und nächste Schritte
+
+| Thema | Was fehlt | Idee |
+|---|---|---|
+| Vorhandenen Text ändern | Nur „Text hinzufügen“ und „Schwärzen“; bestehende Textobjekte lassen sich nicht direkt umschreiben | Textobjekt wählen, löschen und mit gleicher Position/Größe neu setzen (Schrift ggf. Ersatz) |
+| Lesezeichen bearbeiten | Lesezeichen werden angezeigt, nicht angelegt | PDFsharp `PdfOutline` |
+| Seiten per Ziehen umsortieren | Umsortieren über „Nach vorne/hinten“ | Drag & Drop in den Miniaturen |
+| OCR | Gescannte PDFs haben keinen Text | Windows.Media.Ocr / Apple Vision, Text als unsichtbare Ebene |
+| Konvertieren | Kein Export nach Word/Excel | Text mit Layout nach .docx über ThixWrite.Core |
+| Komprimieren | Keine Bildverkleinerung | Bilder über PDFium lesen, mit Skia neu kodieren |
+| XFA-Formulare | Werden angezeigt (Vordergrund), nicht ausgefüllt | PDFium mit XFA-Build |
+| Vergleich | Kein Vergleich zweier PDFs | Text je Seite vergleichen |
+| ThixLauncher | ThixPdf steht noch nicht im Katalog | Eintrag `thixpdf` mit `branding/png/launcher-thixpdf.png` im Repository ThixLauncher |
+| Englisch | Oberfläche nur Deutsch (DESK-08) | Ressourcen wie die anderen Thix-Apps |
+| macOS | In CI gebaut und getestet, nicht von Hand auf einem Mac geprüft | Druck über CUPS, Dateizuordnung, Schlüsselbund ausprobieren |

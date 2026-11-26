@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!--
+    The file icon of .pdf files (Explorer, Finder): a white page with a folded corner and grey lines of text, the first one
+    highlighted in ThixPdf's tint, and ThixPdf's tile as a badge at the bottom right (the white page with the signature),
+    set off by a white ring.
+  -->
+  <defs>
+    <linearGradient id="badge" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#F2557A"/>
+      <stop offset="1" stop-color="#A10E33"/>
+    </linearGradient>
+  </defs>
+  <path d="M52 14h100l62 62v150a16 16 0 0 1-16 16H52a16 16 0 0 1-16-16V30a16 16 0 0 1 16-16z" fill="#FFFFFF" stroke="#CDD5E1" stroke-width="5"/>
+  <path d="M152 14v46a16 16 0 0 0 16 16h46z" fill="#F8C6D2"/>
+  <rect x="54" y="91" width="136" height="26" rx="8" fill="#FFD0DB"/>
+  <g stroke="#D3DCE8" stroke-width="12" stroke-linecap="round">
+    <line x1="64" y1="104" x2="176" y2="104"/>
+    <line x1="64" y1="132" x2="176" y2="132"/>
+    <line x1="64" y1="160" x2="110" y2="160"/>
+  </g>
+  <rect x="118" y="130" width="122" height="122" rx="30" fill="url(#badge)" stroke="#FFFFFF" stroke-width="8"/>
+  <!-- the page of logo-small.svg, in the badge -->
+  <g transform="translate(179 191) scale(0.42) translate(-127 -128)">
+    <path d="M62 26h92l54 54v134a16 16 0 0 1-16 16H62a16 16 0 0 1-16-16V42a16 16 0 0 1 16-16z" fill="#FFFFFF"/>
+    <path d="M154 26v42a12 12 0 0 0 12 12h42z" fill="#F5A3B7"/>
+    <path d="M70 196C100 188 140 156 136 128C132 102 92 108 96 142C100 176 126 194 156 180C172 172 180 162 190 158" fill="none" stroke="#BE123C" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

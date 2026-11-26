@@ -1,0 +1,8 @@
+{
+  "desktopShortcut": { "default": false },
+  "autostart": { "default": false },
+  "automaticUpdates": { "default": true },
+  "fileTypes": [
+    { "extension": ".pdf", "name": "PDF-Dokument", "default": true }
+  ]
+}

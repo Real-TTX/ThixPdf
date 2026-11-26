@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tests of ThixPdf's core (no UI): the app definition and the version, settings, "Zuletzt verwendet", the atomic save and the
+    recovery files, opening and saving documents, the install / uninstall / file type rules (in an in-memory registry), autostart,
+    the update manifest and its rules, the policies, the command registry, ThixCloud and ThixDrive against a cloud in memory, the
+    copy of the MatCloud contract, the PDF document model and the signatures and stamps with their sync.
+  -->
+  <PropertyGroup>
+    <TargetFramework>$(DesktopTargetFramework)</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <SupportedOSPlatformVersion Condition="'$(OS)' == 'Windows_NT'">10.0.17763.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageReference Include="GitHubActionsTestLogger" Version="2.4.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ThixPdf.Core\ThixPdf.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The install options of the test app ThixTest (an app embeds its installer.json the same way). -->
+    <EmbeddedResource Include="installer.json" LogicalName="installer.json" />
+  </ItemGroup>
+
+</Project>

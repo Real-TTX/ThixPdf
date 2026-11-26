@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Target framework, nullable, implicit usings and versioning come from Directory.Build.props. -->
+  <PropertyGroup>
+    <RootNamespace>ThixPdf.Pdf</RootNamespace>
+    <AssemblyName>ThixPdf.Pdf</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- PDFium native binaries (bblanchon builds, no XFA, no V8). Bindings are written by hand in Native/. -->
+    <PackageReference Include="bblanchon.PDFium.Win32" Version="160.0.8179" />
+    <PackageReference Include="bblanchon.PDFium.macOS" Version="160.0.8179" />
+    <PackageReference Include="bblanchon.PDFium.Linux" Version="160.0.8179" />
+
+    <!--
+      PDFsharp is pinned to EXACTLY 6.2.4 (MIT licence).
+      PDFsharp 6.5.0 and later are licensed under AGPL-3.0 - never update this reference.
+    -->
+    <PackageReference Include="PDFsharp" Version="[6.2.4]" />
+
+    <!-- SkiaSharp 2.88.9 is the exact version Avalonia 11.3.22 uses - keep them in sync. -->
+    <PackageReference Include="SkiaSharp" Version="2.88.9" />
+
+    <!-- PDFsharp 6.2.4 depends on System.Security.Cryptography.Pkcs 8.0.1 (known vulnerabilities): lift it to a patched version. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ThixPdf.Pdf.Tests" />
+  </ItemGroup>
+
+</Project>

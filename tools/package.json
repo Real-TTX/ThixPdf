@@ -1,0 +1,11 @@
+{
+  "name": "thixpdf-tools",
+  "private": true,
+  "description": "Build helpers: renders the logo (branding/*.svg) into PNG/ICO files with the installed Microsoft Edge (render-icons.js).",
+  "scripts": {
+    "icons": "node render-icons.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.56.0"
+  }
+}
