@@ -43,6 +43,7 @@ public abstract class DocumentApplication : Application
     private bool _isExiting;
     private bool _hasExited;
     private bool _updateStarted;
+    private bool _installingUpdate;
 
     public static DocumentApplication Instance => (DocumentApplication)Current!;
 
@@ -563,26 +564,58 @@ public abstract class DocumentApplication : Application
         Log.Info($"{Definition.Name} ended");
     }
 
-    /// <summary>"Jetzt installieren": every window is closed (each asks about its changes), then the update starts and opens the app again.</summary>
+    /// <summary>
+    /// "Jetzt installieren": every window is closed (each asks about its changes), then the update starts and opens the app again with
+    /// the documents that were open (local files; a new one when there were none). Closing the last window does not end the app meanwhile
+    /// (on Windows it did, and the update then ran without a restart, or not at all). Abbrechen at a document keeps the app; the documents
+    /// closed before it open again.
+    /// </summary>
     public async Task<bool> InstallUpdateNowAsync(DownloadedUpdate update)
     {
-        foreach (var window in _windows.ToList())
+        var reopen = new List<string>();
+        _installingUpdate = true;
+        try
         {
-            window.Close();
-            await Task.Delay(50);
-            while (window.IsVisible && window.OwnedWindows.Count > 0)
+            foreach (var window in _windows.ToList())
             {
-                await Task.Delay(100);
+                window.Close();
+                await Task.Delay(50);
+                while (window.IsVisible && window.OwnedWindows.Count > 0)
+                {
+                    await Task.Delay(100);
+                }
+
+                if (_windows.Contains(window))
+                {
+                    _installingUpdate = false;
+                    await OpenFilesAsync(reopen);
+                    return false; // the user kept a document open (Abbrechen)
+                }
+
+                if (window.Document is { IsInDrive: false, FilePath: { } path })
+                {
+                    reopen.Add(path); // saved while closing, too
+                }
             }
 
-            if (_windows.Contains(window))
+            // Before the installer starts: on Windows it signals this instance to end at once, and OnExit must not start it again.
+            _updateStarted = true;
+            await UpdateService.StartInstallerAsync(update, restart: true, reopen);
+        }
+        catch (Exception exception) when (exception is IOException or BusinessException or System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            Log.Warning($"The update could not be started: {exception.Message}");
+            _updateStarted = false;
+            _installingUpdate = false;
+            await OpenFilesAtStartAsync(reopen);
+            if (_windows.LastOrDefault() is { } owner)
             {
-                return false; // the user kept a document open (Abbrechen)
+                await QuestionDialog.ShowMessageAsync(owner, "Update nicht möglich", exception.Message);
             }
+
+            return false;
         }
 
-        await UpdateService.StartInstallerAsync(update, restart: true);
-        _updateStarted = true;
         _isExiting = false;
         ExitApplication();
         return true;
@@ -613,6 +646,8 @@ public abstract class DocumentApplication : Application
             ThixPdf.Core.Platform.Windows.WindowsToasts.UseAppUserModelId(Definition.AppUserModelId);
         }
 
+        // After "Jetzt installieren": the documents that were open (the marker lives in the update folder, which goes next).
+        var reopen = UpdateService.TakeReopenAfterUpdate();
         UpdateService.RemoveOldPackages();
 
         ApplyTheme(SettingsService.Get().Theme);
@@ -638,9 +673,10 @@ public abstract class DocumentApplication : Application
             }
 
             var recovered = RecoverDocuments();
-            if (files.Count > 0)
+            var documents = files.Concat(reopen).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            if (documents.Count > 0)
             {
-                _ = OpenFilesAtStartAsync(files);
+                _ = OpenFilesAtStartAsync(documents);
             }
             else if (recovered == 0 && !startedAtSignIn)
             {
@@ -790,7 +826,7 @@ public abstract class DocumentApplication : Application
             _desktop.MainWindow = _windows.FirstOrDefault();
         }
 
-        if (_windows.Count == 0 && _desktop is not null && !KeepsRunningWithoutWindows && _tray is null && LastWindowEndsApp(OperatingSystem.IsMacOS()))
+        if (_windows.Count == 0 && _desktop is not null && !KeepsRunningWithoutWindows && !_installingUpdate && _tray is null && LastWindowEndsApp(OperatingSystem.IsMacOS()))
         {
             ExitApplication();
         }

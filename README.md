@@ -23,7 +23,7 @@ Wunsch in **ThixDrive**, Ihre Signaturen und Stempel sind über die **ThixCloud*
 | **Schützen** | Kennwort mit AES-256, digitale Signatur, Schwärzen, Abflachen, Dokumenteigenschaften. Digital signierte PDFs werden angehängt gespeichert – die Signatur bleibt prüfbar. |
 | **Drucken & Exportieren** | Drucken mit Vorschau (mit oder ohne Kommentare, Farbe oder Graustufen), Seiten als PNG, Text als .txt. |
 | **ThixCloud** | PDFs in ThixDrive öffnen und speichern (wie ThixWrite), Signaturen und Stempel auf allen Geräten; Anmeldung im Browser oder über ThixLauncher. |
-| **Desktop** | Infobereich / Menüleiste mit den zuletzt verwendeten PDFs, Autostart (startet still im Infobereich), Hell/Dunkel, Updates über das Netz (auf Wunsch vollautomatisch), Setup ohne Administratorrechte (Windows), App-Bundle (macOS), „Öffnen mit“ für .pdf. |
+| **Desktop** | Infobereich / Menüleiste mit den zuletzt verwendeten PDFs, Autostart (startet still im Infobereich), Hell/Dunkel, Updates über das Netz (auf Wunsch vollautomatisch beim Schließen; „Jetzt installieren“ startet ThixPdf danach mit den geöffneten PDFs wieder), Setup ohne Administratorrechte (Windows), App-Bundle (macOS), „Öffnen mit“ für .pdf. |
 | **Richtlinien** | `LockConfiguration`, `DisableUpdates`, `DisableCloud`, `DisableFileAssociations`, `DisablePrinting`, `DisableSavedSignatures` – Windows `HKLM\SOFTWARE\Policies\ThixPdf`, macOS Profil `info.schmoldt.thixpdf`. |
 
 | | |

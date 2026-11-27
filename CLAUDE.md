@@ -62,11 +62,14 @@ src/ThixPdf.Core         (no UI) the shell's core from ThixOffice + ThixPdf's bu
                          Edited(PdfChange), a structure change refreshes watermark + header/footer, incremental save of signed files, AES-256), DocumentPassword (+ PasswordRequired/WrongPassword)
   Commands/              AppCommand, AppValueCommand, CommandRegistry (+ CommonCommandIds)
   Business/              DocumentService, DocumentFiles, RecentDocuments, SettingsService, AccessPolicy (+ DisableSavedSignatures), CloudService,
-                         DriveService, PrintService, InstallService, InstallerOptions, FileAssociations, AutostartService, UpdateService,
-                         MacAppBundle; SignatureService, StampService (CRUD, every check, standard stamps with fixed ids), LibrarySyncService
-                         (general sync loop), PdfToolService (page ranges, field names, split, certificate), PageDesignService (watermark,
-                         header/footer, page numbers, quick fields and field properties – the dialogs' checks), TextFrameEditing (typing,
-                         deleting, looks of characters and paragraphs, lists, caret moves on a PdfTextFrame), SamplePdf
+                         DriveService, PrintService, InstallService, InstallerOptions, FileAssociations, AutostartService, UpdateService
+                         (automatic: installed when the app ends, no restart; "Jetzt installieren": every window closes - the last one
+                         does not end the app then - and the update starts it again with "--restart" and the open PDFs, carried over
+                         by the marker "reopen-after-update" in the update folder), MacAppBundle; SignatureService, StampService (CRUD, every
+                         check, standard stamps with fixed ids), LibrarySyncService (general sync loop), PdfToolService (page ranges, field
+                         names, split, certificate), PageDesignService (watermark, header/footer, page numbers, quick fields and field
+                         properties – the dialogs' checks), TextFrameEditing (typing, deleting, looks of characters and paragraphs, lists,
+                         caret moves on a PdfTextFrame), SamplePdf
   Infrastructure/        AppInfo, AppPaths, AppClock, JsonFileStore, LibraryStore (library.json), TokenStore, Log, ProblemReports, UserRegistry …
   Platform/              printing (GDI / CUPS), shell links, toasts, macOS file associations, SampleCloud (MatCloud in memory)
   MatCloud/              COPY of MatCloud's contract 1.9.0
