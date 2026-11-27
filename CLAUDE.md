@@ -60,8 +60,10 @@ src/ThixPdf.Core         (no UI) the shell's core from ThixOffice + ThixPdf's bu
                          Edited(PdfChange), incremental save of signed files, AES-256 on save), DocumentPassword (+ PasswordRequired/WrongPassword)
   Commands/              AppCommand, AppValueCommand, CommandRegistry (+ CommonCommandIds)
   Business/              DocumentService, DocumentFiles, RecentDocuments, SettingsService, AccessPolicy (+ DisableSavedSignatures), CloudService,
-                         DriveService, PrintService, InstallService, InstallerOptions, FileAssociations, AutostartService, UpdateService,
-                         MacAppBundle; SignatureService, StampService (CRUD, every check, standard stamps with fixed ids), LibrarySyncService
+                         DriveService, PrintService, InstallService, InstallerOptions, FileAssociations, AutostartService, UpdateService
+                         (automatic: installed when the app ends, no restart; "Jetzt installieren": every window closes - the last one
+                         does not end the app then - and the update starts it again with "--restart" and the open PDFs, carried over
+                         by the marker "reopen-after-update" in the update folder), MacAppBundle; SignatureService, StampService (CRUD, every check, standard stamps with fixed ids), LibrarySyncService
                          (general sync loop), PdfToolService (page ranges, field names, watermark, page numbers, split, certificate), SamplePdf
   Infrastructure/        AppInfo, AppPaths, AppClock, JsonFileStore, LibraryStore (library.json), TokenStore, Log, ProblemReports, UserRegistry …
   Platform/              printing (GDI / CUPS), shell links, toasts, macOS file associations, SampleCloud (MatCloud in memory)
