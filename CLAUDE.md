@@ -15,7 +15,7 @@ repository `../MatCloud`, app id `pdf`, contract 1.9.0): PDFs open and save in *
 stamps travel in the **general sync** (collections `signatures`, `stamps`). UI language German (the document programs say **"Sie"**); code,
 comments and identifiers English.
 
-Stack: **.NET 10** (`global.json` 10.0.100, latestMinor), C#, **Avalonia 11.3.22** with **MatDesktop 0.3.1** (a COPY in `src/ThixPdf/MatDesktop/`),
+Stack: **.NET 10** (`global.json` 10.0.100, latestMinor), C#, **Avalonia 11.3.22** with **MatDesktop 0.3.2** (a COPY in `src/ThixPdf/MatDesktop/`),
 **PDFium** (bblanchon.PDFium.* 160.0.8179, own `LibraryImport` bindings), **PDFsharp 6.2.4 – pinned: 6.5.0 and later are AGPL-3.0, never update**,
 SkiaSharp 2.88.9 (the one Avalonia uses), xunit + Avalonia.Headless.
 
@@ -39,7 +39,7 @@ SkiaSharp 2.88.9 (the one Avalonia uses), xunit + Avalonia.Headless.
 - `ThixPdf.exe --self-test <report>` checks the published (trimmed) program: the shell's checks plus `PdfSelfTest` (PDFium draws, text, annotations
   and forms across a save, PDFsharp fields, AES-256, a digital signature with a certificate made for the test). CI runs it after every Windows publish.
 - **The MatCloud contract** (`src/ThixPdf.Core/MatCloud/`) is a COPY: change it in MatCloud, copy with `node ../MatCloud/tools/contract-copy.js src/ThixPdf.Core`.
-- **MatDesktop** (`src/ThixPdf/MatDesktop/`) is a COPY from MatDesign (branch `feature/ribbon`, 0.3.1): `node ../MatDesign-ribbon/tools/matdesktop-copy.js src/ThixPdf`.
+- **MatDesktop** (`src/ThixPdf/MatDesktop/`) is a COPY from MatDesign (branch `feature/ribbon`, 0.3.2): `node ../MatDesign-ribbon/tools/matdesktop-copy.js src/ThixPdf`.
   Symbols the sprite lacks (pointer, hand, rotate, stamp, signature …) are resources of `App.axaml` (`MatIcon.<name>`) until MatDesign has them.
 - Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` into `branding/png` and `src/ThixPdf/Assets` (`--preview <png>`).
 - `THIXPDF_DATA_DIR=<folder>` runs an own instance with its own data.
@@ -53,7 +53,9 @@ src/ThixPdf.Pdf          THE PDF engine, no UI, no app concerns (README.md there
                          (PDFsharp: create/remove form fields, AES-256 encrypt/decrypt, digital signature), display-space coordinates (points,
                          top-left, rotation applied), one global lock (PdfiumLibrary.Gate). German exception messages (PdfException …).
 src/ThixPdf.Core         (no UI) the shell's core from ThixOffice + ThixPdf's business layer (static classes)
-  Models/                AppDefinition (+ ThixPdfApp: id thixpdf, accent #BE123C, .pdf, cloud app pdf), AppSettings, CloudSettings, DriveOrigin,
+  Models/                AppDefinition (+ ThixPdfApp: id thixpdf, accent #BE123C, .pdf, cloud app pdf), AppSettings (with WindowX / WindowY /
+                         WindowWidth / WindowHeight / WindowMode of the document window moved last – MatDesktop's MatWindowPlacement, only
+                         SettingsService.Remember writes it), CloudSettings, DriveOrigin,
                          RecentDocument, Printing, InstallerConfig, Library (SavedSignature, SavedStamp, LibraryData, tombstones), ColorValue +
                          MarkupPalette (the document's colours), BusinessException
   Documents/             AppDocument (the shell's base), PdfDocument (the engine's PdfFile + undo/redo by byte snapshots, Edit/Transform/Load,
@@ -70,7 +72,10 @@ src/ThixPdf.Core         (no UI) the shell's core from ThixOffice + ThixPdf's bu
   MatCloud/              COPY of MatCloud's contract 1.9.0
 src/ThixPdf              (Avalonia app)
   App, Program, AppProgram, DocumentApplication (start, single instance, setup modes, tray + autostart = background mode, recovery, exit)
-  Shell/                 DocumentWindow (title bar + quick access + search, ribbon, message bar, editor, status bar, backstage), DocumentEditor,
+  Shell/                 DocumentWindow (title bar + quick access + search, ribbon, message bar, editor, status bar, backstage; starts where the
+                         window moved last was – MatWindow.RestorePlacement: off the screens connected now centred in its default size, maximised
+                         or full screen again on the screen where it was –, a further one CascadeStep beside the newest open window (StartPlacement),
+                         centred in that size when the step leaves the screens; every window tells PlacementChanged → SettingsService.Remember), DocumentEditor,
                          RibbonBinding/RibbonItems, DocumentBackstage (+ NewTile), DocumentStatusBar, CommandSearchBox, CommandMenu, FileDialogs
   Editor/                PdfEditor (+ .Input: tools, selection, form filling, text boxes; .Actions: place stamps/signatures/images, redact, crop,
                          fields, digital signature; .Pages: page and document tools), PagesPanel (layout, tiles, overlays; .Input), PageRenderer
