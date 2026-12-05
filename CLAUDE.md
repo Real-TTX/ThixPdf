@@ -15,7 +15,7 @@ repository `../MatCloud`, app id `pdf`, contract 1.9.0): PDFs open and save in *
 stamps travel in the **general sync** (collections `signatures`, `stamps`). UI language German (the document programs say **"Sie"**); code,
 comments and identifiers English.
 
-Stack: **.NET 10** (`global.json` 10.0.100, latestMinor), C#, **Avalonia 11.3.22** with **MatDesktop 0.3.2** (a COPY in `src/ThixPdf/MatDesktop/`),
+Stack: **.NET 10** (`global.json` 10.0.100, latestMinor), C#, **Avalonia 11.3.22** with **MatDesktop 0.4.0** (a COPY in `src/ThixPdf/MatDesktop/`),
 **PDFium** (bblanchon.PDFium.* 160.0.8179, own `LibraryImport` bindings), **PDFsharp 6.2.4 – pinned: 6.5.0 and later are AGPL-3.0, never update**,
 SkiaSharp 2.88.9 (the one Avalonia uses), xunit + Avalonia.Headless.
 
@@ -39,7 +39,7 @@ SkiaSharp 2.88.9 (the one Avalonia uses), xunit + Avalonia.Headless.
 - `ThixPdf.exe --self-test <report>` checks the published (trimmed) program: the shell's checks plus `PdfSelfTest` (PDFium draws, text, annotations
   and forms across a save, PDFsharp fields, AES-256, a digital signature with a certificate made for the test). CI runs it after every Windows publish.
 - **The MatCloud contract** (`src/ThixPdf.Core/MatCloud/`) is a COPY: change it in MatCloud, copy with `node ../MatCloud/tools/contract-copy.js src/ThixPdf.Core`.
-- **MatDesktop** (`src/ThixPdf/MatDesktop/`) is a COPY from MatDesign (branch `dev`, 0.3.2): `node ../MatDesign/tools/matdesktop-copy.js src/ThixPdf`.
+- **MatDesktop** (`src/ThixPdf/MatDesktop/`) is a COPY from MatDesign (branch `dev`, 0.4.0): `node ../MatDesign/tools/matdesktop-copy.js src/ThixPdf`.
   Symbols the sprite lacks (pointer, hand, rotate, stamp, signature …) are resources of `App.axaml` (`MatIcon.<name>`) until MatDesign has them.
 - Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` into `branding/png` and `src/ThixPdf/Assets` (`--preview <png>`).
 - `THIXPDF_DATA_DIR=<folder>` runs an own instance with its own data.
@@ -49,41 +49,38 @@ SkiaSharp 2.88.9 (the one Avalonia uses), xunit + Avalonia.Headless.
 
 ```
 src/ThixPdf.Pdf          THE PDF engine, no UI, no app concerns (README.md there): PdfFile (PDFium: open with password, render whole/clip, text,
-                         search, outline, links, annotations, form fill environment, pages, content, save full/incremental, ELEMENTS: text frames,
-                         pictures, watermark, header/footer as marked page content that stays editable – PdfFile.Elements), PdfTextFrame +
-                         PdfTextFrameLayout (THE layout of a text frame: the page is written and the editor draws from it), PdfDocumentTools
-                         (PDFsharp: create/remove/move/change/copy form fields, AES-256 encrypt/decrypt, digital signature), display-space
-                         coordinates (points, top-left, rotation applied), one global lock (PdfiumLibrary.Gate). German exception messages.
+                         search, outline, links, annotations, form fill environment, pages, content, save full/incremental), PdfDocumentTools
+                         (PDFsharp: create/remove form fields, AES-256 encrypt/decrypt, digital signature), display-space coordinates (points,
+                         top-left, rotation applied), one global lock (PdfiumLibrary.Gate). German exception messages (PdfException …).
 src/ThixPdf.Core         (no UI) the shell's core from ThixOffice + ThixPdf's business layer (static classes)
-  Models/                AppDefinition (+ ThixPdfApp: id thixpdf, accent #BE123C, .pdf, cloud app pdf), AppSettings, CloudSettings, DriveOrigin,
+  Models/                AppDefinition (+ ThixPdfApp: id thixpdf, accent #BE123C, .pdf, cloud app pdf), AppSettings (with WindowX / WindowY /
+                         WindowWidth / WindowHeight / WindowMode of the document window moved last – MatDesktop's MatWindowPlacement, only
+                         SettingsService.Remember writes it), CloudSettings, DriveOrigin,
                          RecentDocument, Printing, InstallerConfig, Library (SavedSignature, SavedStamp, LibraryData, tombstones), ColorValue +
                          MarkupPalette (the document's colours), BusinessException
   Documents/             AppDocument (the shell's base), PdfDocument (the engine's PdfFile + undo/redo by byte snapshots, Edit/Transform/Load,
-                         Edited(PdfChange), a structure change refreshes watermark + header/footer, incremental save of signed files, AES-256), DocumentPassword (+ PasswordRequired/WrongPassword)
+                         Edited(PdfChange), incremental save of signed files, AES-256 on save), DocumentPassword (+ PasswordRequired/WrongPassword)
   Commands/              AppCommand, AppValueCommand, CommandRegistry (+ CommonCommandIds)
   Business/              DocumentService, DocumentFiles, RecentDocuments, SettingsService, AccessPolicy (+ DisableSavedSignatures), CloudService,
                          DriveService, PrintService, InstallService, InstallerOptions, FileAssociations, AutostartService, UpdateService
                          (automatic: installed when the app ends, no restart; "Jetzt installieren": every window closes - the last one
                          does not end the app then - and the update starts it again with "--restart" and the open PDFs, carried over
-                         by the marker "reopen-after-update" in the update folder), MacAppBundle; SignatureService, StampService (CRUD, every
-                         check, standard stamps with fixed ids), LibrarySyncService (general sync loop), PdfToolService (page ranges, field
-                         names, split, certificate), PageDesignService (watermark, header/footer, page numbers, quick fields and field
-                         properties – the dialogs' checks), TextFrameEditing (typing, deleting, looks of characters and paragraphs, lists,
-                         caret moves on a PdfTextFrame), SamplePdf
+                         by the marker "reopen-after-update" in the update folder), MacAppBundle; SignatureService, StampService (CRUD, every check, standard stamps with fixed ids), LibrarySyncService
+                         (general sync loop), PdfToolService (page ranges, field names, watermark, page numbers, split, certificate), SamplePdf
   Infrastructure/        AppInfo, AppPaths, AppClock, JsonFileStore, LibraryStore (library.json), TokenStore, Log, ProblemReports, UserRegistry …
   Platform/              printing (GDI / CUPS), shell links, toasts, macOS file associations, SampleCloud (MatCloud in memory)
   MatCloud/              COPY of MatCloud's contract 1.9.0
 src/ThixPdf              (Avalonia app)
   App, Program, AppProgram, DocumentApplication (start, single instance, setup modes, tray + autostart = background mode, recovery, exit)
-  Shell/                 DocumentWindow (title bar + quick access + search, ribbon, message bar, editor, status bar, backstage), DocumentEditor,
+  Shell/                 DocumentWindow (title bar + quick access + search, ribbon, message bar, editor, status bar, backstage; starts where the
+                         window moved last was – MatWindow.RestorePlacement: off the screens connected now centred in its default size, maximised
+                         or full screen again on the screen where it was –, a further one CascadeStep beside the newest open window (StartPlacement),
+                         centred in that size when the step leaves the screens; every window tells PlacementChanged → SettingsService.Remember), DocumentEditor,
                          RibbonBinding/RibbonItems, DocumentBackstage (+ NewTile), DocumentStatusBar, CommandSearchBox, CommandMenu, FileDialogs
-  Editor/                PdfEditor (+ .Input: tools, THE selection (annotation | element | field), drags, keys, overlays; .Actions: stamps,
-                         signatures, redact, crop, digital signature; .Elements: text frames written in place, pictures, arrange, nudge; .Fields:
-                         designing the form – quick insert, move, resize, properties; .Pages: page tools, watermark, header/footer, page numbers),
-                         TextFrameEditor (the text of a frame on the page: caret, selection, looks, lists, clipboard, own undo – ITextField),
-                         PdfDesignCommands (+ ids: Schriftart … Anordnen, Felder bearbeiten, Kopf- und Fußzeile), PagesPanel (layout, tiles, overlays; .Input), PageRenderer
+  Editor/                PdfEditor (+ .Input: tools, selection, form filling, text boxes; .Actions: place stamps/signatures/images, redact, crop,
+                         fields, digital signature; .Pages: page and document tools), PagesPanel (layout, tiles, overlays; .Input), PageRenderer
                          (ONE worker, tiles of 512 px + previews, LRU), PdfSidebar (Seiten | Lesezeichen | Kommentare), PdfFindBar, PdfCommands
-                         (+ PdfCommandIds), PdfRibbon (Einfügen like Word; contextual Kommentar, Text, Bild, Feld; aliases "id@tab"), PdfGalleries, PdfContextMenu, PdfPrinting
+                         (+ PdfCommandIds), PdfRibbon (aliases "id@tab" for second places), PdfGalleries, PdfContextMenu, PdfPrinting
   Pages/                 New/Open/SaveAs/Print/Settings/About (shell), DriveBrowser, SignaturePages (list + form), StampPages (list + form)
   Controls/              ListLayout<T> / EditLayout (THE list page and THE create/update page), ListToolbar, Pager, ActionBar, FormFields,
                          FormErrors, InfoBar, IconLabel, StatePill/EmptyState, DataTable, SignatureVisuals (SignaturePad, SignaturePreview,
@@ -102,12 +99,6 @@ tests/                   ThixPdf.Pdf.Tests, ThixPdf.Tests, ThixPdf.UiTests
 - **Every change of a PDF** goes through `PdfDocument.Edit` / `Transform` (one undo step, `Edited` with the touched pages). The editor reads
   annotations, fields, links and text once per state and forgets them on `Edited`. PDFium is never called on the UI thread for drawing:
   `PageRenderer` renders on its worker (the engine's lock serialises).
-- **Elements stay editable** (like objects in Word): everything ThixPdf writes into page content – text frames, pictures, watermark, header/footer
-  (page numbers) – is marked with its settings and found again after saving (`PdfFile.GetElements`); moving, changing or removing it rewrites
-  only its content. Comments stay annotations, form fields stay fields (moved and changed with PDFsharp, `PdfDocumentTools.SetFormFieldRect` …).
-  A text frame is written and drawn from ONE layout (`PdfTextFrameLayout`); the editor (`TextFrameEditor`) draws the standard fonts with their
-  screen twins (Arial, Times New Roman, Courier New). Selection: one of annotation, element, field (`PdfEditor.SelectedAnnotation/Element/Field`);
-  the tab Formular turns fields into objects to arrange (`IsDesigningForm`).
 - **Signed files** are saved incrementally (their signed bytes stay); a digital signature is the last change and is saved at once.
 - **Sync rules:** general sync of MatCloud, app `pdf`; last writer wins by UpdateDate; deletions are tombstones; standard stamps have fixed ids;
   another account starts from revision 0 and gets everything of this computer; under DisableSavedSignatures signatures neither stay nor sync.
