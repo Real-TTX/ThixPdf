@@ -45,6 +45,8 @@ public partial class SettingsPage : UserControl
         ThemeChoice.SelectionChanged += (_, _) => Change(settings => settings with { Theme = (ThemeChoice)Math.Max(0, ThemeChoice.SelectedIndex) });
         RibbonSwitch.IsCheckedChanged += (_, _) => OnRibbonChanged();
         AutostartSwitch.IsCheckedChanged += (_, _) => OnAutostartChanged();
+        TrayRow.Description = TrayBehavior.Description;
+        TraySwitch.IsCheckedChanged += (_, _) => Change(settings => settings with { MinimizeToTray = TraySwitch.IsChecked == true });
         BackupSwitch.IsCheckedChanged += (_, _) => Change(settings => settings with { KeepBackupCopy = BackupSwitch.IsChecked == true });
         RecoverChoice.SelectionChanged += (_, _) => Change(settings => settings with { AutoRecoverMinutes = SettingsService.AutoRecoverChoices[Math.Max(0, RecoverChoice.SelectedIndex)] });
         RecentChoice.SelectionChanged += (_, _) => Change(settings => settings with { RecentListSize = SettingsService.RecentListSizeChoices[Math.Max(0, RecentChoice.SelectedIndex)] });
@@ -116,6 +118,7 @@ public partial class SettingsPage : UserControl
         RibbonSwitch.IsChecked = settings.IsRibbonCollapsed;
         AutostartRow.IsVisible = AutostartService.IsSupported;
         AutostartSwitch.IsChecked = AutostartService.IsSupported && AutostartService.IsEnabled();
+        TraySwitch.IsChecked = settings.MinimizeToTray;
 
         // a workspace app saves nothing in files: no tab "Speichern"
         SaveTabItem.IsVisible = !definition.IsWorkspace;
@@ -132,7 +135,7 @@ public partial class SettingsPage : UserControl
             ? $"{definition.Name} steht unter „Öffnen mit“ für {types}. Welches Programm ein Typ standardmäßig öffnet, legen Sie in den Standard-Apps von Windows fest."
             : $"{definition.Name} ist für {types} noch nicht eingetragen (es wurde nicht installiert). „Erneut eintragen“ holt das nach.";
 
-        foreach (var control in new Control[] { ThemeChoice, UserNameBox, UserInitialsBox, AutostartSwitch, ChooseFolderButton, ResetFolderButton, BackupSwitch, RecoverChoice, RecentChoice, CheckUpdatesSwitch, AutoInstallSwitch })
+        foreach (var control in new Control[] { ThemeChoice, UserNameBox, UserInitialsBox, AutostartSwitch, TraySwitch, ChooseFolderButton, ResetFolderButton, BackupSwitch, RecoverChoice, RecentChoice, CheckUpdatesSwitch, AutoInstallSwitch })
         {
             control.IsEnabled = !locked;
         }
@@ -229,8 +232,6 @@ public partial class SettingsPage : UserControl
             {
                 AutostartService.Disable();
             }
-
-            DocumentApplication.Instance.RefreshBackgroundMode();
         }
         catch (BusinessException exception)
         {

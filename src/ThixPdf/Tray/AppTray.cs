@@ -8,8 +8,8 @@ using ThixPdf.Pages;
 namespace ThixPdf.Tray;
 
 /// <summary>
-/// ThixPdf in the notification area (Windows) or the menu bar (macOS) while it runs in the background – started at sign-in (autostart) it waits
-/// there, and it stays there after its last window: PDFs open at once. MatDesktop's tray (TRAY-01 … TRAY-03): "ThixPdf 1.0.0", the state,
+/// ThixPdf in the notification area (Windows) or the menu bar (macOS) while "Anwendung ins Tray minimieren" is on (TrayBehavior shows and hides
+/// it) – started at sign-in (autostart) it waits there, and it stays there after its last window: PDFs open at once. MatDesktop's tray (TRAY-01 … TRAY-03): "ThixPdf 1.0.0", the state,
 /// "ThixPdf öffnen", ThixPdf's own items (Neues PDF, PDF öffnen …, the last documents), "Einstellungen …", "Log-Ordner öffnen", "Update
 /// installieren …" while one waits, "Beenden". Windows: a left click opens a window, the right button the menu; macOS: every click the menu.
 /// </summary>
