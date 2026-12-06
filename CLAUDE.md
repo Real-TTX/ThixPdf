@@ -15,6 +15,9 @@ repository `../MatCloud`, app id `pdf`, contract 1.9.0): PDFs open and save in *
 stamps travel in the **general sync** (collections `signatures`, `stamps`). UI language German (the document programs say **"Sie"**); code,
 comments and identifiers English.
 
+Tray-Standard (entschieden 13.12.2026): "Anwendung ins Tray minimieren" off, autostart off – a document program (a settings.json without
+the value reads it as off, an autostart already set up stays).
+
 Stack: **.NET 10** (`global.json` 10.0.100, latestMinor), C#, **Avalonia 11.3.22** with **MatDesktop 0.5.1** (a COPY in `src/ThixPdf/MatDesktop/`),
 **PDFium** (bblanchon.PDFium.* 160.0.8179, own `LibraryImport` bindings), **PDFsharp 6.2.4 – pinned: 6.5.0 and later are AGPL-3.0, never update**,
 SkiaSharp 2.88.9 (the one Avalonia uses), xunit + Avalonia.Headless.
@@ -40,7 +43,7 @@ SkiaSharp 2.88.9 (the one Avalonia uses), xunit + Avalonia.Headless.
   and forms across a save, PDFsharp fields, AES-256, a digital signature with a certificate made for the test). CI runs it after every Windows publish.
 - **The MatCloud contract** (`src/ThixPdf.Core/MatCloud/`) is a COPY: change it in MatCloud, copy with `node ../MatCloud/tools/contract-copy.js src/ThixPdf.Core`.
 - **MatDesktop** (`src/ThixPdf/MatDesktop/`) is a COPY from MatDesign (branch `dev`, 0.5.1): `node ../MatDesign/tools/matdesktop-copy.js src/ThixPdf`.
-  The menu of the program on macOS (`UseMatAppMenu` in `AppProgram.BuildAvaloniaApp`, `MatAppMenu.Install` in `DocumentApplication.Initialize`):
+  The menu of the program on macOS (`DisableDefaultApplicationMenuItems` in `AppProgram.BuildAvaloniaApp`'s own `MacOSPlatformOptions` – not `UseMatAppMenu`, the Dock option lives there too –, `MatAppMenu.Install` in `DocumentApplication.Initialize`):
   "Über ThixPdf" opens Info and "Einstellungen …" (⌘,) Einstellungen › Allgemein in the backstage of the window in front (`ShowInWindow`: a new one when none is open);
   "ThixPdf beenden" (⌘Q) stays MatAppMenu's own (the windows are asked to close, each about its changes; `ExitApplication` would not ask).
   Symbols the sprite lacks (pointer, hand, rotate, stamp, signature …) are resources of `App.axaml` (`MatIcon.<name>`) until MatDesign has them.
@@ -74,7 +77,15 @@ src/ThixPdf.Core         (no UI) the shell's core from ThixOffice + ThixPdf's bu
   Platform/              printing (GDI / CUPS), shell links, toasts, macOS file associations, SampleCloud (MatCloud in memory)
   MatCloud/              COPY of MatCloud's contract 1.9.0
 src/ThixPdf              (Avalonia app)
-  App, Program, AppProgram, DocumentApplication (start, single instance, setup modes, tray + autostart = background mode, recovery, exit)
+  App, Program, AppProgram, DocumentApplication (start, single instance, setup modes, tray = background mode, recovery, exit)
+  TrayBehavior           "Anwendung ins Tray minimieren" (AppSettings.MinimizeToTray, OFF by default; installer.json minimizeToTray,
+                         --minimize-to-tray=yes|no – ThixLauncher asks it and passes it –, the setup's switch "tray", Einstellungen ›
+                         Allgemein): its words, the tray icon shown / hidden (ApplyTrayIcon; the AppTray is made the first time it is on,
+                         then only shown and hidden – SettingsService.Changed), the Dock on macOS (ApplyDock: NSApplication's activation
+                         policy through Core/Platform/MacOS/MacDock; AppProgram sets ShowInDock from the setting). A document window always
+                         closes its document; off, the last window closed ends the app (Windows AND macOS: DocumentApplication.ExitRequested)
+                         and every start shows a window; on, the app stays in the tray / menu bar after its last window (macOS: out of the
+                         Dock until a window opens) and a start at sign-in opens no window. Autostart is a separate option (off by default)
   Shell/                 DocumentWindow (title bar + quick access + search, ribbon, message bar, editor, status bar, backstage; starts where the
                          window moved last was – MatWindow.RestorePlacement: off the screens connected now centred in its default size, maximised
                          or full screen again on the screen where it was –, a further one CascadeStep beside the newest open window (StartPlacement),
@@ -89,7 +100,7 @@ src/ThixPdf              (Avalonia app)
                          FormErrors, InfoBar, IconLabel, StatePill/EmptyState, DataTable, SignatureVisuals (SignaturePad, SignaturePreview,
                          StampPreview, LibraryPictures), SelectionHandles, RibbonFlyoutButton, FindBarBase
   Dialogs/               AppDialog, QuestionDialog, PasswordDialogs, DriveDialogs, PdfDialogs (+ FormDialog), ProblemReportDialog
-  Tray/                  AppTray (MatTray: open, new, open …, recent documents, settings, log folder, update, quit)
+  Tray/                  AppTray (MatTray: open, new, open …, recent documents, settings, log folder, update, quit; only with the tray option)
 tests/                   ThixPdf.Pdf.Tests, ThixPdf.Tests, ThixPdf.UiTests
 ```
 

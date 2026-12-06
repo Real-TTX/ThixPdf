@@ -2,6 +2,7 @@
   "desktopShortcut": { "default": false },
   "autostart": { "default": false },
   "automaticUpdates": { "default": true },
+  "minimizeToTray": { "default": false },
   "fileTypes": [
     { "extension": ".pdf", "name": "PDF-Dokument", "default": true }
   ]
