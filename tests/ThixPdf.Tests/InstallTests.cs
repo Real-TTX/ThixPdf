@@ -151,6 +151,7 @@ public sealed class InstallTests
         Assert.Equal(programFolder, data.Registry.GetValue(TestApp.Definition.UninstallKey, "InstallLocation"));
         Assert.True(FileAssociations.IsRegistered(data.Registry, TestApp.Definition));
         Assert.False(SettingsService.Get().InstallUpdatesAutomatically);
+        Assert.False(SettingsService.Get().MinimizeToTray); // the default of installer.json
         Assert.Equal([".tst"], InstallerOptions.Current().FileTypes); // the default of installer.json
         Assert.Equal($"\"{Path.Combine(programFolder, "ThixTest.exe")}\" \"%1\"", data.Registry.GetValue(@"Software\Classes\ThixTest.Text\shell\open\command", ""));
         Assert.Contains("Installation abgeschlossen", steps);
@@ -163,9 +164,12 @@ public sealed class InstallTests
         Assert.Contains("Update abgeschlossen", steps);
 
         // A given option changes what the installed app has; the others stay.
-        InstallService.Install(source, new InstallChoices(DesktopShortcut: false, FileTypes: []), steps.Add);
+        InstallService.Install(source, new InstallChoices(DesktopShortcut: false, FileTypes: [], MinimizeToTray: true), steps.Add);
         Assert.False(File.Exists(InstallService.DesktopShortcut));
         Assert.Empty(InstallerOptions.Current().FileTypes!);
+        Assert.True(SettingsService.Get().MinimizeToTray);
+        Assert.True(InstallerOptions.Current().MinimizeToTray);
+        Assert.Contains("Läuft nach dem Schließen im Tray weiter", steps);
         Assert.True(FileAssociations.IsRegistered(data.Registry, TestApp.Definition)); // still under "Öffnen mit"
         Assert.False(SettingsService.Get().InstallUpdatesAutomatically);
 
@@ -274,6 +278,9 @@ public sealed class InstallTests
         Assert.Equal(SetupAction.Configure, InstallerOptions.Parse(["--configure", "--desktop-shortcut=no"]).Action);
         Assert.True(InstallerOptions.Parse(["--update", "--restart"]).Start);
         Assert.True(InstallerOptions.Parse(["--uninstall", "--quiet"]) is { Action: SetupAction.Uninstall, Quiet: true });
+        Assert.False(InstallerOptions.Parse(["--configure", "--minimize-to-tray=no"]).Choices.MinimizeToTray);
+        Assert.True(InstallerOptions.Parse(["--quiet", "--minimize-to-tray=yes"]).Choices.MinimizeToTray);
+        Assert.Equal(["--minimize-to-tray=yes"], InstallerOptions.ToArguments(new InstallChoices(MinimizeToTray: true)));
 
         // Not setup arguments: the start at sign-in (a bare --autostart) and a document.
         Assert.Equal(SetupAction.None, InstallerOptions.Parse(["--autostart"]).Action);
@@ -285,6 +292,11 @@ public sealed class InstallTests
         Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--autostart=yes"])); // the Office apps do not offer it
         Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--desktop-shortcut=yes"])); // options without --quiet/--update/--configure
         Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--uninstall", "--file-types=none"]));
+        Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--minimize-to-tray=vielleicht"]));
+        Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--minimize-to-tray=yes"])); // an option without --quiet/--update/--configure
+
+        InstallerOptions.UseConfigForTests(InstallerOptions.Config with { MinimizeToTray = null });
+        Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--minimize-to-tray=yes"]));
     }
 
     [Fact]
@@ -295,8 +307,9 @@ public sealed class InstallTests
         Assert.NotNull(config.DesktopShortcut);
         Assert.NotNull(config.AutomaticUpdates);
         Assert.Null(config.Autostart);
+        Assert.NotNull(config.MinimizeToTray);
         Assert.Equal(".tst", Assert.Single(config.FileTypes).Extension);
-        Assert.Equal(new InstallChoices(false, false, true, null), InstallerOptions.Defaults with { FileTypes = null });
+        Assert.Equal(new InstallChoices(false, false, true, null, MinimizeToTray: false), InstallerOptions.Defaults with { FileTypes = null });
         Assert.Equal([".tst"], InstallerOptions.Defaults.FileTypes);
     }
 
@@ -323,5 +336,26 @@ public sealed class InstallTests
         // Not given: stays.
         InstallerOptions.Apply(new InstallChoices(), Executable, steps.Add);
         Assert.True(FileAssociations.IsDefaultFor(data.Registry, TestApp.Definition.SaveType));
+    }
+
+    [Fact]
+    public void Applying_Anwendung_ins_Tray_minimieren_sets_it_unless_the_configuration_is_locked()
+    {
+        using var data = new TestData();
+        var steps = new List<string>();
+        InstallerOptions.Apply(new InstallChoices(MinimizeToTray: true), Executable, steps.Add);
+        Assert.True(SettingsService.Get().MinimizeToTray);
+        Assert.Equal(["Läuft nach dem Schließen im Tray weiter"], steps);
+
+        // a configuration locked by a policy keeps its value and says so
+        data.Policies.Add(AccessPolicy.LockConfiguration);
+        InstallerOptions.Apply(new InstallChoices(MinimizeToTray: false), Executable, steps.Add);
+        Assert.True(SettingsService.Get().MinimizeToTray);
+        Assert.Equal(2, steps.Count);
+
+        data.Policies.Clear();
+        InstallerOptions.Apply(new InstallChoices(MinimizeToTray: false), Executable, steps.Add);
+        Assert.False(SettingsService.Get().MinimizeToTray);
+        Assert.Equal("Kein Symbol im Tray, Schließen beendet", steps[^1]);
     }
 }

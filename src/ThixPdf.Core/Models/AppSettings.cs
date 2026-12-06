@@ -23,6 +23,14 @@ public sealed record AppSettings
     /// <summary>"Initialen" (empty: from the name).</summary>
     public string UserInitials { get; init; } = "";
 
+    /// <summary>
+    /// "Anwendung ins Tray minimieren" (installer.json, Einstellungen › Allgemein): on, the icon in the tray (macOS: the menu bar, in the Dock only
+    /// while a window is open), the app keeps running after its last window and a start at sign-in opens no window; off, no tray icon, the app
+    /// ends with its last window (also on macOS) and every start shows a window. Off by default: ThixPdf is an ordinary document program that is
+    /// opened with a PDF and closed after it.
+    /// </summary>
+    public bool MinimizeToTray { get; init; }
+
     // ===== Updates =====
 
     public bool CheckForUpdates { get; init; } = true;

@@ -127,12 +127,12 @@ public static class SelfTest
         await Check("install options (installer.json, arguments)", () =>
         {
             var config = InstallerOptions.Config;
-            Ensure(config is { DesktopShortcut: not null, AutomaticUpdates: not null }, "installer.json not read");
+            Ensure(config is { DesktopShortcut: not null, AutomaticUpdates: not null, MinimizeToTray: not null }, "installer.json not read");
             Ensure(config.FileTypes.Count > 0 && config.FileTypes.All(type => definition.SupportedTypeOf("x" + type.Extension) is not null),
                 "installer.json offers a type the app does not open");
             var first = config.FileTypes[0].Extension;
-            var request = InstallerOptions.Parse([InstallerOptions.QuietArgument, "--desktop-shortcut=yes", "--automatic-updates=no", $"--file-types={first}", InstallerOptions.StartArgument]);
-            Ensure(request is { Action: SetupAction.Install, Start: true, Choices: { DesktopShortcut: true, AutomaticUpdates: false } } && request.Choices.FileTypes?.SequenceEqual([first]) == true,
+            var request = InstallerOptions.Parse([InstallerOptions.QuietArgument, "--desktop-shortcut=yes", "--automatic-updates=no", "--minimize-to-tray=yes", $"--file-types={first}", InstallerOptions.StartArgument]);
+            Ensure(request is { Action: SetupAction.Install, Start: true, Choices: { DesktopShortcut: true, AutomaticUpdates: false, MinimizeToTray: true } } && request.Choices.FileTypes?.SequenceEqual([first]) == true,
                 "arguments not read");
             var refused = false;
             try

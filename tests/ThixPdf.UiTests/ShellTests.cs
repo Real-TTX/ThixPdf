@@ -386,11 +386,98 @@ public sealed class ShellTests
         Assert.Equal(90, window.Editor.Zoom);
     }
 
-    [Fact]
-    public void Closing_the_last_window_ends_the_app_on_Windows_but_not_on_macOS()
+    [AvaloniaFact]
+    public void Anwendung_ins_Tray_minimieren_turned_off_takes_the_tray_icon_away_and_closing_ends_ThixPdf()
     {
-        Assert.True(DocumentApplication.LastWindowEndsApp(isMacOS: false));
-        Assert.False(DocumentApplication.LastWindowEndsApp(isMacOS: true));
+        using var data = new TestData();
+        var icon = new Avalonia.Controls.TrayIcon();
+        Avalonia.Controls.TrayIcon.SetIcons(Application.Current!, [icon]);
+        var exits = 0;
+        void OnExitRequested(object? sender, EventArgs e) => exits++;
+        TestData.App.ExitRequested += OnExitRequested;
+        try
+        {
+            // off by default (an ordinary document program): no icon, the last window closed ends the app (Windows and macOS)
+            Assert.False(SettingsService.Get().MinimizeToTray);
+            Assert.False(TestData.App.RunsInBackground);
+            TrayBehavior.ApplyTrayIcon();
+            Assert.False(icon.IsVisible);
+            TestData.App.NewDocumentWindow().Close();
+            TestData.Settle();
+            Assert.Empty(TestData.App.DocumentWindows);
+            Assert.Equal(1, exits);
+
+            // turned on in Einstellungen › Allgemein: the icon is there, the last window closed leaves the app in the tray
+            var window = TestData.App.NewDocumentWindow();
+            var other = TestData.App.NewDocumentWindow();
+            var traySwitch = TraySwitchOf(window);
+            Assert.False(traySwitch.IsChecked);
+            traySwitch.IsChecked = true;
+            TestData.Settle();
+            Assert.True(SettingsService.Get().MinimizeToTray);
+            Assert.True(TestData.App.RunsInBackground);
+            TrayBehavior.ApplyTrayIcon();
+            Assert.True(icon.IsVisible);
+            other.Close();
+            window.Close();
+            TestData.Settle();
+            Assert.Empty(TestData.App.DocumentWindows);
+            Assert.Equal(1, exits);
+
+            // off again: the icon goes, the last window ends the app
+            window = TestData.App.NewDocumentWindow();
+            traySwitch = TraySwitchOf(window);
+            Assert.True(traySwitch.IsChecked);
+            traySwitch.IsChecked = false;
+            TestData.Settle();
+            Assert.False(SettingsService.Get().MinimizeToTray);
+            TrayBehavior.ApplyTrayIcon();
+            Assert.False(icon.IsVisible);
+            window.Close();
+            TestData.Settle();
+            Assert.Equal(2, exits);
+        }
+        finally
+        {
+            TestData.App.ExitRequested -= OnExitRequested;
+            Avalonia.Controls.TrayIcon.SetIcons(Application.Current!, []);
+            icon.Dispose();
+        }
+    }
+
+    /// <summary>The switch "Anwendung ins Tray minimieren" of Einstellungen › Allgemein in <paramref name="window"/> (its row says what it does).</summary>
+    private static ToggleSwitch TraySwitchOf(DocumentWindow window)
+    {
+        window.ShowSettings(SettingsPage.GeneralTab);
+        TestData.Settle();
+        var page = Assert.IsType<SettingsPage>(window.Backstage.CurrentPage);
+        Assert.Equal(TrayBehavior.Title, page.FindControl<MatSettingRow>("TrayRow")!.Title);
+        Assert.Contains($"Schließen beendet {Core.Infrastructure.AppInfo.ProductName}", page.FindControl<MatSettingRow>("TrayRow")!.Description);
+        return page.FindControl<ToggleSwitch>("TraySwitch")!;
+    }
+
+    [AvaloniaFact]
+    public void The_setup_assistant_asks_what_installer_json_offers_with_its_defaults()
+    {
+        using var data = new TestData();
+        var options = AppSetup.Options(TestApp.TestDefinition).ToDictionary(option => option.Key, option => option.IsOn);
+        Assert.Equal(new Dictionary<string, bool> { ["shortcut"] = false, ["updates"] = true, ["tray"] = false, ["type:.tst"] = true }, options);
+        var choices = AppSetup.Choices(options);
+        Assert.Equal((false, (bool?)null, true, false), (choices.DesktopShortcut!.Value, choices.Autostart, choices.AutomaticUpdates!.Value, choices.MinimizeToTray!.Value));
+        Assert.Equal([".tst"], choices.FileTypes);
+        Assert.True(AppSetup.Choices(new Dictionary<string, bool>(options) { ["tray"] = true }).MinimizeToTray);
+    }
+
+    [Fact]
+    public void ThixPdf_offers_the_tray_off_and_starts_at_sign_in_only_when_asked()
+    {
+        // ThixPdf's own installer.json (embedded in the program, published as "installer" of the manifest): an ordinary document program
+        using var stream = typeof(App).Assembly.GetManifestResourceStream(InstallerOptions.ResourceName)!;
+        var config = System.Text.Json.JsonSerializer.Deserialize<InstallerConfig>(stream, new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+        Assert.False(config.MinimizeToTray!.Default);
+        Assert.False(config.Autostart!.Default);
+        Assert.True(config.AutomaticUpdates!.Default);
+        Assert.Equal(".pdf", Assert.Single(config.FileTypes).Extension);
     }
 
     [AvaloniaFact]

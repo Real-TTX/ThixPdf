@@ -34,9 +34,13 @@
             <mat:MatSettingRow Title="Menüband reduziert anzeigen" Description="Nur die Registerkarten; ein Klick auf eine Karte klappt sie auf (Strg+F1).">
               <ToggleSwitch x:Name="RibbonSwitch" OnContent="" OffContent="" AutomationProperties.Name="Menüband reduziert anzeigen" />
             </mat:MatSettingRow>
-            <mat:MatSettingRow x:Name="AutostartRow" Title="Mit der Anmeldung starten" BorderThickness="0"
-                               Description="ThixPdf startet beim Anmelden still im Infobereich (Menüleiste) und bleibt nach dem letzten Fenster dort: PDFs öffnen dann sofort.">
+            <mat:MatSettingRow x:Name="AutostartRow" Title="Mit der Anmeldung starten"
+                               Description="ThixPdf startet beim Anmelden mit einem Fenster – bei „Anwendung ins Tray minimieren“ still im Infobereich (Menüleiste): PDFs öffnen dann sofort.">
               <ToggleSwitch x:Name="AutostartSwitch" OnContent="" OffContent="" AutomationProperties.Name="Mit der Anmeldung starten" />
+            </mat:MatSettingRow>
+            <!-- "Anwendung ins Tray minimieren" (TrayBehavior: its description says what it does on this system) -->
+            <mat:MatSettingRow x:Name="TrayRow" Title="Anwendung ins Tray minimieren" BorderThickness="0">
+              <ToggleSwitch x:Name="TraySwitch" OnContent="" OffContent="" AutomationProperties.Name="Anwendung ins Tray minimieren" />
             </mat:MatSettingRow>
           </StackPanel>
         </ScrollViewer>

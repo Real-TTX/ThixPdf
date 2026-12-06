@@ -129,6 +129,11 @@ public static class AppSetup
             yield return MatSetupOption.Autostart() with { IsOn = autostart.Default };
         }
 
+        if (config.MinimizeToTray is { } tray)
+        {
+            yield return new MatSetupOption("tray", TrayBehavior.Title, TrayBehavior.Description, tray.Default);
+        }
+
         foreach (var type in config.FileTypes)
         {
             yield return new MatSetupOption(FileTypeKey + type.Extension, $"{type.Extension}-Dateien mit {definition.Name} öffnen", type.Name, type.Default);
@@ -142,7 +147,8 @@ public static class AppSetup
         options.TryGetValue("updates", out var updates) ? updates : null,
         InstallerOptions.Config.FileTypes.Count == 0
             ? null
-            : InstallerOptions.Config.FileTypes.Where(type => options.GetValueOrDefault(FileTypeKey + type.Extension)).Select(type => type.Extension).ToList());
+            : InstallerOptions.Config.FileTypes.Where(type => options.GetValueOrDefault(FileTypeKey + type.Extension)).Select(type => type.Extension).ToList(),
+        options.TryGetValue("tray", out var tray) ? tray : null);
 
     private const string FileTypeKey = "type:";
 

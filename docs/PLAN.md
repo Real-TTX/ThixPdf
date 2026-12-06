@@ -17,8 +17,10 @@ Entscheidungen:
 - **PDFium** für alles, was es kann (schnell, verbreitet, BSD/Apache); **PDFsharp** nur für Formularfelder, Verschlüsselung und digitale
   Signaturen – fest auf **6.2.4 (MIT)**, weil ab 6.5.0 AGPL-3.0 gilt.
 - **Rückgängig** über Schnappschüsse der Bytes vor jeder Änderung (höchstens 40 Schritte / 400 MB): robust für jede Art von Änderung.
-- **Autostart**: angeboten im Setup und in den Einstellungen, **standardmäßig aus** (wie bei den ThixOffice-Programmen). Eingeschaltet startet
-  ThixPdf still im Infobereich und bleibt nach dem letzten Fenster dort.
+- **Autostart**: angeboten im Setup und in den Einstellungen, **standardmäßig aus** (wie bei den ThixOffice-Programmen).
+- **„Anwendung ins Tray minimieren“** (wie in jeder Thix-App, auch in ThixLaunchers Installationsdialog): **standardmäßig aus** – ein gewöhnliches
+  Dokumentprogramm, das letzte Fenster beendet ThixPdf (auch auf dem Mac), jeder Start zeigt ein Fenster. Eingeschaltet: Symbol im Infobereich /
+  in der Menüleiste, ThixPdf bleibt nach dem letzten Fenster dort, ein Autostart öffnet kein Fenster, auf dem Mac im Dock nur mit offenem Fenster.
 
 ## 2. Stand 0.1
 
