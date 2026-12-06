@@ -26,9 +26,10 @@ namespace ThixPdf;
 ///  - one instance per user and data folder (MatSingleInstance, DESK-05): a second start – a double click on a document –
 ///    hands its files to the running one, which opens each in a window of its own (or the window that already has it);
 ///    &lt;APP&gt;_DATA_DIR makes a development run an instance of its own;
-///  - a document per window; on Windows the last window closed ends the app, on macOS the app stays until ⌘Q (the Mac
-///    convention; a click on the Dock icon opens a new document); a downloaded update is installed when the app ends
-///    (never under the user's hands, like ThixNote); after a crash the recovery files come back as unsaved documents;
+///  - a document per window; the last window closed ends the app (Windows and macOS) – unless "Anwendung ins Tray minimieren" is on
+///    (TrayBehavior): then the app stays in the notification area / menu bar (macOS: out of the Dock until a window opens again), and a start at
+///    sign-in opens no window; a downloaded update is installed when the app ends (never under the user's hands, like ThixNote); after a crash
+///    the recovery files come back as unsaved documents;
 ///  - crashes and hangs are reported (ProblemReports, UiWatchdog) and shown at the next start.
 /// </summary>
 public abstract class DocumentApplication : Application
@@ -80,13 +81,19 @@ public abstract class DocumentApplication : Application
     internal bool KeepsRunningWithoutWindows { get; set; }
 
     /// <summary>
-    /// True while the app runs in the background with its icon in the notification area / menu bar: started at sign-in (autostart on) it
-    /// opens no window, and closing its last window does not end it (Beenden in the tray does).
+    /// True while the app runs in the background with its icon in the notification area / menu bar ("Anwendung ins Tray minimieren"): started
+    /// at sign-in it opens no window, and closing its last window does not end it (Beenden in the tray does).
     /// </summary>
-    public bool RunsInBackground => _tray is not null;
+    public bool RunsInBackground => TrayBehavior.MinimizeToTray;
 
-    /// <summary>The tray of the background mode (null while there is none).</summary>
+    /// <summary>The tray (null until "Anwendung ins Tray minimieren" was on once in this run; hidden while it is off).</summary>
     internal Tray.AppTray? AppTray => _tray;
+
+    /// <summary>
+    /// Raised when the last document window closed and the app should end ("Anwendung ins Tray minimieren" is off); the running app ends then.
+    /// Tests listen here instead of ending the test host.
+    /// </summary>
+    public event EventHandler? ExitRequested;
 
     /// <summary>Runs <paramref name="action"/> in the window in front (a new one when there is none): Einstellungen and PDF öffnen of the tray.</summary>
     public void ShowInWindow(Action<DocumentWindow> action)
@@ -97,28 +104,16 @@ public abstract class DocumentApplication : Application
     }
 
     /// <summary>
-    /// The background mode follows the autostart (Einstellungen › Allgemein): on – the tray icon appears and the app stays after its last
-    /// window; off – the icon goes, and the app ends with its last window again (Windows).
+    /// Makes the tray the first time "Anwendung ins Tray minimieren" wants it (<see cref="TrayBehavior.ApplyTrayIcon"/> shows and hides it):
+    /// only in the running app – not in the setup, the self test, the snapshots or the tests.
     /// </summary>
-    public void RefreshBackgroundMode()
+    internal void EnsureTray()
     {
-        var wanted = AutostartService.IsSupported && AutostartService.IsEnabled();
-        if (wanted && _tray is null && _desktop is not null && !_isExiting)
+        if (_tray is null && _desktop is not null && !_isExiting)
         {
             _tray = new Tray.AppTray(this);
         }
-        else if (!wanted && _tray is not null)
-        {
-            _tray.Dispose();
-            _tray = null;
-        }
     }
-
-    /// <summary>
-    /// Whether closing the last document window ends the app: on Windows yes (like Word); on macOS no – the app stays in
-    /// the Dock and the menu bar, a click on its icon opens a new document, ⌘Q ends it (the Mac convention).
-    /// </summary>
-    public static bool LastWindowEndsApp(bool isMacOS) => !isMacOS;
 
     /// <summary>The program file; shortcuts and file types point to it.</summary>
     public string ExecutablePath => Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, Definition.Name);
@@ -325,6 +320,7 @@ public abstract class DocumentApplication : Application
             _desktop.MainWindow = window;
         }
 
+        TrayBehavior.ApplyDock(windowShown: true);
         window.Show();
         window.Activate();
         return window;
@@ -631,12 +627,15 @@ public abstract class DocumentApplication : Application
 
     private void Start(IReadOnlyList<string> files)
     {
-        // The app decides when it ends (OnWindowClosed: Windows after the last window, macOS by ⌘Q); either way OnExit runs.
+        // The app decides when it ends (OnWindowClosed: after the last window unless it minimizes into the tray, else by Beenden / ⌘Q);
+        // either way OnExit runs.
         if (_desktop is not null)
         {
             _desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
             _desktop.Exit += (_, _) => OnExit();
         }
+
+        ExitRequested += (_, _) => ExitApplication();
 
         Dispatcher.UIThread.UnhandledException += OnUnhandledException;
         UiWatchdog.Start();
@@ -653,6 +652,10 @@ public abstract class DocumentApplication : Application
         ApplyTheme(SettingsService.Get().Theme);
         SettingsService.Changed += (_, settings) => Ui.Post(() => ApplyTheme(settings.Theme));
 
+        // "Anwendung ins Tray minimieren": the icon only while it is on (Einstellungen › Allgemein changes it at once)
+        TrayBehavior.ApplyTrayIcon();
+        SettingsService.Changed += (_, _) => Ui.Post(TrayBehavior.ApplyTrayIcon);
+
         if (Definition.IsWorkspace)
         {
             // one main window over the app's own data; files the system handed over are imported into it
@@ -664,21 +667,16 @@ public abstract class DocumentApplication : Application
         }
         else
         {
-            // started at sign-in (autostart): no window, ThixPdf waits in the notification area / menu bar
-            var startedAtSignIn = _desktop?.Args?.Contains(AutostartService.StartupArgument) == true;
-            RefreshBackgroundMode();
-            if (startedAtSignIn && _tray is null)
-            {
-                _tray = new Tray.AppTray(this); // a stale autostart entry still gets a way to quit
-            }
-
+            // started at sign-in (autostart) while it minimizes into the tray: no window, ThixPdf waits in the notification area / menu bar;
+            // without the tray such a start would leave nothing to see: then a window shows
+            var startsHidden = _desktop?.Args?.Contains(AutostartService.StartupArgument) == true && TrayBehavior.MinimizeToTray;
             var recovered = RecoverDocuments();
             var documents = files.Concat(reopen).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             if (documents.Count > 0)
             {
                 _ = OpenFilesAtStartAsync(documents);
             }
-            else if (recovered == 0 && !startedAtSignIn)
+            else if (recovered == 0 && !startsHidden)
             {
                 NewDocumentWindow();
             }
@@ -826,10 +824,20 @@ public abstract class DocumentApplication : Application
             _desktop.MainWindow = _windows.FirstOrDefault();
         }
 
-        if (_windows.Count == 0 && _desktop is not null && !KeepsRunningWithoutWindows && !_installingUpdate && _tray is null && LastWindowEndsApp(OperatingSystem.IsMacOS()))
+        if (_windows.Count > 0 || KeepsRunningWithoutWindows || _installingUpdate)
         {
-            ExitApplication();
+            return;
         }
+
+        // "Anwendung ins Tray minimieren" off: the app ends with its last window (Windows and macOS); on, it stays in the tray / menu bar and
+        // leaves the Dock (macOS)
+        if (!TrayBehavior.MinimizeToTray)
+        {
+            ExitRequested?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
+        TrayBehavior.ApplyDock(windowShown: false);
     }
 
     /// <summary>

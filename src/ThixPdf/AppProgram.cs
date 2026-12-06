@@ -10,7 +10,8 @@ namespace ThixPdf;
 /// The Main of every app of the suite, in one line: <c>AppProgram.Run&lt;App&gt;(args, ThixWriteApp.Definition)</c>.
 /// First of all it names the app (AppInfo) and installs the crash reports; the self test and the snapshots work in a fresh
 /// temporary data folder (&lt;APP&gt;_DATA_DIR, before anything reads the data folder); the snapshots draw headless; everything
-/// else starts Avalonia with the classic desktop lifetime – the app ends itself when its last window closes.
+/// else starts Avalonia with the classic desktop lifetime – the app ends itself when its last window closes (unless "Anwendung ins Tray
+/// minimieren" keeps it in the tray: TrayBehavior).
 /// </summary>
 public static class AppProgram
 {
@@ -44,6 +45,9 @@ public static class AppProgram
         where TApp : Application, new() =>
         AppBuilder.Configure<TApp>()
             .UsePlatformDetect()
+            // "Anwendung ins Tray minimieren" on: it starts in the menu bar only, the Dock shows it while a window is open (TrayBehavior); off: an
+            // ordinary app in the Dock. The XAML previewer has no app named yet: in the Dock.
+            .With(new MacOSPlatformOptions { ShowInDock = !(AppInfo.IsInitialized && Core.Business.SettingsService.Get().MinimizeToTray) })
             .With(new Win32PlatformOptions { OverlayPopups = true })
             .LogToTrace();
 
