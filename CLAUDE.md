@@ -15,7 +15,7 @@ repository `../MatCloud`, app id `pdf`, contract 1.9.0): PDFs open and save in *
 stamps travel in the **general sync** (collections `signatures`, `stamps`). UI language German (the document programs say **"Sie"**); code,
 comments and identifiers English.
 
-Stack: **.NET 10** (`global.json` 10.0.100, latestMinor), C#, **Avalonia 11.3.22** with **MatDesktop 0.4.0** (a COPY in `src/ThixPdf/MatDesktop/`),
+Stack: **.NET 10** (`global.json` 10.0.100, latestMinor), C#, **Avalonia 11.3.22** with **MatDesktop 0.5.0** (a COPY in `src/ThixPdf/MatDesktop/`),
 **PDFium** (bblanchon.PDFium.* 160.0.8179, own `LibraryImport` bindings), **PDFsharp 6.2.4 – pinned: 6.5.0 and later are AGPL-3.0, never update**,
 SkiaSharp 2.88.9 (the one Avalonia uses), xunit + Avalonia.Headless.
 
@@ -39,7 +39,9 @@ SkiaSharp 2.88.9 (the one Avalonia uses), xunit + Avalonia.Headless.
 - `ThixPdf.exe --self-test <report>` checks the published (trimmed) program: the shell's checks plus `PdfSelfTest` (PDFium draws, text, annotations
   and forms across a save, PDFsharp fields, AES-256, a digital signature with a certificate made for the test). CI runs it after every Windows publish.
 - **The MatCloud contract** (`src/ThixPdf.Core/MatCloud/`) is a COPY: change it in MatCloud, copy with `node ../MatCloud/tools/contract-copy.js src/ThixPdf.Core`.
-- **MatDesktop** (`src/ThixPdf/MatDesktop/`) is a COPY from MatDesign (branch `dev`, 0.4.0): `node ../MatDesign/tools/matdesktop-copy.js src/ThixPdf`.
+- **MatDesktop** (`src/ThixPdf/MatDesktop/`) is a COPY from MatDesign (branch `dev`, 0.5.0): `node ../MatDesign/tools/matdesktop-copy.js src/ThixPdf`.
+  The menu of the program on macOS (`UseMatAppMenu` in `AppProgram.BuildAvaloniaApp`, `MatAppMenu.Install` in `DocumentApplication.Initialize`):
+  "Über ThixPdf" opens Info and "Einstellungen …" (⌘,) Einstellungen › Allgemein in the backstage of the window in front (`ShowInWindow`: a new one when none is open).
   Symbols the sprite lacks (pointer, hand, rotate, stamp, signature …) are resources of `App.axaml` (`MatIcon.<name>`) until MatDesign has them.
 - Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` into `branding/png` and `src/ThixPdf/Assets` (`--preview <png>`).
 - `THIXPDF_DATA_DIR=<folder>` runs an own instance with its own data.

@@ -215,6 +215,10 @@ public abstract class DocumentApplication : Application
         // The apps speak German, the texts of MatDesktop (title bar, setup) too.
         MatText.Language = "de";
         MatTheme.Install(this, new MatThemeOptions(Definition.Accent) { Icon = AppIcon });
+        // the menu of the program on macOS: Info and Einstellungen of the backstage of the window in front (a new window when there is none)
+        MatAppMenu.Install(this, Definition.Name,
+            about: () => ShowInWindow(window => window.ShowBackstage(DocumentWindow.AboutPageId)),
+            settings: () => ShowInWindow(window => window.ShowSettings(Pages.SettingsPage.GeneralTab)));
         Styles.Add(RibbonLabelRoom());
     }
 

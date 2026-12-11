@@ -1,6 +1,7 @@
 using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
+using MatDesktop;
 using ThixPdf.Core.Infrastructure;
 using ThixPdf.Core.Models;
 
@@ -44,6 +45,7 @@ public static class AppProgram
         where TApp : Application, new() =>
         AppBuilder.Configure<TApp>()
             .UsePlatformDetect()
+            .UseMatAppMenu()
             .With(new Win32PlatformOptions { OverlayPopups = true })
             .LogToTrace();
 
