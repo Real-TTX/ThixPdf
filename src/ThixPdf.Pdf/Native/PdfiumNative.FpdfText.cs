@@ -37,6 +37,9 @@ internal static unsafe partial class PdfiumNative
     public static partial int FPDFText_GetLooseCharBox(nint textPage, int index, FsRectF* rect);
 
     [LibraryImport(Library)]
+    public static partial int FPDFText_GetCharOrigin(nint textPage, int index, double* x, double* y);
+
+    [LibraryImport(Library)]
     public static partial int FPDFText_CountRects(nint textPage, int startIndex, int count);
 
     [LibraryImport(Library)]

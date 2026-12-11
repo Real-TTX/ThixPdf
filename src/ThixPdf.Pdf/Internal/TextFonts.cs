@@ -86,6 +86,12 @@ internal sealed class TextFontCache
             return GetStandardFont(document);
         }
 
+        return GetEmbeddedFont(document, path) ?? GetStandardFont(document);
+    }
+
+    /// <summary>A TrueType font file of the system, embedded as CID font (subset on save); null if it cannot be loaded.</summary>
+    public unsafe TextFont? GetEmbeddedFont(nint document, string path)
+    {
         if (_fonts.TryGetValue(path, out var cached))
         {
             return cached;
@@ -98,11 +104,11 @@ internal sealed class TextFontCache
         }
         catch (IOException)
         {
-            return GetStandardFont(document);
+            return null;
         }
         catch (UnauthorizedAccessException)
         {
-            return GetStandardFont(document);
+            return null;
         }
 
         nint handle;
@@ -119,7 +125,7 @@ internal sealed class TextFontCache
                 PdfiumNative.FPDFFont_Close(handle);
             }
 
-            return GetStandardFont(document);
+            return null;
         }
 
         var font = TextFont.TrueType(handle, typeface);
@@ -127,22 +133,23 @@ internal sealed class TextFontCache
         return font;
     }
 
-    private TextFont GetStandardFont(nint document)
+    /// <summary>A standard font by its PostScript name ("Helvetica-Bold", "Times-Italic" …), not embedded.</summary>
+    public TextFont GetStandardFont(nint document, string name = "Helvetica")
     {
-        const string Key = "Helvetica";
-        if (_fonts.TryGetValue(Key, out var cached))
+        var key = "standard:" + name;
+        if (_fonts.TryGetValue(key, out var cached))
         {
             return cached;
         }
 
-        var handle = PdfiumNative.FPDFText_LoadStandardFont(document, "Helvetica");
+        var handle = PdfiumNative.FPDFText_LoadStandardFont(document, name);
         if (handle == 0)
         {
             throw new PdfException("Die Schrift konnte nicht geladen werden.");
         }
 
         var font = TextFont.Standard(handle);
-        _fonts[Key] = font;
+        _fonts[key] = font;
         return font;
     }
 
@@ -163,6 +170,9 @@ internal static class SystemFonts
 {
     private static readonly Lazy<IReadOnlyList<string>> Candidates = new(FindCandidates);
     private static readonly Dictionary<string, SKTypeface?> Typefaces = new(StringComparer.Ordinal);
+
+    /// <summary>The candidate font files of this system that exist, in order of preference.</summary>
+    public static IReadOnlyList<string> CandidateFiles => Candidates.Value;
 
     /// <summary>The first candidate font that has glyphs for every character of the text (else the best one).</summary>
     public static string? FindFontFile(string text)

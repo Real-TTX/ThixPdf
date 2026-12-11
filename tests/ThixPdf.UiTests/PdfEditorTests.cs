@@ -16,7 +16,7 @@ namespace ThixPdf.UiTests;
 /// ThixPdf's editor in a real window, headless: the sample lease shown, the ribbon without problems, every tool on the pages (markup, notes,
 /// stamps, signatures), form filling, page tools with undo, search, the side bar, the backstage pages of signatures and stamps, printing.
 /// </summary>
-public sealed class PdfEditorTests
+public sealed partial class PdfEditorTests
 {
     [AvaloniaFact]
     public void The_sample_opens_with_its_pages_the_ribbon_and_the_status()

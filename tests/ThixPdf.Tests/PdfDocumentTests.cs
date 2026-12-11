@@ -118,6 +118,17 @@ public sealed class PdfDocumentTests
     }
 
     [Fact]
+    public void A_form_with_an_empty_signature_field_is_not_signed_and_takes_more_fields()
+    {
+        using var document = new PdfDocument("PDF1");
+        document.Load(SamplePdf.Contract());
+        Assert.False(document.HasDigitalSignatures);
+
+        document.Transform("Textfeld", bytes => PdfDocumentTools.AddFormField(bytes, new PdfNewField { PageIndex = 1, Kind = PdfNewFieldKind.Text, Name = "Ort", Rect = new PdfRect(72, 600, 160, 20) }));
+        Assert.Contains(document.File.GetFormFields(1), field => field.Name == "Ort");
+    }
+
+    [Fact]
     public void A_damaged_file_is_refused_in_words()
     {
         using var document = new PdfDocument("PDF1");

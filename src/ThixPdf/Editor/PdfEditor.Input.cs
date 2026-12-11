@@ -30,6 +30,9 @@ public sealed partial class PdfEditor
     private Control? _openEditorContent;
     private Func<bool>? _commitEditor;
 
+    private DragTarget _dragTarget;
+    private bool _writeOnClick;
+
     private enum DragMode
     {
         None,
@@ -39,6 +42,14 @@ public sealed partial class PdfEditor
         Move,
         Resize,
         Pan,
+    }
+
+    /// <summary>What a move or resize drags.</summary>
+    private enum DragTarget
+    {
+        Annotation,
+        Element,
+        Field,
     }
 
     /// <summary>The selected annotation (Entf deletes it, a drag moves it, the handles resize it).</summary>
@@ -59,26 +70,14 @@ public sealed partial class PdfEditor
     public void SelectAnnotation(AnnotationRef? reference)
     {
         SelectedAnnotation = reference;
-        if (_window.RibbonDefinition is { } ribbon)
-        {
-            if (reference is null)
-            {
-                ribbon.HideContext(PdfRibbon.AnnotationContext);
-            }
-            else
-            {
-                ribbon.ShowContext(PdfRibbon.AnnotationContext);
-            }
-        }
-
         if (reference is not null)
         {
             TextSelection = null;
+            SelectedElement = null;
+            SelectedField = null;
         }
 
-        Sidebar.ShowSelectedAnnotation(reference);
-        Redraw();
-        CommandsChanged();
+        SelectionChanged();
     }
 
     public void SelectText(TextSelection? selection)
@@ -87,10 +86,11 @@ public sealed partial class PdfEditor
         if (TextSelection is not null)
         {
             SelectedAnnotation = null;
+            SelectedElement = null;
+            SelectedField = null;
         }
 
-        Redraw();
-        CommandsChanged();
+        SelectionChanged();
     }
 
     /// <summary>The selected text as a string (empty when none).</summary>
@@ -199,19 +199,55 @@ public sealed partial class PdfEditor
                 var width = LineWidth;
                 Edit("Freihand", file => file.AddInk(gesturePage, [ink], ToPdfColor(color), width, Author), [gesturePage]);
                 break;
-            case DragMode.Move when SelectedAnnotation is { } moved && !isClick:
-                var dx = end.X - _gestureStart.X;
-                var dy = end.Y - _gestureStart.Y;
-                MoveAnnotation(moved, _originalRect.Offset(dx, dy));
+            case DragMode.Move when isClick && _writeOnClick && SelectedElement is { } clicked:
+                EditTextFrame(clicked, end);
                 break;
-            case DragMode.Resize when SelectedAnnotation is { } resized:
-                MoveAnnotation(resized, ResizedRect(end));
+            case DragMode.Move when !isClick:
+                var moved = _originalRect.Offset(end.X - _gestureStart.X, end.Y - _gestureStart.Y);
+                var copy = (modifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0;
+                FinishMove(moved, copy, "Verschieben");
+                break;
+            case DragMode.Resize:
+                FinishMove(ResizedRect(end), copy: false, "Größe ändern");
                 break;
         }
 
         _ink = null;
         Redraw();
         StatusChanged();
+    }
+
+    /// <summary>The end of a drag of the selection: moved or resized to <paramref name="rect"/>, or a copy there (Strg).</summary>
+    private void FinishMove(PdfRect rect, bool copy, string description)
+    {
+        switch (_dragTarget)
+        {
+            case DragTarget.Annotation when SelectedAnnotation is { } annotation:
+                MoveAnnotation(annotation, rect);
+                break;
+            case DragTarget.Element when SelectedElement is { } element:
+                if (copy)
+                {
+                    DuplicateElement(element, rect);
+                }
+                else
+                {
+                    MoveElement(element, rect, description);
+                }
+
+                break;
+            case DragTarget.Field when SelectedField is { } field:
+                if (copy)
+                {
+                    DuplicateField(field, rect);
+                }
+                else
+                {
+                    MoveField(field, rect, description == "Verschieben" ? "Feld verschieben" : "Feldgröße ändern");
+                }
+
+                break;
+        }
     }
 
     internal void CancelGesture()
@@ -223,9 +259,20 @@ public sealed partial class PdfEditor
 
     internal void ContextRequested(int page, PdfPoint point, Point panelPoint)
     {
-        if (_tool == EditorTool.Select && HitAnnotation(page, point) is { } hit)
+        if (_tool == EditorTool.Select)
         {
-            SelectAnnotation(hit);
+            if (HitAnnotation(page, point) is { } hit)
+            {
+                SelectAnnotation(hit);
+            }
+            else if (_isDesigningForm && HitDesignField(page, point) is { } field)
+            {
+                SelectField(field);
+            }
+            else if (HitElement(page, point) is { } element)
+            {
+                SelectElement(element);
+            }
         }
 
         var menu = PdfContextMenu.Create(this);
@@ -237,17 +284,16 @@ public sealed partial class PdfEditor
 
     private void PressSelect(int page, PdfPoint point, int clickCount)
     {
-        // the handles of the selected annotation
-        if (SelectedAnnotation is { } selected && selected.Page == page && Annotation(selected) is { } info)
+        CommitNudge();
+
+        // the handles of what is selected
+        if (SelectedFrameRect(page) is { } selection && SelectionHandles.At(Panel.ToPanel(page, selection.Rect), Panel.ToPanel(page, point)) is { } handle && selection.CanResize)
         {
-            var frame = Panel.ToPanel(page, info.Rect);
-            if (SelectionHandles.At(frame, Panel.ToPanel(page, point)) is { } handle && CanResize(info))
-            {
-                _drag = DragMode.Resize;
-                _resizeHandle = handle;
-                _originalRect = info.Rect;
-                return;
-            }
+            _drag = DragMode.Resize;
+            _dragTarget = selection.Target;
+            _resizeHandle = handle;
+            _originalRect = selection.Rect;
+            return;
         }
 
         if (HitAnnotation(page, point) is { } hit)
@@ -260,14 +306,51 @@ public sealed partial class PdfEditor
                 return;
             }
 
-            _drag = DragMode.Move;
-            _originalRect = hitInfo.Rect;
+            StartMove(DragTarget.Annotation, hitInfo.Rect);
+            return;
+        }
+
+        if (_isDesigningForm && HitDesignField(page, point) is { } designField)
+        {
+            SelectField(designField);
+            if (clickCount >= 2)
+            {
+                _ = EditFieldPropertiesAsync();
+                return;
+            }
+
+            StartMove(DragTarget.Field, Field(designField)!.Rect);
+            return;
+        }
+
+        if (HitElement(page, point) is { } element)
+        {
+            var info = Element(element)!;
+            // like a text box in Word: the first click selects the frame, the next one (or a double click) puts the caret into its text – a drag moves it
+            if (info.Kind == PdfElementKind.TextFrame && clickCount >= 2)
+            {
+                EditTextFrame(element, point);
+                return;
+            }
+
+            var wasSelected = SelectedElement == element;
+
+            if (info.Kind == PdfElementKind.Image && clickCount >= 2)
+            {
+                SelectElement(element);
+                _ = ReplaceSelectedImageAsync();
+                return;
+            }
+
+            SelectElement(element);
+            StartMove(DragTarget.Element, info.Rect);
+            _writeOnClick = wasSelected && info.Kind == PdfElementKind.TextFrame;
             return;
         }
 
         if (HitField(page, point) is { } field)
         {
-            SelectAnnotation(null);
+            ClearSelection();
             _ = FillFieldAsync(page, field);
             return;
         }
@@ -278,11 +361,52 @@ public sealed partial class PdfEditor
             return;
         }
 
-        SelectAnnotation(null);
-        if (!StartTextSelection(page, point, clickCount))
+        if (clickCount >= 2 && HitDecoration(page, point) is { } decoration)
         {
-            SelectText(null);
+            _ = decoration.Kind == PdfElementKind.Watermark ? EditWatermarkAsync() : EditHeaderFooterAsync();
+            return;
         }
+
+        ClearSelection();
+        if (StartTextSelection(page, point, clickCount))
+        {
+            return;
+        }
+
+        // click and type: a double click on an empty spot starts a text frame there, like in Word
+        if (clickCount >= 2)
+        {
+            StartTextFrame(page, point);
+        }
+    }
+
+    private void StartMove(DragTarget target, PdfRect rect)
+    {
+        _writeOnClick = false;
+        _drag = DragMode.Move;
+        _dragTarget = target;
+        _originalRect = rect;
+    }
+
+    /// <summary>What is selected on <paramref name="page"/> with its rectangle and whether it has handles to resize (null: nothing there).</summary>
+    private (DragTarget Target, PdfRect Rect, bool CanResize)? SelectedFrameRect(int page)
+    {
+        if (SelectedAnnotation is { } annotation && annotation.Page == page && Annotation(annotation) is { } info)
+        {
+            return (DragTarget.Annotation, Nudged(info.Rect), CanResize(info));
+        }
+
+        if (SelectedElement is { } element && element.Page == page && _frameEditor is null && Element(element) is { } elementInfo)
+        {
+            return (DragTarget.Element, Nudged(elementInfo.Rect), true);
+        }
+
+        if (SelectedField is { } field && field.Page == page && Field(field) is { } formField)
+        {
+            return (DragTarget.Field, Nudged(formField.Rect), true);
+        }
+
+        return null;
     }
 
     private bool StartTextSelection(int page, PdfPoint point, int clickCount)
@@ -375,9 +499,12 @@ public sealed partial class PdfEditor
                 var lineWidth = LineWidth;
                 Edit(ToolLabel(_tool), file => file.AddShape(page, lineKind, line, ToPdfColor(lineColor), null, lineWidth, Author), [page]);
                 break;
-            case EditorTool.TextBox or EditorTool.AddText:
+            case EditorTool.AddText:
+                StartTextFrame(page, _gestureStart, isClick ? null : band);
+                break;
+            case EditorTool.TextBox:
                 var rect = isClick ? new PdfRect(_gestureStart.X, _gestureStart.Y - FontSize, 220, FontSize * 2.4) : band;
-                OpenTextEditor(page, ClampToPage(page, rect), _tool);
+                OpenTextEditor(page, ClampToPage(page, rect));
                 break;
             case EditorTool.Redact when !isClick:
                 _ = RedactAsync(page, band);
@@ -391,7 +518,7 @@ public sealed partial class PdfEditor
                 break;
             case var field when IsFieldTool(field):
                 var fieldRect = isClick ? DefaultFieldRect(field, _gestureStart) : band;
-                _ = CreateFieldAsync(page, ClampToPage(page, fieldRect), field);
+                InsertField(page, ClampToPage(page, fieldRect), field);
                 break;
         }
     }
@@ -423,7 +550,12 @@ public sealed partial class PdfEditor
             _resizeHandle, (end.X - _gestureStart.X) * scale, (end.Y - _gestureStart.Y) * scale, proportional: IsProportional());
         return new PdfRect(resized.X / scale, resized.Y / scale, resized.Width / scale, resized.Height / scale);
 
-        bool IsProportional() => SelectedAnnotation is { } selected && Annotation(selected)?.Kind is PdfAnnotationKind.Signature or PdfAnnotationKind.Stamp or PdfAnnotationKind.Image;
+        bool IsProportional() => _dragTarget switch
+        {
+            DragTarget.Annotation => SelectedAnnotation is { } selected && Annotation(selected)?.Kind is PdfAnnotationKind.Signature or PdfAnnotationKind.Stamp or PdfAnnotationKind.Image,
+            DragTarget.Element => SelectedImage is not null,
+            _ => false,
+        };
     }
 
     private void MoveAnnotation(AnnotationRef reference, PdfRect rect)
@@ -525,10 +657,10 @@ public sealed partial class PdfEditor
         });
     }
 
-    /// <summary>A new text box (annotation) or text (into the page) is written in place; committed when the field loses the keyboard.</summary>
-    private void OpenTextEditor(int page, PdfRect rect, EditorTool tool)
+    /// <summary>A new text comment (a text box annotation) is written in place; committed when the field loses the keyboard.</summary>
+    private void OpenTextEditor(int page, PdfRect rect)
     {
-        var box = NewEditorBox("", tool == EditorTool.AddText ? "Text" : "Textfeld");
+        var box = NewEditorBox("", "Textkommentar");
         box.FontSize = FontSize * Panel.Scale;
         var color = InkColor;
         var size = FontSize;
@@ -542,9 +674,7 @@ public sealed partial class PdfEditor
 
             var height = Math.Max(rect.Height, (text.Count(character => character == '\n') + 1) * size * 1.35 + 6);
             var target = rect with { Height = height };
-            return tool == EditorTool.AddText
-                ? Edit("Text hinzufügen", file => file.AddText(page, target, text, size, ToPdfColor(color)), [page])
-                : Edit("Textfeld", file => file.AddTextBox(page, target, text, size, ToPdfColor(color), null, Author), [page]);
+            return Edit("Textkommentar", file => file.AddTextBox(page, target, text, size, ToPdfColor(color), null, Author), [page]);
         });
     }
 
@@ -561,8 +691,12 @@ public sealed partial class PdfEditor
         return box;
     }
 
-    /// <summary>Shows <paramref name="editor"/> over a rectangle of a page; <paramref name="commit"/> runs when it closes (false keeps it open).</summary>
-    public void OpenEditor(int page, PdfRect rect, Control editor, Func<bool> commit)
+    /// <summary>
+    /// Shows <paramref name="editor"/> over a rectangle of a page; <paramref name="commit"/> runs when it closes. It closes when the keyboard leaves it –
+    /// unless <paramref name="closeOnFocusLoss"/> is false (a text frame: the ribbon formats it while it stays open; a click elsewhere on the pages, Esc,
+    /// another tool or saving close it).
+    /// </summary>
+    public void OpenEditor(int page, PdfRect rect, Control editor, Func<bool> commit, bool closeOnFocusLoss = true)
     {
         CommitOpenEditors();
 
@@ -586,13 +720,16 @@ public sealed partial class PdfEditor
                 e.Handled = true;
             }
         };
-        editor.LostFocus += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        if (closeOnFocusLoss)
         {
-            if (ReferenceEquals(_openEditor, host) && !host.IsKeyboardFocusWithin)
+            editor.LostFocus += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
             {
-                CloseEditor(commit: true);
-            }
-        });
+                if (ReferenceEquals(_openEditor, host) && !host.IsKeyboardFocusWithin)
+                {
+                    CloseEditor(commit: true);
+                }
+            });
+        }
         Avalonia.Threading.Dispatcher.UIThread.Post(() => editor.Focus(), Avalonia.Threading.DispatcherPriority.Input);
     }
 
@@ -613,6 +750,7 @@ public sealed partial class PdfEditor
         }
 
         var action = _commitEditor;
+        var wasFrame = _frameEditor is not null && ReferenceEquals(_openEditorContent, _frameEditor);
         _openEditor = null;
         _openEditorContent = null;
         _commitEditor = null;
@@ -620,6 +758,12 @@ public sealed partial class PdfEditor
         if (commit)
         {
             action?.Invoke();
+        }
+
+        if (wasFrame)
+        {
+            _frameEditor = null;
+            SelectionChanged();
         }
 
         Panel.Focus();
@@ -736,14 +880,18 @@ public sealed partial class PdfEditor
         }
 
         Cursor cursor;
-        if (SelectedAnnotation is { } selected && selected.Page == page && Annotation(selected) is { } info
-            && SelectionHandles.At(Panel.ToPanel(page, info.Rect), Panel.ToPanel(page, point)) is { } handle && CanResize(info))
+        if (SelectedFrameRect(page) is { CanResize: true } selection
+            && SelectionHandles.At(Panel.ToPanel(page, selection.Rect), Panel.ToPanel(page, point)) is { } handle)
         {
             cursor = SelectionHandles.CursorOf(handle);
         }
-        else if (HitAnnotation(page, point) is not null)
+        else if (HitAnnotation(page, point) is not null || (_isDesigningForm && HitDesignField(page, point) is not null))
         {
             cursor = new Cursor(StandardCursorType.SizeAll);
+        }
+        else if (HitElement(page, point) is { } element)
+        {
+            cursor = new Cursor(SelectedElement == element && Element(element)?.Kind == PdfElementKind.TextFrame ? StandardCursorType.Ibeam : StandardCursorType.SizeAll);
         }
         else if (HitField(page, point) is { } field)
         {
@@ -775,21 +923,37 @@ public sealed partial class PdfEditor
         }
 
         var command = (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0;
+        var step = (e.KeyModifiers & KeyModifiers.Shift) != 0 ? 10 : 1;
         switch (e.Key)
         {
-            case Key.Delete or Key.Back when SelectedAnnotation is not null:
-                DeleteSelectedAnnotation();
+            case Key.Delete or Key.Back when HasSelection:
+                CommitNudge();
+                DeleteSelection();
+                e.Handled = true;
+                break;
+            case Key.Left or Key.Right or Key.Up or Key.Down when HasSelection && !command:
+                Nudge(e.Key switch { Key.Left => -step, Key.Right => step, _ => 0 }, e.Key switch { Key.Up => -step, Key.Down => step, _ => 0 });
+                e.Handled = true;
+                break;
+            case Key.Enter or Key.F2 when SelectedTextFrame is not null && SelectedElement is { } frame:
+                CommitNudge();
+                EditTextFrame(frame);
+                e.Handled = true;
+                break;
+            case Key.Enter or Key.F2 when SelectedField is not null:
+                CommitNudge();
+                _ = EditFieldPropertiesAsync();
                 e.Handled = true;
                 break;
             case Key.Escape:
+                CommitNudge();
                 if (_tool != EditorTool.Select)
                 {
                     Tool = EditorTool.Select;
                 }
                 else
                 {
-                    SelectAnnotation(null);
-                    SelectText(null);
+                    ClearSelection();
                 }
 
                 e.Handled = true;
@@ -815,6 +979,20 @@ public sealed partial class PdfEditor
                 e.Handled = true;
                 break;
         }
+    }
+
+    /// <summary>Typing while a text frame is selected writes on at its end (like PowerPoint).</summary>
+    private void OnPanelTextInput(object? sender, TextInputEventArgs e)
+    {
+        if (_openEditor is not null || SelectedElement is not { } element || SelectedTextFrame is null || string.IsNullOrEmpty(e.Text) || e.Text.Any(char.IsControl))
+        {
+            return;
+        }
+
+        CommitNudge();
+        EditTextFrame(element);
+        _frameEditor?.ReplaceSelection(e.Text);
+        e.Handled = true;
     }
 
     /// <summary>Strg+C: the selected text into the clipboard.</summary>
@@ -862,17 +1040,49 @@ public sealed partial class PdfEditor
             }
         }
 
-        if (SelectedAnnotation is { } selected && selected.Page == page && Annotation(selected) is { } info)
+        if (_isDesigningForm)
         {
-            var frame = panel.ToPanel(page, info.Rect).Inflate(2);
-            if (CanResize(info))
+            DrawFieldOutlines(context, panel, page);
+        }
+
+        if (SelectedFrameRect(page) is { } selected && _drag is not (DragMode.Move or DragMode.Resize))
+        {
+            var frame = panel.ToPanel(page, selected.Rect).Inflate(2);
+            if (selected.CanResize)
             {
                 SelectionHandles.Draw(context, frame);
             }
             else
             {
-                SelectionHandles.DrawFrame(context, [frame.TopLeft, frame.TopRight, frame.BottomRight, frame.BottomLeft], dashed: true);
+                SelectionHandles.DrawFrame(context, Corners(frame), dashed: true);
             }
+        }
+    }
+
+    /// <summary>
+    /// While designing the form: every field framed, its name inside it instead of its value (like Acrobat's form editing) – above it when the field is too
+    /// small for the name (check boxes, radio buttons).
+    /// </summary>
+    private void DrawFieldOutlines(DrawingContext context, PagesPanel panel, int page)
+    {
+        var accent = DocumentPaint.Theme(panel, "Mat.Accent");
+        var tag = DocumentPaint.Theme(panel, "Mat.Surface");
+        var pen = new Pen(accent, 1, new DashStyle([3, 2], 0));
+        var typeface = new Typeface(Avalonia.Media.FontFamily.Default);
+        foreach (var field in FormFields(page))
+        {
+            var rect = panel.ToPanel(page, field.Rect);
+            context.DrawRectangle(pen, rect);
+            var label = new FormattedText(field.Name, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, typeface, 10, accent);
+            var fitsInside = label.Width + 8 <= rect.Width && label.Height + 2 <= rect.Height;
+            var origin = fitsInside ? new Point(rect.Left + 3, rect.Top + Math.Max(1, (rect.Height - label.Height) / 2)) : new Point(rect.Left, rect.Top - label.Height - 2);
+            using (context.PushOpacity(0.92))
+            {
+                // inside: the name instead of the value (like Acrobat's form editing); above a small field: a tag
+                context.FillRectangle(tag, fitsInside ? rect.Deflate(1) : new Rect(origin.X - 2, origin.Y, label.Width + 4, label.Height), fitsInside ? 0 : 2);
+            }
+
+            context.DrawText(label, origin);
         }
     }
 
@@ -922,12 +1132,12 @@ public sealed partial class PdfEditor
 
                 context.DrawGeometry(null, new Pen(DocumentPaint.Of(InkColor), LineWidth * panel.Scale, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), geometry);
                 break;
-            case DragMode.Move when SelectedAnnotation is { } moving && Annotation(moving) is { } info:
-                var moved = info.Rect.Offset(_gestureEnd.X - _gestureStart.X, _gestureEnd.Y - _gestureStart.Y);
-                SelectionHandles.DrawFrame(context, Corners(panel.ToPanel(moving.Page, moved)), dashed: true);
+            case DragMode.Move:
+                var moved = _originalRect.Offset(_gestureEnd.X - _gestureStart.X, _gestureEnd.Y - _gestureStart.Y);
+                SelectionHandles.DrawFrame(context, Corners(panel.ToPanel(_gesturePage, moved)), dashed: true);
                 break;
-            case DragMode.Resize when SelectedAnnotation is { } resizing:
-                SelectionHandles.DrawFrame(context, Corners(panel.ToPanel(resizing.Page, ResizedRect(_gestureEnd))), dashed: true);
+            case DragMode.Resize:
+                SelectionHandles.DrawFrame(context, Corners(panel.ToPanel(_gesturePage, ResizedRect(_gestureEnd))), dashed: true);
                 break;
         }
     }

@@ -11,7 +11,7 @@ namespace ThixPdf.Pdf;
 public sealed unsafe partial class PdfFile
 {
     /// <summary>
-    /// The digital signatures of the document (read-only). <see cref="PdfSignatureInfo.IsIntact"/> checks the
+    /// The digital signatures of the document (read-only; empty signature fields are none). <see cref="PdfSignatureInfo.IsIntact"/> checks the
     /// cryptographic integrity of the signed byte range of the bytes the document was opened from.
     /// </summary>
     public IReadOnlyList<PdfSignatureInfo> GetSignatures()
@@ -22,9 +22,9 @@ public sealed unsafe partial class PdfFile
         for (var i = 0; i < count; i++)
         {
             var signature = PdfiumNative.FPDF_GetSignatureObject(_document, i);
-            if (signature == 0)
+            if (signature == 0 || !HasSignatureContents(signature))
             {
-                continue;
+                continue; // an empty signature field: nobody signed it yet
             }
 
             var reason = NativeStrings.ReadUtf16((buffer, length) => PdfiumNative.FPDFSignatureObj_GetReason(signature, buffer, length));
@@ -49,6 +49,9 @@ public sealed unsafe partial class PdfFile
 
         return result;
     }
+
+    /// <summary>True when a signature field carries a signature (its /Contents are not empty).</summary>
+    private static bool HasSignatureContents(nint signature) => PdfiumNative.FPDFSignatureObj_GetContents(signature, null, new CULong(0)).Value > 0;
 
     private static byte[] ReadSignatureContents(nint signature)
     {

@@ -33,6 +33,19 @@ public class SignatureTests
     }
 
     [Fact]
+    public void AnEmptySignatureField_IsNoSignature()
+    {
+        var form = PdfDocumentTools.AddFormField(TestPdfs.Build(TestPdfs.A4()), new PdfNewField { PageIndex = 0, Kind = PdfNewFieldKind.Signature, Name = "Unterschrift", Rect = new PdfRect(72, 600, 200, 50) });
+        using var file = PdfFile.Open(form);
+        Assert.Equal(0, file.SignatureCount);
+        Assert.Empty(file.GetSignatures());
+
+        using var signed = PdfFile.Open(Sign(form, new PdfRect(300, 650, 220, 70)));
+        Assert.Equal(1, signed.SignatureCount);
+        Assert.Single(signed.GetSignatures());
+    }
+
+    [Fact]
     public void SignVisible_IsReadBackAndIntact()
     {
         var signed = Sign(TestPdfs.Build(TestPdfs.A4(TestPdfs.TextAt(72, 750, 14, "Vertrag")), TestPdfs.A4()), new PdfRect(300, 650, 220, 70), 1);

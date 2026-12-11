@@ -38,23 +38,32 @@ public sealed unsafe partial class PdfFile
         return MeasureTextBlock(text, fontSize, width, 0);
     }
 
-    /// <summary>Places an image into the page content, stretched to <paramref name="rect"/>.</summary>
-    public void AddImage(int pageIndex, PdfRect rect, PdfImage image)
+    /// <summary>
+    /// Places an image into the page content, stretched to <paramref name="rect"/>, as an element (<see cref="GetElements"/>: movable, resizable,
+    /// removable). <paramref name="name"/> is its file name or a short text. Returns the id of the new element.
+    /// </summary>
+    public string AddImage(int pageIndex, PdfRect rect, PdfImage image, string? name = null)
     {
         ArgumentNullException.ThrowIfNull(image);
+        rect = ValidateImageRect(rect);
         image.PrepareForEmbedding();
         using var scope = Enter();
         var page = GetPage(pageIndex);
         var geometry = GetGeometry(pageIndex);
-        var imageObject = CreateImageObject(geometry.DisplayToUser, rect.Normalize(), image);
-        PdfiumNative.FPDFPage_InsertObject(page, imageObject);
+        var data = new ElementData { Box = UserBox(geometry.RectToUser(rect)), Turns = geometry.QuarterTurns, Name = string.IsNullOrWhiteSpace(name) ? null : name };
+        var json = data.ToJson();
+        var imageObject = CreateImageObject(image, ImageMatrix(data.Box, data.Turns));
+        var id = NewElementId();
+        AddElementObjects(page, [imageObject], id, PdfElementKind.Image, json, null, Placement.Front, 0);
         GeneratePageContent(page);
+        return id;
     }
 
     /// <summary>
     /// Writes a watermark text centred on each page (in front of the content). The colour's alpha is the opacity,
     /// <paramref name="rotationDegrees"/> turns the text counter-clockwise as seen by the reader.
-    /// Several lines are allowed ("\n").
+    /// Several lines are allowed ("\n"). The text is marked as /Artifact /Watermark (no element: <see cref="SetWatermark"/> writes an editable one),
+    /// so <see cref="RemoveWatermark"/> removes it like other programs' watermarks.
     /// </summary>
     public void AddWatermark(IReadOnlyList<int> pageIndices, string text, double fontSize, PdfColor color, double rotationDegrees)
     {
@@ -73,6 +82,7 @@ public sealed unsafe partial class PdfFile
             var toDisplay = Matrix2D.Rotation(rotationDegrees * Math.PI / 180)
                 .Then(new Matrix2D(1, 0, 0, -1, geometry.DisplayWidth / 2, geometry.DisplayHeight / 2))
                 .Then(geometry.DisplayToUser);
+            nint artifact = 0;
             for (var i = 0; i < lines.Length; i++)
             {
                 if (lines[i].Trim().Length == 0)
@@ -83,7 +93,17 @@ public sealed unsafe partial class PdfFile
                 var width = font.MeasureEm(lines[i]) * fontSize;
                 var baseline = blockHeight / 2 - font.Ascent * fontSize - i * lineHeight;
                 var textToUser = Matrix2D.Translation(-width / 2, baseline).Then(toDisplay);
-                PdfiumNative.FPDFPage_InsertObject(page, CreateTextObject(font, lines[i], fontSize, color, textToUser));
+                var textObject = CreateTextObject(font, lines[i], fontSize, color, textToUser);
+                if (artifact == 0)
+                {
+                    artifact = ContentMarks.Add(_document, textObject, ContentMarks.ArtifactTag, ("Type", "Pagination"), (ContentMarks.SubtypeKey, WatermarkSubtype));
+                }
+                else
+                {
+                    ContentMarks.Share(textObject, artifact);
+                }
+
+                PdfiumNative.FPDFPage_InsertObject(page, textObject);
             }
 
             GeneratePageContent(page);
@@ -138,6 +158,8 @@ public sealed unsafe partial class PdfFile
     /// <item>Content inside form XObjects is handled the same way (a form XObject shared by several pages is
     /// changed on all of them).</item>
     /// <item>Annotations (except form fields) intersecting the area are removed.</item>
+    /// <item>Elements (text frames, pictures, watermark, header/footer) the area touches become plain content: their stored settings (a text
+    /// frame keeps its whole text there) are dropped, so nothing of the removed text stays in the file.</item>
     /// </list>
     /// Returns the number of removed or changed objects.
     /// </summary>
@@ -150,10 +172,12 @@ public sealed unsafe partial class PdfFile
         }
 
         using var scope = Enter();
+        _decorationState = null;
         var page = GetPage(pageIndex);
         var geometry = GetGeometry(pageIndex);
         var userArea = geometry.RectToUser(area);
         var region = new UserRect(userArea.Left, userArea.Bottom, userArea.Right, userArea.Top);
+        ReleaseElementsInArea(page, region);
         var textTargets = FindTextObjectsInArea(page, region);
 
         var changed = RedactObjects(page, 0, Matrix2D.Identity, region, textTargets);

@@ -156,6 +156,72 @@ internal static unsafe partial class PdfiumNative
     public static partial int FPDFText_SetText(nint textObject, [MarshalAs(UnmanagedType.LPWStr)] string text);
 
     [LibraryImport(Library)]
+    public static partial int FPDFPage_InsertObjectAtIndex(nint page, nint pageObject, nuint index);
+
+    [LibraryImport(Library)]
+    public static partial int FPDFImageObj_GetImageFilterCount(nint imageObject);
+
+    [LibraryImport(Library)]
+    public static partial CULong FPDFImageObj_GetImageFilter(nint imageObject, int index, void* buffer, CULong length);
+
+    [LibraryImport(Library)]
+    public static partial CULong FPDFImageObj_GetImageDataRaw(nint imageObject, void* buffer, CULong length);
+
+    [LibraryImport(Library)]
+    public static partial int FPDFImageObj_GetImagePixelSize(nint imageObject, uint* width, uint* height);
+
+    [LibraryImport(Library)]
+    public static partial nint FPDFImageObj_GetRenderedBitmap(nint document, nint page, nint imageObject);
+
+    // Content marks (marked content: /Tag <<params>> BDC … EMC) -------------------------------
+
+    public const int ObjectTypeUnknown = 0;
+    public const int ObjectTypeNumber = 2;
+
+    [LibraryImport(Library)]
+    public static partial int FPDFPageObj_CountMarks(nint pageObject);
+
+    [LibraryImport(Library)]
+    public static partial nint FPDFPageObj_GetMark(nint pageObject, CULong index);
+
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    public static partial nint FPDFPageObj_AddMark(nint pageObject, string name);
+
+    /// <summary>Consecutive objects that share one mark are written inside one BDC … EMC.</summary>
+    [LibraryImport(Library)]
+    public static partial int FPDFPageObj_AddExistingMark(nint pageObject, nint mark);
+
+    [LibraryImport(Library)]
+    public static partial int FPDFPageObj_RemoveMark(nint pageObject, nint mark);
+
+    /// <summary>The tag as UTF-16LE with terminator; <paramref name="outLength"/> receives the size in bytes.</summary>
+    [LibraryImport(Library)]
+    public static partial int FPDFPageObjMark_GetName(nint mark, void* buffer, CULong length, CULong* outLength);
+
+    [LibraryImport(Library)]
+    public static partial int FPDFPageObjMark_CountParams(nint mark);
+
+    [LibraryImport(Library)]
+    public static partial int FPDFPageObjMark_GetParamKey(nint mark, CULong index, void* buffer, CULong length, CULong* outLength);
+
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    public static partial int FPDFPageObjMark_GetParamValueType(nint mark, string key);
+
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    public static partial int FPDFPageObjMark_GetParamIntValue(nint mark, string key, int* value);
+
+    /// <summary>A string parameter as UTF-16LE with terminator (this PDFium decodes the stored bytes as UTF-8).</summary>
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    public static partial int FPDFPageObjMark_GetParamStringValue(nint mark, string key, void* buffer, CULong length, CULong* outLength);
+
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    public static partial int FPDFPageObjMark_SetIntParam(nint document, nint pageObject, nint mark, string key, int value);
+
+    /// <summary>Stores the bytes of <paramref name="value"/> (UTF-8 marshalled) as a PDF string.</summary>
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    public static partial int FPDFPageObjMark_SetStringParam(nint document, nint pageObject, nint mark, string key, string value);
+
+    [LibraryImport(Library)]
     public static partial int FPDFFormObj_CountObjects(nint formObject);
 
     [LibraryImport(Library)]
