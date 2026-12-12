@@ -6,7 +6,7 @@ using ThixPdf.Core.Models;
 namespace ThixPdf.Core.Business;
 
 /// <summary>
-/// Keeps the signatures and stamps the same on every device of the ThixCloud account: MatCloud's general sync (app <c>pdf</c>, collections
+/// Keeps the signatures and stamps the same on every device of the MatCloud account: its general sync (app <c>pdf</c>, collections
 /// <see cref="SignaturesCollection"/> and <see cref="StampsCollection"/>). A loop on a worker: push what changed here → pull what changed
 /// elsewhere → long poll; a change here (<see cref="Kick"/>) or a new sign-in starts the next round at once. Rules: the last writer wins by
 /// UpdateDate, deletions travel as tombstones, another account starts from revision 0 and gets everything of this computer. Signatures are

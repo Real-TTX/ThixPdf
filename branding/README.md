@@ -20,7 +20,7 @@ Alle Detailstufen liegen auf einem 256er-Raster; die Kachel ist `x=16 y=16 width
 | `logo-icon.svg` | voll (ab 48 px): Blatt mit Textzeile, markierter Zeile und Unterschrift auf der Verlaufskachel | App-Icon (Windows .ico ab 48 px, macOS .icns), Titelleiste, Über-Seite, Setup |
 | `logo-small.svg` | reduziert (16–32 px): Kachel randlos und einfarbig, großes Blatt, nur der kräftige Schnörkel | kleine .ico-Größen, Taskleiste, Favicon, Windows-Tray |
 | `logo-tray.svg` | einfarbig, ohne Kachel: Umriss des Blatts mit Eselsohr und Schnörkel | macOS-Menüleiste (Template-Bild, das System färbt es) |
-| `logo-cloud.svg` | voll, randlose Kachel mit Wolke (auch „maskable“) | Kachel in der ThixCloud und auf Startbildschirmen: `png/thixpdf-cloud-*.png` |
+| `logo-cloud.svg` | voll, randlose Kachel mit Wolke (auch „maskable“) | Kachel in der MatCloud und auf Startbildschirmen: `png/thixpdf-cloud-*.png` |
 | `logo-document.svg` | Dateisymbol (ab 48 px): weißes Blatt mit Eselsohr, graue Zeilen (die erste markiert), die App-Kachel als Plakette unten rechts | `.pdf`-Dateien im Explorer / Finder |
 | `logo-document-small.svg` | Dateisymbol reduziert (16–32 px): kräftiger Umriss, große Plakette | kleine Größen des Dateisymbols |
 | `logo-full.svg` | Icon + Wortmarke „Thix**Pdf**“ („Pdf“ im Akzent) | README, Kopfzeilen, Über-Seiten |
@@ -44,7 +44,7 @@ Das Skript rendert mit dem installierten Microsoft Edge (headless) nach
 - `src/ThixPdf/Assets/` – `thixpdf.ico` und `thixpdf-document.ico` (16–256 px, 16–32 px aus den reduzierten Stufen),
   `tray-windows.ico`, `tray-macos.png`, `logo-256.png`, `logo-64.png`.
 
-Das Logo liegt außerdem in der ThixCloud (MatCloud: `src/MatCloud/wwwroot/img/apps/thixpdf*`).
+Das Logo liegt außerdem in der MatCloud (`src/MatCloud/wwwroot/img/apps/thixpdf*`).
 
 Farben in den SVGs sind Markenfarben, keine Oberflächenfarben: die Oberfläche selbst nimmt Farben nur aus MatDesktop
 (`{DynamicResource Mat.*}`), einziges Literal ist der Akzent der App.

@@ -2,7 +2,7 @@
 
   <!--
     Models, business layer (static classes) and infrastructure of ThixPdf. No UI. The document shell (document files, recent list,
-    recovery, commands, settings, policies, setup, file types, autostart, updates, printing, ThixCloud and ThixDrive) comes from
+    recovery, commands, settings, policies, setup, file types, autostart, updates, printing, MatCloud and ThixDrive) comes from
     ThixOffice's shared core (the reference document program); the PDF itself is the engine's (ThixPdf.Pdf).
     MatCloud/ is a COPY of MatCloud's contract (never edited here, copied with node ../MatCloud/tools/contract-copy.js src/ThixPdf.Core).
     Windows-only code is guarded by OperatingSystem.IsWindows() or [SupportedOSPlatform("windows")].

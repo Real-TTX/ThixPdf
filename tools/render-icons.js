@@ -1,4 +1,4 @@
-// Renders the ThixPdf logo (branding/*.svg) into every file the app, its packages, ThixLauncher and the ThixCloud need,
+// Renders the ThixPdf logo (branding/*.svg) into every file the app, its packages, ThixLauncher and the MatCloud need,
 // with the installed Microsoft Edge (headless).
 //
 //   cd tools && npm install && node render-icons.js [--preview <file.png>]
@@ -14,7 +14,7 @@
 //   branding/png/thixpdf-<size>.png                    app icon 16 … 1024
 //   branding/png/thixpdf-mac-<size>.png                macOS app icon with Apple's margin (the .icns is built from them)
 //   branding/png/thixpdf-document-<size>.png           file icon 16 … 1024 (and -document-mac-<size> for the .icns)
-//   branding/png/thixpdf-cloud-<size>.png              ThixCloud / home screen tile (180, 192, 512)
+//   branding/png/thixpdf-cloud-<size>.png              MatCloud / home screen tile (180, 192, 512)
 //   branding/png/thixpdf-tray-44.png, thixpdf-full.png
 //   branding/png/launcher-thixpdf.png                  256 px tile for ThixLauncher's catalog
 //   src/ThixPdf/Assets/{thixpdf.ico, thixpdf-document.ico, tray-windows.ico, tray-macos.png, logo-256.png, logo-64.png}
@@ -129,7 +129,7 @@ async function renderAll(browser) {
     write(pngDir, `thixpdf-document-mac-${size}.png`, await render(browser, logo.documentForSize(size), size, 0.92));
   }
 
-  // The full-bleed tile with the cloud (ThixCloud, home screen icons, maskable).
+  // The full-bleed tile with the cloud (MatCloud, home screen icons, maskable).
   for (const size of [180, 192, 512]) {
     write(pngDir, `thixpdf-cloud-${size}.png`, await render(browser, logo.cloud, size));
   }

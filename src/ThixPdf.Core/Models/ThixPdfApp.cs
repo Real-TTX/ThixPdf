@@ -6,7 +6,7 @@ public static class ThixPdfApp
     /// <summary>ThixPdf's accent (crimson, white text 6.3 : 1): the one literal colour of the app.</summary>
     public const string Accent = "#BE123C";
 
-    /// <summary>The id of ThixPdf at ThixCloud (MatCloud's CloudApps.Pdf): its devices open and save in ThixDrive and keep signatures and stamps in the general sync.</summary>
+    /// <summary>The id of ThixPdf at MatCloud (CloudApps.Pdf): its devices open and save in ThixDrive and keep signatures and stamps in the general sync.</summary>
     public const string CloudAppId = MatCloud.Contract.CloudApps.Pdf;
 
     /// <summary>The PDF document type: the only type ThixPdf opens and saves, registered with the system.</summary>
