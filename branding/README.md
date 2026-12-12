@@ -35,7 +35,7 @@ cd tools && npm install && node render-icons.js
 node render-icons.js --preview <datei.png>   # alle Größen hell/dunkel, kleine Größen vergrößert, Nachbarn der Familie – ANSEHEN
 ```
 
-Das Skript rendert mit dem installierten Microsoft Edge (headless) nach
+Das Skript rendert mit Playwrights Headless-Shell (nie Edge oder Chrome unter Windows) nach
 
 - `branding/png/` – App-Icon `thixpdf-16 … -1024.png`, macOS-Varianten `thixpdf-mac-*.png` (mit Apples Rand um die Kachel;
   daraus wird das `.icns` gebaut), Dateisymbol `thixpdf-document-*.png` und `thixpdf-document-mac-*.png`, die Wolkenkachel
