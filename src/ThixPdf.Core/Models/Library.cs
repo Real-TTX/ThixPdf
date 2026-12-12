@@ -24,7 +24,7 @@ public enum SignatureUse
 public readonly record struct StrokePoint(double X, double Y);
 
 /// <summary>
-/// A signature kept for later (Datei › Signaturen): drawn, typed or a picture. Kept on this computer and – when ThixCloud is connected – the same
+/// A signature kept for later (Datei › Signaturen): drawn, typed or a picture. Kept on this computer and – when MatCloud is connected – the same
 /// on every device of the account (collection "signatures" of the general sync). Only <see cref="Business.SignatureService"/> changes it.
 /// </summary>
 public sealed record SavedSignature

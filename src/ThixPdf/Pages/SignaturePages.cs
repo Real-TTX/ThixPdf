@@ -64,7 +64,7 @@ public sealed class SignaturesPage : UserControl
     public SignaturesPage()
     {
         _layout = new ListLayout<SavedSignature>("Signaturen",
-            "Unterschriften und Kürzel zum Platzieren mit einem Klick (Ausfüllen & Signieren › Signatur). Mit ThixCloud auf allen Ihren Geräten gleich.",
+            "Unterschriften und Kürzel zum Platzieren mit einem Klick (Ausfüllen & Signieren › Signatur). Mit MatCloud auf allen Ihren Geräten gleich.",
             "Name oder Text suchen", "Signaturen", Row);
         _filter = _layout.Toolbar.AddChoice("Verwendung", ["Alle", "Unterschriften", "Kürzel"], 180);
         _sort = _layout.Toolbar.AddChoice("Sortierung", ["Name", "Neueste zuerst", "Art"], 170);
@@ -352,7 +352,7 @@ public sealed class SignatureForm : UserControl
     public static async Task<bool> DeleteAsync(Control owner, SavedSignature signature, Action<string, InfoSeverity> show)
     {
         if (Ui.WindowOf(owner) is not { } window || !await QuestionDialog.ConfirmAsync(window, "Signatur löschen?",
-                $"„{signature.Name}“ wird auf diesem Computer und – mit ThixCloud – auf allen Ihren Geräten gelöscht. PDFs, in denen sie schon steht, bleiben, wie sie sind.",
+                $"„{signature.Name}“ wird auf diesem Computer und – mit MatCloud – auf allen Ihren Geräten gelöscht. PDFs, in denen sie schon steht, bleiben, wie sie sind.",
                 "Löschen", isDestructive: true))
         {
             return false;

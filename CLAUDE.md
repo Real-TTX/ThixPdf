@@ -10,7 +10,7 @@ underline, strike-through, notes, text boxes, freehand, shapes, stamps), **fill 
 certificate), **create forms** (text, check box, radio, list, signature fields), **edit** (text, images, redaction, watermark, page numbers),
 **page tools** (rotate, delete, move, insert, merge, extract, split, crop), **create PDFs** (blank, from pictures, merged), protect with a password
 (AES-256), print, export as pictures or text. A **document program** (MatDesign DESK-11): a window per document with the ribbon, the backstage and
-the status bar – the shell comes from **ThixOffice** (the reference document program), the PDF from the engine. **ThixCloud** (MatCloud, sibling
+the status bar – the shell comes from **ThixOffice** (the reference document program), the PDF from the engine. **MatCloud** (sibling
 repository `../MatCloud`, app id `pdf`, contract 1.9.0): PDFs open and save in **ThixDrive** (a guest of the Drive like ThixWrite), signatures and
 stamps travel in the **general sync** (collections `signatures`, `stamps`). UI language German (the document programs say **"Sie"**); code,
 comments and identifiers English.
@@ -27,7 +27,7 @@ SkiaSharp 2.88.9 (the one Avalonia uses), xunit + Avalonia.Headless.
   - `tests/ThixPdf.Pdf.Tests` – the engine on PDFs made in the tests (render, text, search, every annotation kind, forms filled and created,
     pages, content tools, password, digital signature, coordinates under every rotation).
   - `tests/ThixPdf.Tests` – the core: the shell's services (from ThixOffice: definition and version, settings, recent list, atomic save, recovery,
-    install/uninstall/file types in an in-memory registry, autostart, updates, policies, commands, ThixCloud and ThixDrive against `SampleCloud`), the
+    install/uninstall/file types in an in-memory registry, autostart, updates, policies, commands, MatCloud and ThixDrive against `SampleCloud`), the
     PDF document model (`PdfDocumentTests`), signatures and stamps with the sync of two computers (`LibraryTests`), the tool checks (`PdfToolTests`).
   - `tests/ThixPdf.UiTests` – headless: the shell with a small test app (`TestApp`: window, backstage pages, keys, unsaved prompt, ThixDrive), the
     house rules (no literal colour outside `MatDesktop/` – document colours come from `ColorValue`/`MarkupPalette` of the core; the copies of MatDesktop

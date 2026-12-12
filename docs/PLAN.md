@@ -9,7 +9,7 @@ Signieren, Seiten zusammenführen, teilen, extrahieren, drehen und löschen, Les
 | Schicht | Projekt | Inhalt |
 |---|---|---|
 | PDF-Engine | `ThixPdf.Pdf` | PDFium (Anzeige, Text, Kommentare, Formulare ausfüllen, Seiten, Inhalt, Speichern) und PDFsharp 6.2.4 (Formularfelder anlegen, AES-256, digitale Signatur). Keine Oberfläche. |
-| Kern | `ThixPdf.Core` | Das Dokument-Grundgerüst von ThixOffice (Dateien, Zuletzt verwendet, Wiederherstellung, Einstellungen, Richtlinien, Setup, Updates, Drucken, ThixCloud, ThixDrive) und die Geschäftslogik von ThixPdf (PdfDocument, Signaturen, Stempel, Abgleich, Werkzeug-Prüfungen). |
+| Kern | `ThixPdf.Core` | Das Dokument-Grundgerüst von ThixOffice (Dateien, Zuletzt verwendet, Wiederherstellung, Einstellungen, Richtlinien, Setup, Updates, Drucken, MatCloud, ThixDrive) und die Geschäftslogik von ThixPdf (PdfDocument, Signaturen, Stempel, Abgleich, Werkzeug-Prüfungen). |
 | Oberfläche | `ThixPdf` | Avalonia + MatDesktop 0.5.1: Fenster je Dokument mit Menüband, Backstage, Statusleiste; Editor (Seiten, Werkzeuge, Seitenleiste, Suche); Infobereich und Autostart. |
 
 Entscheidungen:

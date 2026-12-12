@@ -57,7 +57,7 @@ public sealed class StampsPage : UserControl
     public StampsPage()
     {
         _layout = new ListLayout<SavedStamp>("Stempel",
-            "GENEHMIGT, GEPRÜFT, ENTWURF … und Ihre eigenen. Die zweite Zeile kann Ihren Namen und Datum oder Uhrzeit nennen. Mit ThixCloud auf allen Geräten gleich.",
+            "GENEHMIGT, GEPRÜFT, ENTWURF … und Ihre eigenen. Die zweite Zeile kann Ihren Namen und Datum oder Uhrzeit nennen. Mit MatCloud auf allen Geräten gleich.",
             "Stempel suchen", "Stempel", Row);
         _filter = _layout.Toolbar.AddChoice("Herkunft", ["Alle", "Standard", "Eigene"], 160);
         _layout.Toolbar.Changed += (_, _) => Refresh();
@@ -244,7 +244,7 @@ public sealed class StampForm : UserControl
     public static async Task<bool> DeleteAsync(Control owner, SavedStamp stamp, Action<string, InfoSeverity> show)
     {
         if (Ui.WindowOf(owner) is not { } window || !await QuestionDialog.ConfirmAsync(window, "Stempel löschen?",
-                $"Der Stempel „{stamp.Text}“ wird auf diesem Computer und – mit ThixCloud – auf allen Ihren Geräten gelöscht. PDFs, auf denen er schon steht, bleiben, wie sie sind.",
+                $"Der Stempel „{stamp.Text}“ wird auf diesem Computer und – mit MatCloud – auf allen Ihren Geräten gelöscht. PDFs, auf denen er schon steht, bleiben, wie sie sind.",
                 "Löschen", isDestructive: true))
         {
             return false;
