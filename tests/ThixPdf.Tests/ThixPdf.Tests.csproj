@@ -3,7 +3,7 @@
   <!--
     Tests of ThixPdf's core (no UI): the app definition and the version, settings, "Zuletzt verwendet", the atomic save and the
     recovery files, opening and saving documents, the install / uninstall / file type rules (in an in-memory registry), autostart,
-    the update manifest and its rules, the policies, the command registry, MatCloud and ThixDrive against a cloud in memory, the
+    the update manifest and its rules, the policies, the command registry, MatCloud and MatDrive against a cloud in memory, the
     copy of the MatCloud contract, the PDF document model and the signatures and stamps with their sync.
   -->
   <PropertyGroup>

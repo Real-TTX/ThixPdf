@@ -9,7 +9,7 @@ Signieren, Seiten zusammenführen, teilen, extrahieren, drehen und löschen, Les
 | Schicht | Projekt | Inhalt |
 |---|---|---|
 | PDF-Engine | `ThixPdf.Pdf` | PDFium (Anzeige, Text, Kommentare, Formulare ausfüllen, Seiten, Inhalt, Speichern) und PDFsharp 6.2.4 (Formularfelder anlegen, AES-256, digitale Signatur). Keine Oberfläche. |
-| Kern | `ThixPdf.Core` | Das Dokument-Grundgerüst von ThixOffice (Dateien, Zuletzt verwendet, Wiederherstellung, Einstellungen, Richtlinien, Setup, Updates, Drucken, MatCloud, ThixDrive) und die Geschäftslogik von ThixPdf (PdfDocument, Signaturen, Stempel, Abgleich, Werkzeug-Prüfungen). |
+| Kern | `ThixPdf.Core` | Das Dokument-Grundgerüst von ThixOffice (Dateien, Zuletzt verwendet, Wiederherstellung, Einstellungen, Richtlinien, Setup, Updates, Drucken, MatCloud, MatDrive) und die Geschäftslogik von ThixPdf (PdfDocument, Signaturen, Stempel, Abgleich, Werkzeug-Prüfungen). |
 | Oberfläche | `ThixPdf` | Avalonia + MatDesktop 0.5.1: Fenster je Dokument mit Menüband, Backstage, Statusleiste; Editor (Seiten, Werkzeuge, Seitenleiste, Suche); Infobereich und Autostart. |
 
 Entscheidungen:
@@ -18,7 +18,7 @@ Entscheidungen:
   Signaturen – fest auf **6.2.4 (MIT)**, weil ab 6.5.0 AGPL-3.0 gilt.
 - **Rückgängig** über Schnappschüsse der Bytes vor jeder Änderung (höchstens 40 Schritte / 400 MB): robust für jede Art von Änderung.
 - **Autostart**: angeboten im Setup und in den Einstellungen, **standardmäßig aus** (wie bei den ThixOffice-Programmen).
-- **„Anwendung ins Tray minimieren“** (wie in jeder Thix-App, auch in ThixLaunchers Installationsdialog): **standardmäßig aus** – ein gewöhnliches
+- **„Anwendung ins Tray minimieren“** (wie in jeder Thix-App, auch in MatLaunchers Installationsdialog): **standardmäßig aus** – ein gewöhnliches
   Dokumentprogramm, das letzte Fenster beendet ThixPdf (auch auf dem Mac), jeder Start zeigt ein Fenster. Eingeschaltet: Symbol im Infobereich /
   in der Menüleiste, ThixPdf bleibt nach dem letzten Fenster dort, ein Autostart öffnet kein Fenster, auf dem Mac im Dock nur mit offenem Fenster.
 
@@ -31,7 +31,7 @@ Katalog des MatLaunchers und auf thixapps.de/apps/pdf.
 
 Fertig: alles aus der Funktionstabelle der README – Ansehen, Kommentieren, Ausfüllen, Signieren (gezeichnet, getippt, Bild, digital),
 Formulare erstellen, Bearbeiten (Text, Bild, Schwärzen, Wasserzeichen, Seitenzahlen), Seitenwerkzeuge, Erstellen, Kennwort, Drucken,
-Exportieren, ThixDrive, Abgleich von Signaturen und Stempeln, Infobereich, Autostart, Setup, Updates, CI.
+Exportieren, MatDrive, Abgleich von Signaturen und Stempeln, Infobereich, Autostart, Setup, Updates, CI.
 
 ## 3. Lücken und nächste Schritte
 

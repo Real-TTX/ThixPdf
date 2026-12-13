@@ -11,7 +11,7 @@ certificate), **create forms** (text, check box, radio, list, signature fields),
 **page tools** (rotate, delete, move, insert, merge, extract, split, crop), **create PDFs** (blank, from pictures, merged), protect with a password
 (AES-256), print, export as pictures or text. A **document program** (MatDesign DESK-11): a window per document with the ribbon, the backstage and
 the status bar – the shell comes from **ThixOffice** (the reference document program), the PDF from the engine. **MatCloud** (sibling
-repository `../MatCloud`, app id `pdf`, contract 1.9.0): PDFs open and save in **ThixDrive** (a guest of the Drive like ThixWrite), signatures and
+repository `../MatCloud`, app id `pdf`, contract 1.9.0): PDFs open and save in **MatDrive** (a guest of the Drive like ThixWrite), signatures and
 stamps travel in the **general sync** (collections `signatures`, `stamps`). UI language German (the document programs say **"Sie"**); code,
 comments and identifiers English.
 
@@ -30,9 +30,9 @@ SkiaSharp 2.88.9 (the one Avalonia uses), xunit + Avalonia.Headless.
   - `tests/ThixPdf.Pdf.Tests` – the engine on PDFs made in the tests (render, text, search, every annotation kind, forms filled and created,
     pages, content tools, password, digital signature, coordinates under every rotation).
   - `tests/ThixPdf.Tests` – the core: the shell's services (from ThixOffice: definition and version, settings, recent list, atomic save, recovery,
-    install/uninstall/file types in an in-memory registry, autostart, updates, policies, commands, MatCloud and ThixDrive against `SampleCloud`), the
+    install/uninstall/file types in an in-memory registry, autostart, updates, policies, commands, MatCloud and MatDrive against `SampleCloud`), the
     PDF document model (`PdfDocumentTests`), signatures and stamps with the sync of two computers (`LibraryTests`), the tool checks (`PdfToolTests`).
-  - `tests/ThixPdf.UiTests` – headless: the shell with a small test app (`TestApp`: window, backstage pages, keys, unsaved prompt, ThixDrive), the
+  - `tests/ThixPdf.UiTests` – headless: the shell with a small test app (`TestApp`: window, backstage pages, keys, unsaved prompt, MatDrive), the
     house rules (no literal colour outside `MatDesktop/` – document colours come from `ColorValue`/`MarkupPalette` of the core; the copies of MatDesktop
     and of the MatCloud contract unchanged), and ThixPdf's editor (`PdfEditorTests`).
   Tests never touch real documents, settings, the registry, the Keychain or LaunchAgents.
@@ -79,7 +79,7 @@ src/ThixPdf.Core         (no UI) the shell's core from ThixOffice + ThixPdf's bu
 src/ThixPdf              (Avalonia app)
   App, Program, AppProgram, DocumentApplication (start, single instance, setup modes, tray = background mode, recovery, exit)
   TrayBehavior           "Anwendung ins Tray minimieren" (AppSettings.MinimizeToTray, OFF by default; installer.json minimizeToTray,
-                         --minimize-to-tray=yes|no – ThixLauncher asks it and passes it –, the setup's switch "tray", Einstellungen ›
+                         --minimize-to-tray=yes|no – MatLauncher asks it and passes it –, the setup's switch "tray", Einstellungen ›
                          Allgemein): its words, the tray icon shown / hidden (ApplyTrayIcon; the AppTray is made the first time it is on,
                          then only shown and hidden – SettingsService.Changed), the Dock on macOS (ApplyDock: NSApplication's activation
                          policy through Core/Platform/MacOS/MacDock; AppProgram sets ShowInDock from the setting). A document window always

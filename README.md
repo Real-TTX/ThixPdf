@@ -4,7 +4,7 @@
 
 **PDFs ansehen, kommentieren, ausfüllen, unterschreiben, bearbeiten und erstellen – für Windows und macOS.** Ein Dokumentprogramm der
 Thix-Familie: ein Fenster je PDF, Menüband, Backstage („Datei“) und Statusleiste wie in ThixWrite, ThixCalc und ThixShow. Ihre PDFs liegen auf
-Wunsch in **ThixDrive**, Ihre Signaturen und Stempel sind über die **MatCloud** auf allen Geräten gleich.
+Wunsch in **MatDrive**, Ihre Signaturen und Stempel sind über die **MatCloud** auf allen Geräten gleich.
 
 ![ThixPdf](docs/images/thixpdf-main-light.png)
 
@@ -22,7 +22,7 @@ Wunsch in **ThixDrive**, Ihre Signaturen und Stempel sind über die **MatCloud**
 | **Erstellen** | Leeres PDF, PDF aus Bildern (Fotos, Scans), mehrere PDFs zu einem. |
 | **Schützen** | Kennwort mit AES-256, digitale Signatur, Schwärzen, Abflachen, Dokumenteigenschaften. Digital signierte PDFs werden angehängt gespeichert – die Signatur bleibt prüfbar. |
 | **Drucken & Exportieren** | Drucken mit Vorschau (mit oder ohne Kommentare, Farbe oder Graustufen), Seiten als PNG, Text als .txt. |
-| **MatCloud** | PDFs in ThixDrive öffnen und speichern (wie ThixWrite), Signaturen und Stempel auf allen Geräten; Anmeldung im Browser oder über MatLauncher. |
+| **MatCloud** | PDFs in MatDrive öffnen und speichern (wie ThixWrite), Signaturen und Stempel auf allen Geräten; Anmeldung im Browser oder über MatLauncher. |
 | **Desktop** | „Anwendung ins Tray minimieren“ (standardmäßig aus: das letzte Fenster beendet ThixPdf; an: Infobereich / Menüleiste mit den zuletzt verwendeten PDFs, ThixPdf läuft nach dem letzten Fenster dort weiter und ist auf dem Mac nur mit offenem Fenster im Dock), Autostart (mit der Tray-Option still im Infobereich), Hell/Dunkel, Updates über das Netz (auf Wunsch vollautomatisch beim Schließen; „Jetzt installieren“ startet ThixPdf danach mit den geöffneten PDFs wieder), Setup ohne Administratorrechte (Windows), App-Bundle (macOS), „Öffnen mit“ für .pdf. |
 | **Richtlinien** | `LockConfiguration`, `DisableUpdates`, `DisableCloud`, `DisableFileAssociations`, `DisablePrinting`, `DisableSavedSignatures` – Windows `HKLM\SOFTWARE\Policies\ThixPdf`, macOS Profil `info.schmoldt.thixpdf`. |
 
