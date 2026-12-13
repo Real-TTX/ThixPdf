@@ -11,7 +11,7 @@ namespace ThixPdf;
 /// The Windows setup of every app in MatDesktop's setup window (SETUP-01, SETUP-02): one window for install, update and
 /// uninstall, 600 × 560, the footer with "Version x · channel" (SETUP-07). Install: Welcome (per user, no administrator
 /// rights, where to: SETUP-03) → Options (what the app's installer.json offers, SETUP-08: desktop shortcut, automatic
-/// updates, the start at sign-in, a switch per document type – the same questions ThixLauncher asks) → Progress → Finish. Update: Welcome with the installed and the new version → Progress → Finish. Uninstall:
+/// updates, the start at sign-in, a switch per document type – the same questions MatLauncher asks) → Progress → Finish. Update: Welcome with the installed and the new version → Progress → Finish. Uninstall:
 /// what goes and "Auch meine Einstellungen löschen" (off; documents are never deleted) → Progress → Finish (SETUP-04).
 /// The work (InstallService) runs on a background task and reports its steps.
 /// </summary>
@@ -109,7 +109,7 @@ public static class AppSetup
 
     /// <summary>
     /// The switches of the Options step from the install options (installer.json, SETUP-08), each as its default: the same
-    /// questions ThixLauncher asks before it installs quietly. A document type is "type:.docx".
+    /// questions MatLauncher asks before it installs quietly. A document type is "type:.docx".
     /// </summary>
     internal static IEnumerable<MatSetupOption> Options(AppDefinition definition)
     {

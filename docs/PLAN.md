@@ -27,7 +27,7 @@ Entscheidungen:
 Seit 26.11.2026 (nach Rückmeldung: „Sollte sich beim Erstellen auch wie Word anfühlen“): **Elemente** – Textrahmen mit Absätzen und Formatierung,
 Bilder, Wasserzeichen, Kopf- und Fußzeile bleiben bearbeitbar (markierter Seiteninhalt), Formularfelder werden per Klick eingefügt und im Tab
 Formular verschoben, in der Größe geändert, dupliziert und in ihren Eigenschaften geändert; Menüband „Einfügen“ wie in Word. ThixPdf steht im
-Katalog des ThixLaunchers und auf thixapps.de/apps/pdf.
+Katalog des MatLaunchers und auf thixapps.de/apps/pdf.
 
 Fertig: alles aus der Funktionstabelle der README – Ansehen, Kommentieren, Ausfüllen, Signieren (gezeichnet, getippt, Bild, digital),
 Formulare erstellen, Bearbeiten (Text, Bild, Schwärzen, Wasserzeichen, Seitenzahlen), Seitenwerkzeuge, Erstellen, Kennwort, Drucken,
