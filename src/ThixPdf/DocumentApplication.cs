@@ -302,7 +302,7 @@ public abstract class DocumentApplication : Application
     public virtual async Task<bool> SignOutAsync(Window owner)
     {
         if (!await QuestionDialog.ConfirmAsync(owner, "Von der MatCloud abmelden?",
-                "Dieser Computer wird aus Ihrem Konto der MatCloud entfernt. Dokumente in ThixDrive öffnen und speichern Sie erst nach einer neuen Anmeldung wieder; " +
+                "Dieser Computer wird aus Ihrem Konto der MatCloud entfernt. Dokumente in MatDrive öffnen und speichern Sie erst nach einer neuen Anmeldung wieder; " +
                 "die Arbeitskopien auf diesem Computer bleiben erhalten.",
                 "Abmelden", isDestructive: true))
         {
@@ -358,7 +358,7 @@ public abstract class DocumentApplication : Application
     }
 
     /// <summary>
-    /// Opens a file of ThixDrive (downloaded into its working copy): a window that has it already comes to the front; otherwise like
+    /// Opens a file of MatDrive (downloaded into its working copy): a window that has it already comes to the front; otherwise like
     /// <see cref="OpenFileAsync"/>. Null when it could not be opened (the reason was shown).
     /// </summary>
     public async Task<DocumentWindow?> OpenFromDriveAsync(long itemId, DocumentWindow? into = null)
@@ -373,7 +373,7 @@ public abstract class DocumentApplication : Application
     }
 
     /// <summary>
-    /// Opens an entry of "Zuletzt verwendet": a file of this computer, or a ThixDrive document – from the Drive, or from its working
+    /// Opens an entry of "Zuletzt verwendet": a file of this computer, or a MatDrive document – from the Drive, or from its working
     /// copy when the cloud cannot be reached.
     /// </summary>
     public async Task<DocumentWindow?> OpenRecentAsync(RecentDocument entry, DocumentWindow? into = null)
@@ -425,7 +425,7 @@ public abstract class DocumentApplication : Application
         }
     }
 
-    /// <summary>The window that has this ThixDrive item open, or null.</summary>
+    /// <summary>The window that has this MatDrive item open, or null.</summary>
     public DocumentWindow? WindowOfDriveItem(long itemId) =>
         _windows.FirstOrDefault(window => window.Document.Drive is { } drive && drive.ItemId == itemId && CloudService.IsSignedInTo(drive.ServerUrl, drive.UserName));
 

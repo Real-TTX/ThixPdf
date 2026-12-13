@@ -2,7 +2,7 @@
 
   <!--
     Tests of ThixPdf's desktop UI, rendered headless with Avalonia + Skia (real pixels, no screen): the document shell with a small
-    test app (TestApp: the window and its parts, the command search, the backstage pages, the keyboard, the unsaved prompt, ThixDrive),
+    test app (TestApp: the window and its parts, the command search, the backstage pages, the keyboard, the unsaved prompt, MatDrive),
     ThixPdf itself (the page view, the ribbon, the tools, forms, signatures, the pages panel), no literal colours, the copies of
     MatDesktop and of the MatCloud contract.
   -->
