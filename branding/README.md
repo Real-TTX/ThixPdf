@@ -40,7 +40,7 @@ Das Skript rendert mit Playwrights Headless-Shell (nie Edge oder Chrome unter Wi
 - `branding/png/` – App-Icon `thixpdf-16 … -1024.png`, macOS-Varianten `thixpdf-mac-*.png` (mit Apples Rand um die Kachel;
   daraus wird das `.icns` gebaut), Dateisymbol `thixpdf-document-*.png` und `thixpdf-document-mac-*.png`, die Wolkenkachel
   `thixpdf-cloud-{180,192,512}.png`, `thixpdf-tray-44.png`, das Logo mit Wortmarke `thixpdf-full.png` und
-  `launcher-thixpdf.png` (256 px, für den Katalog von ThixLauncher);
+  `launcher-thixpdf.png` (256 px, für den Katalog von MatLauncher);
 - `src/ThixPdf/Assets/` – `thixpdf.ico` und `thixpdf-document.ico` (16–256 px, 16–32 px aus den reduzierten Stufen),
   `tray-windows.ico`, `tray-macos.png`, `logo-256.png`, `logo-64.png`.
 

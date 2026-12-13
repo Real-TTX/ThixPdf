@@ -8,7 +8,7 @@
 # Runs on macOS (iconutil, codesign, ditto, hdiutil). Bundle id info.schmoldt.thixpdf, Major/Minor from Directory.Build.props, the
 # icons from branding/png (tools/render-icons.js). PDF is declared as a document type with the rank "Alternate": ThixPdf appears under
 # "Öffnen mit" and becomes the default only when the user chose it (install options, SETUP-08: "ThixPdf --configure --file-types=.pdf",
-# Launch Services). CFBundleGetInfoString is "ThixPdf <full version>" – ThixLauncher reads the installed version from it. Without an
+# Launch Services). CFBundleGetInfoString is "ThixPdf <full version>" – MatLauncher reads the installed version from it. Without an
 # Apple Developer ID the app is signed ad hoc (needed on Apple Silicon); Gatekeeper then asks once (right click > Öffnen).
 set -eu
 

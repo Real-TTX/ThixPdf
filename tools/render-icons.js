@@ -1,4 +1,4 @@
-// Renders the ThixPdf logo (branding/*.svg) into every file the app, its packages, ThixLauncher and the MatCloud need,
+// Renders the ThixPdf logo (branding/*.svg) into every file the app, its packages, MatLauncher and the MatCloud need,
 // with Playwright's headless shell.
 //
 //   cd tools && npm install && node render-icons.js [--preview <file.png>]
@@ -16,7 +16,7 @@
 //   branding/png/thixpdf-document-<size>.png           file icon 16 … 1024 (and -document-mac-<size> for the .icns)
 //   branding/png/thixpdf-cloud-<size>.png              MatCloud / home screen tile (180, 192, 512)
 //   branding/png/thixpdf-tray-44.png, thixpdf-full.png
-//   branding/png/launcher-thixpdf.png                  256 px tile for ThixLauncher's catalog
+//   branding/png/launcher-thixpdf.png                  256 px tile for MatLauncher's catalog
 //   src/ThixPdf/Assets/{thixpdf.ico, thixpdf-document.ico, tray-windows.ico, tray-macos.png, logo-256.png, logo-64.png}
 // --preview <file>: one sheet with every size on a light and a dark surface (plus the pixels of the small sizes enlarged
 // and, when ThixGate and ThixOffice are checked out next to this repository, their icons for comparison) – to LOOK at.
@@ -143,7 +143,7 @@ async function renderAll(browser) {
     `<!doctype html><html><body style="margin:0;background:transparent">${sized(logo.full, fullSize.width, fullSize.height)}</body></html>`,
     fullSize.width, fullSize.height));
 
-  // ThixLauncher's catalog.
+  // MatLauncher's catalog.
   write(pngDir, 'launcher-thixpdf.png', bySize[256]);
 
   // The app's assets.
