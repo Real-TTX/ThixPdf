@@ -117,7 +117,7 @@ public static partial class SignatureService
     /// <summary>Makes <paramref name="id"/> the default of its use.</summary>
     public static SavedSignature SetDefault(Guid id)
     {
-        var signature = Find(id) ?? throw new BusinessException("Diese Signatur gibt es nicht mehr.");
+        var signature = Find(id) ?? throw new BusinessException(T("Diese Signatur gibt es nicht mehr.", "This signature no longer exists."));
         return Save(signature with { IsDefault = true });
     }
 
@@ -151,7 +151,7 @@ public static partial class SignatureService
 
         if (!found)
         {
-            throw new BusinessException("Diese Signatur gibt es nicht mehr.");
+            throw new BusinessException(T("Diese Signatur gibt es nicht mehr.", "This signature no longer exists."));
         }
 
         Log.Info("A signature was deleted");
@@ -161,7 +161,7 @@ public static partial class SignatureService
     /// <summary>"Unterschrift", "Unterschrift 2" … / "Kürzel", "Kürzel 2" … – a name not taken yet.</summary>
     public static string SuggestName(SignatureUse use)
     {
-        var baseName = use == SignatureUse.Initials ? "Kürzel" : "Unterschrift";
+        var baseName = use == SignatureUse.Initials ? T("Kürzel", "Initials") : T("Unterschrift", "Signature");
         var taken = LibraryStore.Read().Signatures.Select(signature => signature.Name).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
         if (!taken.Contains(baseName))
         {
@@ -187,17 +187,17 @@ public static partial class SignatureService
         var name = (signature.Name ?? "").Trim();
         if (name.Length == 0)
         {
-            throw new BusinessException("Bitte geben Sie der Signatur einen Namen.", "Name");
+            throw new BusinessException(T("Bitte geben Sie der Signatur einen Namen.", "Please give the signature a name."), "Name");
         }
 
         if (name.Length > MaxNameLength)
         {
-            throw new BusinessException($"Der Name darf höchstens {MaxNameLength} Zeichen lang sein.", "Name");
+            throw new BusinessException(F("Der Name darf höchstens {0} Zeichen lang sein.", "The name can be at most {0} characters long.", MaxNameLength), "Name");
         }
 
         if (!IsColor(signature.Color))
         {
-            throw new BusinessException("Bitte wählen Sie eine Farbe.", "Color");
+            throw new BusinessException(T("Bitte wählen Sie eine Farbe.", "Please choose a color."), "Color");
         }
 
         var aspect = double.IsFinite(signature.AspectRatio) ? Math.Clamp(signature.AspectRatio, 0.5, 12) : 3;
@@ -207,7 +207,7 @@ public static partial class SignatureService
             SignatureKind.Drawn => CheckDrawn(cleaned),
             SignatureKind.Typed => CheckTyped(cleaned),
             SignatureKind.Image => CheckImage(cleaned),
-            _ => throw new BusinessException("Unbekannte Art der Signatur.", "Kind"),
+            _ => throw new BusinessException(T("Unbekannte Art der Signatur.", "Unknown kind of signature."), "Kind"),
         };
     }
 
@@ -221,12 +221,12 @@ public static partial class SignatureService
             .ToList();
         if (strokes.Count == 0)
         {
-            throw new BusinessException("Bitte zeichnen Sie Ihre Unterschrift in das Feld.", "Strokes");
+            throw new BusinessException(T("Bitte zeichnen Sie Ihre Unterschrift in das Feld.", "Please draw your signature in the field."), "Strokes");
         }
 
         if (strokes.Sum(stroke => stroke.Count) > MaxPoints)
         {
-            throw new BusinessException("Die Zeichnung hat zu viele Punkte. Bitte zeichnen Sie sie etwas ruhiger noch einmal.", "Strokes");
+            throw new BusinessException(T("Die Zeichnung hat zu viele Punkte. Bitte zeichnen Sie sie etwas ruhiger noch einmal.", "The drawing has too many points. Please draw it again a little more steadily."), "Strokes");
         }
 
         var width = double.IsFinite(signature.StrokeWidth) ? Math.Clamp(signature.StrokeWidth, 0.5, 6) : 1.6;
@@ -237,12 +237,12 @@ public static partial class SignatureService
     {
         if (signature.Text.Length == 0)
         {
-            throw new BusinessException("Bitte geben Sie den Text der Signatur ein (z. B. Ihren Namen).", "Text");
+            throw new BusinessException(T("Bitte geben Sie den Text der Signatur ein (z. B. Ihren Namen).", "Please enter the text of the signature (e.g. your name)."), "Text");
         }
 
         if (signature.Text.Length > MaxTextLength)
         {
-            throw new BusinessException($"Der Text darf höchstens {MaxTextLength} Zeichen lang sein.", "Text");
+            throw new BusinessException(F("Der Text darf höchstens {0} Zeichen lang sein.", "The text can be at most {0} characters long.", MaxTextLength), "Text");
         }
 
         if (!SignatureFonts.All.Any(font => font.Name == signature.Font))
@@ -263,7 +263,7 @@ public static partial class SignatureService
     {
         if (string.IsNullOrEmpty(signature.ImageBase64))
         {
-            throw new BusinessException("Bitte wählen Sie ein Bild Ihrer Unterschrift (PNG oder JPEG).", "Image");
+            throw new BusinessException(T("Bitte wählen Sie ein Bild Ihrer Unterschrift (PNG oder JPEG).", "Please choose an image of your signature (PNG or JPEG)."), "Image");
         }
 
         _ = DecodeImage(signature.ImageBase64);
@@ -280,19 +280,19 @@ public static partial class SignatureService
         }
         catch (FormatException)
         {
-            throw new BusinessException("Das Bild der Signatur ist beschädigt.", "Image");
+            throw new BusinessException(T("Das Bild der Signatur ist beschädigt.", "The image of the signature is damaged."), "Image");
         }
 
         if (bytes.Length > MaxImageBytes)
         {
-            throw new BusinessException($"Das Bild ist zu groß (höchstens {MaxImageBytes / 1_000_000.0:0.#} MB). Bitte verkleinern Sie es.", "Image");
+            throw new BusinessException(F("Das Bild ist zu groß (höchstens {0:0.#} MB). Bitte verkleinern Sie es.", "The image is too large (at most {0:0.#} MB). Please make it smaller.", MaxImageBytes / 1_000_000.0), "Image");
         }
 
         var isPng = bytes.Length > 8 && bytes[0] == 0x89 && bytes[1] == (byte)'P' && bytes[2] == (byte)'N' && bytes[3] == (byte)'G';
         var isJpeg = bytes.Length > 3 && bytes[0] == 0xFF && bytes[1] == 0xD8;
         if (!isPng && !isJpeg)
         {
-            throw new BusinessException("Bitte wählen Sie ein PNG- oder JPEG-Bild.", "Image");
+            throw new BusinessException(T("Bitte wählen Sie ein PNG- oder JPEG-Bild.", "Please choose a PNG or JPEG image."), "Image");
         }
 
         return bytes;

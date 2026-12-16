@@ -47,7 +47,7 @@ public sealed unsafe partial class PdfFile
         ArgumentException.ThrowIfNullOrEmpty(id);
         using var scope = Enter();
         var element = FindElement(GetPage(pageIndex), pageIndex, id, PdfElementKind.TextFrame);
-        return element.Data?.Frame?.ToFrame() ?? throw new PdfException("Der Textrahmen konnte nicht gelesen werden.");
+        return element.Data?.Frame?.ToFrame() ?? throw new PdfException(T("Der Textrahmen konnte nicht gelesen werden.", "The text frame couldn’t be read."));
     }
 
     /// <summary>A text frame element gets new text (same place, width, least height and stacking order; its height follows the text).</summary>
@@ -155,7 +155,7 @@ public sealed unsafe partial class PdfFile
                 var source = element.Objects.FirstOrDefault(o => PdfiumNative.FPDFPageObj_GetType(o) == PdfiumNative.PageObjectImage);
                 if (source == 0)
                 {
-                    throw new PdfException("Das Bild konnte nicht gelesen werden.");
+                    throw new PdfException(T("Das Bild konnte nicht gelesen werden.", "The image couldn’t be read."));
                 }
 
                 var name = ImageData(element, GetGeometry(pageIndex)).Name;
@@ -198,7 +198,7 @@ public sealed unsafe partial class PdfFile
                 var source = element.Objects.FirstOrDefault(o => PdfiumNative.FPDFPageObj_GetType(o) == PdfiumNative.PageObjectImage);
                 if (source == 0)
                 {
-                    throw new PdfException("Das Bild konnte nicht gelesen werden.");
+                    throw new PdfException(T("Das Bild konnte nicht gelesen werden.", "The image couldn’t be read."));
                 }
 
                 var imageData = ImageData(element, GetGeometry(pageIndex));
@@ -210,7 +210,7 @@ public sealed unsafe partial class PdfFile
                 break;
             case PdfElementKind.Watermark:
                 var watermark = ScanDecorations().Watermark ?? element.Data?.Watermark?.ToWatermark()
-                    ?? throw new PdfException("Das Wasserzeichen konnte nicht gelesen werden.");
+                    ?? throw new PdfException(T("Das Wasserzeichen konnte nicht gelesen werden.", "The watermark couldn’t be read."));
                 SetWatermarkCore(watermark with { BehindContent = order == PdfElementOrder.Back });
                 return;
             default:
@@ -397,7 +397,7 @@ public sealed unsafe partial class PdfFile
 
     private static ElementData RequireFrameData(PageElement element)
     {
-        return element.Data is { Box.Length: 4, Frame: not null } data ? data : throw new PdfException("Der Textrahmen konnte nicht gelesen werden.");
+        return element.Data is { Box.Length: 4, Frame: not null } data ? data : throw new PdfException(T("Der Textrahmen konnte nicht gelesen werden.", "The text frame couldn’t be read."));
     }
 
     /// <summary>The settings of a picture (from its objects when they are missing).</summary>
@@ -644,7 +644,7 @@ public sealed unsafe partial class PdfFile
                     PdfiumNative.FPDFPageObj_Destroy(objects[rest]);
                 }
 
-                throw new PdfException("Der Inhalt konnte nicht in die Seite eingefügt werden.");
+                throw new PdfException(T("Der Inhalt konnte nicht in die Seite eingefügt werden.", "The content couldn’t be inserted into the page."));
             }
         }
 
@@ -767,7 +767,7 @@ public sealed unsafe partial class PdfFile
         if (PdfiumNative.FPDFImageObj_GetImagePixelSize(source, &pixelWidth, &pixelHeight) == 0 || pixelWidth == 0 || pixelHeight == 0
             || PdfiumNative.FPDFPageObj_GetMatrix(source, &original) == 0)
         {
-            throw new PdfException("Das Bild konnte nicht gelesen werden.");
+            throw new PdfException(T("Das Bild konnte nicht gelesen werden.", "The image couldn’t be read."));
         }
 
         // Render the picture in its own pixel grid (with its soft mask), then restore its place.
@@ -777,7 +777,7 @@ public sealed unsafe partial class PdfFile
         PdfiumNative.FPDFPageObj_SetMatrix(source, &original);
         if (bitmap == 0)
         {
-            throw new PdfException("Das Bild konnte nicht gelesen werden.");
+            throw new PdfException(T("Das Bild konnte nicht gelesen werden.", "The image couldn’t be read."));
         }
 
         try
@@ -790,7 +790,7 @@ public sealed unsafe partial class PdfFile
                     PdfiumNative.FPDFPageObj_Destroy(clone);
                 }
 
-                throw new PdfException("Das Bild konnte nicht kopiert werden.");
+                throw new PdfException(T("Das Bild konnte nicht kopiert werden.", "The image couldn’t be copied."));
             }
 
             return clone;

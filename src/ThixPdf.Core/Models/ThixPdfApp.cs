@@ -10,7 +10,7 @@ public static class ThixPdfApp
     public const string CloudAppId = MatCloud.Contract.CloudApps.Pdf;
 
     /// <summary>The PDF document type: the only type ThixPdf opens and saves, registered with the system.</summary>
-    public static DocumentType PdfType { get; } = new(".pdf", "ThixPdf.Document", "PDF-Dokument", IsDefault: true, MimeType: "application/pdf", MacTypeIdentifier: "com.adobe.pdf");
+    public static DocumentType PdfType { get; } = new(".pdf", "ThixPdf.Document", "PDF-Dokument", IsDefault: true, MimeType: "application/pdf", MacTypeIdentifier: "com.adobe.pdf", EnglishDescription: "PDF document");
 
     public static AppDefinition Definition { get; } = new(
         "thixpdf",
@@ -19,9 +19,12 @@ public static class ThixPdfApp
         "PDFs ansehen, kommentieren, ausfüllen, unterschreiben, bearbeiten und erstellen.",
         [PdfType])
     {
+        EnglishDescription = "View, comment on, fill in, sign, edit and create PDFs.",
         UntitledBaseName = "PDF",
         BlankDocumentLabel = "Leeres PDF",
+        EnglishBlankDocumentLabel = "Blank PDF",
         CloudAppId = CloudAppId,
         CloudPurpose = "Ihre PDFs in MatDrive zu öffnen und zu speichern und Ihre Signaturen und Stempel auf allen Geräten zu haben",
+        EnglishCloudPurpose = "open and save your PDFs in MatDrive and have your signatures and stamps on all your devices",
     };
 }

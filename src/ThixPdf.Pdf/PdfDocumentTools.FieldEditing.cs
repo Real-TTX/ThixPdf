@@ -61,14 +61,14 @@ public static partial class PdfDocumentTools
         using var document = PdfSharpBridge.OpenForModify(normalized);
         var acroForm = GetOrCreateAcroForm(document);
         var fields = GetOrCreateArray(acroForm, "/Fields", document);
-        var (field, _) = FindField(fields, fieldName) ?? throw new PdfException($"Das Formularfeld „{fieldName}“ wurde nicht gefunden.");
+        var (field, _) = FindField(fields, fieldName) ?? throw new PdfException(F("Das Formularfeld „{0}“ wurde nicht gefunden.", "The form field “{0}” was not found.", fieldName));
 
         // Name: the last part of the fully qualified name.
         var dot = fieldName.LastIndexOf('.');
         var newFullName = dot < 0 ? properties.Name : fieldName[..(dot + 1)] + properties.Name;
         if (!string.Equals(newFullName, fieldName, StringComparison.Ordinal) && FindField(fields, newFullName) is not null)
         {
-            throw new PdfException($"Ein Formularfeld mit dem Namen „{properties.Name}“ ist bereits vorhanden.");
+            throw new PdfException(F("Ein Formularfeld mit dem Namen „{0}“ ist bereits vorhanden.", "A form field named “{0}” already exists.", properties.Name));
         }
 
         field.Elements["/T"] = PdfSharpBridge.Text(properties.Name);
@@ -187,7 +187,7 @@ public static partial class PdfDocumentTools
         {
             if (existing is not null)
             {
-                throw new PdfException($"Ein Formularfeld mit dem Namen „{newName}“ ist bereits vorhanden.");
+                throw new PdfException(F("Ein Formularfeld mit dem Namen „{0}“ ist bereits vorhanden.", "A form field named “{0}” already exists.", newName));
             }
 
             var newWidget = CreateFieldWidget(context);
@@ -238,7 +238,7 @@ public static partial class PdfDocumentTools
             "/Ch" => (flags & FlagCombo) != 0 ? PdfNewFieldKind.ComboBox : PdfNewFieldKind.ListBox,
             "/Btn" => (flags & FlagPushButton) != 0 ? PdfNewFieldKind.PushButton : (flags & FlagRadio) != 0 ? PdfNewFieldKind.RadioButton : PdfNewFieldKind.CheckBox,
             "/Sig" => PdfNewFieldKind.Signature,
-            _ => throw new PdfException("Diese Art von Formularfeld kann nicht bearbeitet werden."),
+            _ => throw new PdfException(T("Diese Art von Formularfeld kann nicht bearbeitet werden.", "This kind of form field can’t be edited.")),
         };
     }
 
@@ -520,7 +520,7 @@ public static partial class PdfDocumentTools
             }
         }
 
-        throw new PdfException("Die Gruppe hat zu viele Optionsschaltflächen.");
+        throw new PdfException(T("Die Gruppe hat zu viele Optionsschaltflächen.", "The group has too many radio buttons."));
     }
 
     [GeneratedRegex(@"(/[^\s/]+\s+)([-+]?[0-9.]+)(\s+Tf)")]

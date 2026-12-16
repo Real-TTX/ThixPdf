@@ -52,22 +52,22 @@ public static partial class PageDesignService
         var text = (form.Text ?? "").Replace("\r\n", "\n", StringComparison.Ordinal).Trim();
         if (text.Length == 0)
         {
-            throw new BusinessException("Bitte geben Sie den Text des Wasserzeichens ein.", "Text");
+            throw new BusinessException(T("Bitte geben Sie den Text des Wasserzeichens ein.", "Please enter the text of the watermark."), "Text");
         }
 
         if (text.Length > PdfToolService.MaxWatermarkLength)
         {
-            throw new BusinessException($"Der Text darf höchstens {PdfToolService.MaxWatermarkLength} Zeichen lang sein.", "Text");
+            throw new BusinessException(F("Der Text darf höchstens {0} Zeichen lang sein.", "The text can be at most {0} characters long.", PdfToolService.MaxWatermarkLength), "Text");
         }
 
         if (!double.IsFinite(form.FontSize) || form.FontSize < 8 || form.FontSize > 200)
         {
-            throw new BusinessException("Die Schriftgröße muss zwischen 8 und 200 pt liegen.", "FontSize");
+            throw new BusinessException(T("Die Schriftgröße muss zwischen 8 und 200 pt liegen.", "The font size must be between 8 and 200 pt."), "FontSize");
         }
 
         if (form.OpacityPercent is < 5 or > 100)
         {
-            throw new BusinessException("Die Deckkraft muss zwischen 5 und 100 % liegen.", "Opacity");
+            throw new BusinessException(T("Die Deckkraft muss zwischen 5 und 100 % liegen.", "The opacity must be between 5 and 100%."), "Opacity");
         }
 
         var color = ColorOf(form.Color);
@@ -104,22 +104,22 @@ public static partial class PageDesignService
         }.Select(entry => (entry.Item1, Text: CheckSlot(entry.Item2, entry.Item1))).ToList();
         if (texts.All(entry => entry.Text.Length == 0))
         {
-            throw new BusinessException("Bitte schreiben Sie etwas in die Kopf- oder Fußzeile – oder entfernen Sie sie.", "FooterCenter");
+            throw new BusinessException(T("Bitte schreiben Sie etwas in die Kopf- oder Fußzeile – oder entfernen Sie sie.", "Please write something in the header or footer – or remove them."), "FooterCenter");
         }
 
         if (!double.IsFinite(form.FontSize) || form.FontSize < 6 || form.FontSize > 48)
         {
-            throw new BusinessException("Die Schriftgröße muss zwischen 6 und 48 pt liegen.", "FontSize");
+            throw new BusinessException(T("Die Schriftgröße muss zwischen 6 und 48 pt liegen.", "The font size must be between 6 and 48 pt."), "FontSize");
         }
 
         if (!double.IsFinite(form.MarginMillimetres) || form.MarginMillimetres < 0 || form.MarginMillimetres > 50)
         {
-            throw new BusinessException("Der Abstand zum Rand muss zwischen 0 und 50 mm liegen.", "Margin");
+            throw new BusinessException(T("Der Abstand zum Rand muss zwischen 0 und 50 mm liegen.", "The distance from the edge must be between 0 and 50 mm."), "Margin");
         }
 
         if (form.FirstNumber is < 0 or > 99999)
         {
-            throw new BusinessException("Die erste Seitenzahl muss zwischen 0 und 99999 liegen.", "FirstNumber");
+            throw new BusinessException(T("Die erste Seitenzahl muss zwischen 0 und 99999 liegen.", "The first page number must be between 0 and 99999."), "FirstNumber");
         }
 
         return new PdfHeaderFooter
@@ -147,13 +147,13 @@ public static partial class PageDesignService
         var text = (format ?? "").Trim();
         if (!text.Contains("{page}", StringComparison.Ordinal))
         {
-            throw new BusinessException("Das Format braucht {page} für die Seitenzahl, z. B. „Seite {page} von {pages}“.", "Format");
+            throw new BusinessException(T("Das Format braucht {page} für die Seitenzahl, z. B. „Seite {page} von {pages}“.", "The format needs {page} for the page number, e.g. “Page {page} of {pages}”."), "Format");
         }
 
         text = CheckSlot(text, "Format");
         if (!double.IsFinite(fontSize) || fontSize < 6 || fontSize > 48)
         {
-            throw new BusinessException("Die Schriftgröße muss zwischen 6 und 48 pt liegen.", "FontSize");
+            throw new BusinessException(T("Die Schriftgröße muss zwischen 6 und 48 pt liegen.", "The font size must be between 6 and 48 pt."), "FontSize");
         }
 
         var start = existing ?? new PdfHeaderFooter();
@@ -179,14 +179,14 @@ public static partial class PageDesignService
         var trimmed = (text ?? "").Replace('\r', ' ').Replace('\n', ' ').Trim();
         if (trimmed.Length > MaxHeaderFooterLength)
         {
-            throw new BusinessException($"Ein Text darf höchstens {MaxHeaderFooterLength} Zeichen lang sein.", field);
+            throw new BusinessException(F("Ein Text darf höchstens {0} Zeichen lang sein.", "A text can be at most {0} characters long.", MaxHeaderFooterLength), field);
         }
 
         foreach (Match match in PlaceholderRegex().Matches(trimmed))
         {
             if (match.Value is not ("{page}" or "{pages}"))
             {
-                throw new BusinessException($"„{match.Value}“ kennt ThixPdf nicht – möglich sind {{page}} (Seitenzahl) und {{pages}} (Anzahl der Seiten).", field);
+                throw new BusinessException(F("„{0}“ kennt ThixPdf nicht – möglich sind {{page}} (Seitenzahl) und {{pages}} (Anzahl der Seiten).", "ThixPdf doesn’t know “{0}” – possible are {{page}} (page number) and {{pages}} (number of pages).", match.Value), field);
             }
         }
 
@@ -232,12 +232,12 @@ public static partial class PageDesignService
         var hasOptions = field.Kind is PdfFormFieldKind.ComboBox or PdfFormFieldKind.ListBox;
         if (!double.IsFinite(form.FontSize) || (form.FontSize != 0 && (form.FontSize < 4 || form.FontSize > 72)))
         {
-            throw new BusinessException("Die Schriftgröße ist 0 (automatisch) oder liegt zwischen 4 und 72 pt.", "FontSize");
+            throw new BusinessException(T("Die Schriftgröße ist 0 (automatisch) oder liegt zwischen 4 und 72 pt.", "The font size is 0 (automatic) or between 4 and 72 pt."), "FontSize");
         }
 
         if (form.MaxLength is < 0 or > 10000)
         {
-            throw new BusinessException("Die Länge liegt zwischen 0 (unbegrenzt) und 10000 Zeichen.", "MaxLength");
+            throw new BusinessException(T("Die Länge liegt zwischen 0 (unbegrenzt) und 10000 Zeichen.", "The length is between 0 (unlimited) and 10000 characters."), "MaxLength");
         }
 
         return new PdfFieldProperties

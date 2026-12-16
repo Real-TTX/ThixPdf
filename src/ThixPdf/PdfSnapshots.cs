@@ -27,7 +27,7 @@ public static class PdfSnapshots
         Curve(t => (0.22 + 0.74 * t, 0.86 - 0.05 * t), 14),
     ];
 
-    public static TopLevel Show(App app, DocumentWindow window, string name)
+    public static TopLevel Show(DocumentApplication app, DocumentWindow window, string name)
     {
         var editor = (PdfEditor)window.Editor;
         switch (name)
@@ -165,11 +165,11 @@ public static class PdfSnapshots
 
         var drawn = SignatureService.Save(SignatureService.CreateNew(SignatureUse.Signature, SignatureKind.Drawn) with
         {
-            Name = "Unterschrift",
+            Name = T("Unterschrift", "Signature"),
             Strokes = SampleStrokes,
             IsDefault = true,
         });
-        SignatureService.Save(SignatureService.CreateNew(SignatureUse.Initials, SignatureKind.Typed) with { Name = "Kürzel AB", Text = "AB" });
+        SignatureService.Save(SignatureService.CreateNew(SignatureUse.Initials, SignatureKind.Typed) with { Name = T("Kürzel AB", "Initials AB"), Text = "AB" });
         return drawn;
     }
 

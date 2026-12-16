@@ -17,7 +17,7 @@ internal static class SignatureAppearanceRenderer
         var pixelWidth = Math.Max(1, (int)Math.Ceiling(width * PixelsPerPoint));
         var pixelHeight = Math.Max(1, (int)Math.Ceiling(height * PixelsPerPoint));
         using var upright = SKSurface.Create(new SKImageInfo(pixelWidth, pixelHeight, SKColorType.Bgra8888, SKAlphaType.Premul))
-            ?? throw new PdfException("Die Darstellung der Signatur konnte nicht erstellt werden.");
+            ?? throw new PdfException(T("Die Darstellung der Signatur konnte nicht erstellt werden.", "The appearance of the signature couldn’t be created."));
         var canvas = upright.Canvas;
         canvas.Clear(SKColors.Transparent);
         var hasText = !string.IsNullOrWhiteSpace(text);
@@ -38,7 +38,7 @@ internal static class SignatureAppearanceRenderer
         using var snapshot = upright.Snapshot();
         using var rotated = Rotate(snapshot, ((quarterTurns % 4) + 4) % 4);
         using var data = rotated.Encode(SKEncodedImageFormat.Png, 100)
-            ?? throw new PdfException("Die Darstellung der Signatur konnte nicht erstellt werden.");
+            ?? throw new PdfException(T("Die Darstellung der Signatur konnte nicht erstellt werden.", "The appearance of the signature couldn’t be created."));
         return data.ToArray();
     }
 
@@ -79,7 +79,7 @@ internal static class SignatureAppearanceRenderer
         var height = source.Height;
         var odd = quarterTurns % 2 == 1;
         var info = new SKImageInfo(odd ? height : width, odd ? width : height, SKColorType.Bgra8888, SKAlphaType.Premul);
-        using var surface = SKSurface.Create(info) ?? throw new PdfException("Die Darstellung der Signatur konnte nicht erstellt werden.");
+        using var surface = SKSurface.Create(info) ?? throw new PdfException(T("Die Darstellung der Signatur konnte nicht erstellt werden.", "The appearance of the signature couldn’t be created."));
         var canvas = surface.Canvas;
         canvas.Clear(SKColors.Transparent);
         var matrix = quarterTurns switch

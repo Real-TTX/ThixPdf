@@ -26,7 +26,7 @@ public partial class NewPage : UserControl
         BlankLabel.Text = definition.BlankDocumentLabel;
         AutomationProperties.SetName(BlankButton, definition.BlankDocumentLabel);
         ToolTip.SetTip(BlankButton, Ui.Tooltip(definition.BlankDocumentLabel, "Ctrl+N"));
-        Hint.Text = $"Ein neues Dokument öffnet sich in einem eigenen Fenster. Gespeichert wird es als {definition.SaveType.Description} ({definition.SaveType.Extension}).";
+        Hint.Text = F("Ein neues Dokument öffnet sich in einem eigenen Fenster. Gespeichert wird es als {0} ({1}).", "A new document opens in a window of its own. It is saved as {0} ({1}).", definition.SaveType.Description, definition.SaveType.Extension);
         foreach (var tile in DocumentApplication.Instance.NewTiles(window))
         {
             Tiles.Children.Add(Tile(tile));

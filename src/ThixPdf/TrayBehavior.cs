@@ -16,15 +16,15 @@ namespace ThixPdf;
 internal static class TrayBehavior
 {
     /// <summary>The words of the option – the same in Einstellungen, the setup and MatLauncher's install dialog.</summary>
-    public const string Title = "Anwendung ins Tray minimieren";
+    public static string Title => T("Anwendung ins Tray minimieren", "Minimize to tray");
 
     /// <summary>The setting as it is stored.</summary>
     public static bool MinimizeToTray => SettingsService.Get().MinimizeToTray;
 
     /// <summary>What the option does on this system.</summary>
     public static string Description => OperatingSystem.IsMacOS()
-        ? $"Beim Schließen läuft {AppInfo.ProductName} in der Menüleiste weiter, ohne Symbol im Dock – aus: Schließen beendet {AppInfo.ProductName}"
-        : $"Beim Schließen läuft {AppInfo.ProductName} im Infobereich der Taskleiste weiter – aus: kein Symbol dort, Schließen beendet {AppInfo.ProductName}";
+        ? F("Beim Schließen läuft {0} in der Menüleiste weiter, ohne Symbol im Dock – aus: Schließen beendet {0}", "When closed, {0} keeps running in the menu bar, without an icon in the Dock – off: closing quits {0}", AppInfo.ProductName)
+        : F("Beim Schließen läuft {0} im Infobereich der Taskleiste weiter – aus: kein Symbol dort, Schließen beendet {0}", "When closed, {0} keeps running in the notification area of the taskbar – off: no icon there, closing quits {0}", AppInfo.ProductName);
 
     /// <summary>
     /// Shows or hides the tray icon as the setting says (at start and after every change in Einstellungen). The app's tray is made the first

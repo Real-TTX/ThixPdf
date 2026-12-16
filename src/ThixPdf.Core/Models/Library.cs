@@ -149,7 +149,7 @@ public static class SignatureInks
     public const string Black = "#151515";
     public const string Red = "#B3261E";
 
-    public static IReadOnlyList<(string Color, string Name)> All { get; } = [(Blue, "Blau"), (Black, "Schwarz"), (Red, "Rot")];
+    public static IReadOnlyList<(string Color, string Name)> All => [(Blue, T("Blau", "Blue")), (Black, T("Schwarz", "Black")), (Red, T("Rot", "Red"))];
 }
 
 /// <summary>The handwriting styles of a typed signature: a family per system, the first one installed is used.</summary>
@@ -164,4 +164,13 @@ public static class SignatureFonts
         ("Handschrift", ["Ink Free", "Bradley Hand", "Noteworthy", "Segoe Print"]),
         ("Kursiv", ["Georgia", "Times New Roman", "Baskerville"]),
     ];
+
+    /// <summary>The name of a style as a person reads it (the stored name stays German: it is the key of <see cref="All"/> in the library).</summary>
+    public static string DisplayName(string name) => name switch
+    {
+        Default => T("Schreibschrift", "Script"),
+        "Handschrift" => T("Handschrift", "Handwriting"),
+        "Kursiv" => T("Kursiv", "Italic"),
+        _ => name,
+    };
 }

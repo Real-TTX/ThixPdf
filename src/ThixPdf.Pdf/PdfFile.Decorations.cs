@@ -530,7 +530,7 @@ public sealed unsafe partial class PdfFile
 
         // A snapshot for reading only: unlike Save it does not commit a form field that is being edited.
         using var resolver = new ArtifactResolver(() => NativeIo.SaveDocument(_document, PdfiumNative.SaveNoIncremental | PdfiumNative.SaveRemoveSecurity)
-            ?? throw new PdfException("Das PDF konnte nicht gespeichert werden."));
+            ?? throw new PdfException(T("Das PDF konnte nicht gespeichert werden.", "The PDF couldn’t be saved.")));
         var count = PdfiumNative.FPDF_GetPageCount(_document);
         for (var pageIndex = 0; pageIndex < count; pageIndex++)
         {
@@ -607,7 +607,7 @@ public sealed unsafe partial class PdfFile
         var page = PdfiumNative.FPDF_LoadPage(_document, pageIndex);
         if (page == 0)
         {
-            throw new PdfFormatException($"Die Seite {pageIndex + 1} ist beschädigt und kann nicht geladen werden.");
+            throw new PdfFormatException(F("Die Seite {0} ist beschädigt und kann nicht geladen werden.", "Page {0} is damaged and can’t be loaded.", pageIndex + 1));
         }
 
         try

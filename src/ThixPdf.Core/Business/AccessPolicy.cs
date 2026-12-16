@@ -53,13 +53,13 @@ public static class AccessPolicy
     public static bool AreSavedSignaturesDisabled => _readPolicy(DisableSavedSignatures);
 
     /// <summary>Where an administrator sets them, for the settings page.</summary>
-    public static string Location => $@"Windows: HKLM\{AppInfo.Definition.PolicyKey}, macOS: Profil für {AppInfo.Definition.MacBundleId}";
+    public static string Location => F(@"Windows: HKLM\{0}, macOS: Profil für {1}", @"Windows: HKLM\{0}, macOS: profile for {1}", AppInfo.Definition.PolicyKey, AppInfo.Definition.MacBundleId);
 
     public static void EnsureConfigurationEditable()
     {
         if (IsConfigurationLocked)
         {
-            throw new BusinessException("Die Einstellungen wurden von einem Administrator gesperrt (Richtlinie LockConfiguration).");
+            throw new BusinessException(T("Die Einstellungen wurden von einem Administrator gesperrt (Richtlinie LockConfiguration).", "The settings were locked by an administrator (policy LockConfiguration)."));
         }
     }
 
@@ -67,7 +67,7 @@ public static class AccessPolicy
     {
         if (AreUpdatesDisabled)
         {
-            throw new BusinessException("Updates wurden von einem Administrator deaktiviert (Richtlinie DisableUpdates).");
+            throw new BusinessException(T("Updates wurden von einem Administrator deaktiviert (Richtlinie DisableUpdates).", "Updates were turned off by an administrator (policy DisableUpdates)."));
         }
     }
 
@@ -75,7 +75,7 @@ public static class AccessPolicy
     {
         if (IsCloudDisabled)
         {
-            throw new BusinessException("Die Verbindung zur MatCloud wurde von einem Administrator deaktiviert (Richtlinie DisableCloud).");
+            throw new BusinessException(T("Die Verbindung zur MatCloud wurde von einem Administrator deaktiviert (Richtlinie DisableCloud).", "The connection to MatCloud was turned off by an administrator (policy DisableCloud)."));
         }
     }
 
@@ -83,7 +83,7 @@ public static class AccessPolicy
     {
         if (AreFileAssociationsDisabled)
         {
-            throw new BusinessException("Dateizuordnungen wurden von einem Administrator deaktiviert (Richtlinie DisableFileAssociations).");
+            throw new BusinessException(T("Dateizuordnungen wurden von einem Administrator deaktiviert (Richtlinie DisableFileAssociations).", "File associations were turned off by an administrator (policy DisableFileAssociations)."));
         }
     }
 
@@ -91,7 +91,7 @@ public static class AccessPolicy
     {
         if (IsPrintingDisabled)
         {
-            throw new BusinessException("Das Drucken wurde von einem Administrator deaktiviert (Richtlinie DisablePrinting).");
+            throw new BusinessException(T("Das Drucken wurde von einem Administrator deaktiviert (Richtlinie DisablePrinting).", "Printing was turned off by an administrator (policy DisablePrinting)."));
         }
     }
 
@@ -99,7 +99,7 @@ public static class AccessPolicy
     {
         if (AreSavedSignaturesDisabled)
         {
-            throw new BusinessException("Gespeicherte Signaturen wurden von einem Administrator deaktiviert (Richtlinie DisableSavedSignatures). Eine Signatur lässt sich nur für dieses Dokument zeichnen.");
+            throw new BusinessException(T("Gespeicherte Signaturen wurden von einem Administrator deaktiviert (Richtlinie DisableSavedSignatures). Eine Signatur lässt sich nur für dieses Dokument zeichnen.", "Saved signatures were turned off by an administrator (policy DisableSavedSignatures). A signature can only be drawn for this document."));
         }
     }
 

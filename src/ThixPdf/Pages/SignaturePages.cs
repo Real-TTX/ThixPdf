@@ -55,19 +55,19 @@ public sealed class SignaturesPage : UserControl
     private readonly ListLayout<SavedSignature> _layout;
     private readonly ComboBox _filter;
     private readonly ComboBox _sort;
-    private readonly Button _new = Ui.Button("plus", "Neue Signatur", "MatButton.Primary");
-    private readonly Button _newInitials = Ui.Button("plus", "Neues Kürzel");
-    private readonly Button _edit = Ui.Button("edit", "Bearbeiten");
-    private readonly Button _default = Ui.Button("star", "Als Standard");
-    private readonly Button _delete = Ui.Button("trash", "Löschen", "MatButton.Danger");
+    private readonly Button _new = Ui.Button("plus", T("Neue Signatur", "New signature"), "MatButton.Primary");
+    private readonly Button _newInitials = Ui.Button("plus", T("Neues Kürzel", "New initials"));
+    private readonly Button _edit = Ui.Button("edit", T("Bearbeiten", "Edit"));
+    private readonly Button _default = Ui.Button("star", T("Als Standard", "Set as default"));
+    private readonly Button _delete = Ui.Button("trash", T("Löschen", "Delete"), "MatButton.Danger");
 
     public SignaturesPage()
     {
-        _layout = new ListLayout<SavedSignature>("Signaturen",
-            "Unterschriften und Kürzel zum Platzieren mit einem Klick (Ausfüllen & Signieren › Signatur). Mit MatCloud auf allen Ihren Geräten gleich.",
-            "Name oder Text suchen", "Signaturen", Row);
-        _filter = _layout.Toolbar.AddChoice("Verwendung", ["Alle", "Unterschriften", "Kürzel"], 180);
-        _sort = _layout.Toolbar.AddChoice("Sortierung", ["Name", "Neueste zuerst", "Art"], 170);
+        _layout = new ListLayout<SavedSignature>(T("Signaturen", "Signatures"),
+            T("Unterschriften und Kürzel zum Platzieren mit einem Klick (Ausfüllen & Signieren › Signatur). Mit MatCloud auf allen Ihren Geräten gleich.", "Signatures and initials to place with one click (Fill & Sign › Signature). The same on all your devices with MatCloud."),
+            T("Name oder Text suchen", "Search name or text"), T("Signaturen", "Signatures"), Row);
+        _filter = _layout.Toolbar.AddChoice(T("Verwendung", "Use"), [T("Alle", "All"), T("Unterschriften", "Signatures"), T("Kürzel", "Initials")], 180);
+        _sort = _layout.Toolbar.AddChoice(T("Sortierung", "Sort"), [T("Name", "Name"), T("Neueste zuerst", "Newest first"), T("Art", "Kind")], 170);
         _layout.Toolbar.Changed += (_, _) => Refresh();
         _layout.Actions.Children.AddRange([_new, _newInitials, _edit, _default, _delete]);
         ActionBar.SetSeparated(_delete, true);
@@ -86,7 +86,9 @@ public sealed class SignaturesPage : UserControl
         {
             if (_layout.SelectedItem is { } signature)
             {
-                Run(() => SignatureService.SetDefault(signature.Id), $"„{signature.Name}“ ist jetzt die Standard-{(signature.Use == SignatureUse.Initials ? "Kürzel" : "Unterschrift")}.");
+                Run(() => SignatureService.SetDefault(signature.Id), signature.Use == SignatureUse.Initials
+                    ? F("„{0}“ ist jetzt die Standard-Kürzel.", "“{0}” are now the default initials.", signature.Name)
+                    : F("„{0}“ ist jetzt die Standard-Unterschrift.", "“{0}” is now the default signature.", signature.Name));
             }
         };
         _delete.Click += async (_, _) =>
@@ -111,7 +113,7 @@ public sealed class SignaturesPage : UserControl
     public void Refresh()
     {
         var allowed = SignatureService.IsAllowed;
-        _layout.ShowPolicy(allowed ? null : "Von Ihrer Organisation festgelegt: Signaturen werden nicht gespeichert (Richtlinie DisableSavedSignatures). Eine Signatur lässt sich beim Platzieren für dieses Dokument zeichnen.");
+        _layout.ShowPolicy(allowed ? null : T("Von Ihrer Organisation festgelegt: Signaturen werden nicht gespeichert (Richtlinie DisableSavedSignatures). Eine Signatur lässt sich beim Platzieren für dieses Dokument zeichnen.", "Set by your organization: signatures are not saved (policy DisableSavedSignatures). A signature can be drawn for this document when you place it."));
         var all = SignatureService.List();
         var use = _filter.SelectedIndex switch
         {
@@ -126,17 +128,17 @@ public sealed class SignaturesPage : UserControl
             _ => SignatureSort.Name,
         };
         var list = SignatureService.List(_layout.Toolbar.SearchText, sort, use);
-        var count = list.Count == all.Count ? (all.Count == 1 ? "1 Signatur" : $"{all.Count} Signaturen") : $"{list.Count} von {all.Count} Signaturen";
+        var count = list.Count == all.Count ? (all.Count == 1 ? T("1 Signatur", "1 signature") : F("{0} Signaturen", "{0} signatures", all.Count)) : F("{0} von {1} Signaturen", "{0} of {1} signatures", list.Count, all.Count);
         var empty = all.Count == 0
-            ? new EmptyState("signature", "Noch keine Signatur", "Zeichnen oder tippen Sie Ihre Unterschrift einmal – danach setzen Sie sie mit einem Klick in jedes PDF.", allowed ? NewButton() : null)
-            : new EmptyState("search", "Nichts gefunden", "Keine Signatur passt zu Suche und Filter.");
+            ? new EmptyState("signature", T("Noch keine Signatur", "No signature yet"), T("Zeichnen oder tippen Sie Ihre Unterschrift einmal – danach setzen Sie sie mit einem Klick in jedes PDF.", "Draw or type your signature once – then place it in any PDF with one click."), allowed ? NewButton() : null)
+            : new EmptyState("search", T("Nichts gefunden", "Nothing found"), T("Keine Signatur passt zu Suche und Filter.", "No signature matches the search and filter."));
         _layout.Show(list, signature => signature.Id, count, empty);
         ApplyButtons();
     }
 
     private Button NewButton()
     {
-        var button = Ui.Button("plus", "Neue Signatur", "MatButton.Primary");
+        var button = Ui.Button("plus", T("Neue Signatur", "New signature"), "MatButton.Primary");
         button.Click += (_, _) => NewRequested?.Invoke(this, SignatureUse.Signature);
         return button;
     }
@@ -178,9 +180,9 @@ public sealed class SignaturesPage : UserControl
         }.Use(Border.BackgroundProperty, "Mat.Bg");
         var kind = signature.Kind switch
         {
-            SignatureKind.Drawn => "Gezeichnet",
-            SignatureKind.Typed => "Getippt",
-            _ => "Bild",
+            SignatureKind.Drawn => T("Gezeichnet", "Drawn"),
+            SignatureKind.Typed => T("Getippt", "Typed"),
+            _ => T("Bild", "Image"),
         };
         var text = new StackPanel
         {
@@ -190,7 +192,7 @@ public sealed class SignaturesPage : UserControl
             Children =
             {
                 new TextBlock { Text = signature.Name, FontWeight = FontWeight.SemiBold, FontSize = MatTokens.Type.FsLg, TextTrimming = TextTrimming.CharacterEllipsis },
-                new TextBlock { Text = $"{(signature.Use == SignatureUse.Initials ? "Kürzel" : "Unterschrift")} · {kind} · geändert {Ui.FormatDateTime(signature.UpdateDate)}", TextTrimming = TextTrimming.CharacterEllipsis }.Themed("MatText.Muted"),
+                new TextBlock { Text = F("{0} · {1} · geändert {2}", "{0} · {1} · changed {2}", signature.Use == SignatureUse.Initials ? T("Kürzel", "Initials") : T("Unterschrift", "Signature"), kind, Ui.FormatDateTime(signature.UpdateDate)), TextTrimming = TextTrimming.CharacterEllipsis }.Themed("MatText.Muted"),
             },
         };
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), MinHeight = 60 };
@@ -198,7 +200,7 @@ public sealed class SignaturesPage : UserControl
         row.Children.Add(Ui.Cell(text, 0, 1));
         if (signature.IsDefault)
         {
-            row.Children.Add(Ui.Cell(new StatePill("Standard", "star", Tone.Accent), 0, 2));
+            row.Children.Add(Ui.Cell(new StatePill(T("Standard", "Default"), "star", Tone.Accent), 0, 2));
         }
 
         AutomationProperties.SetName(row, signature.Name);
@@ -214,18 +216,18 @@ public sealed class SignatureForm : UserControl
 {
     private readonly EditLayout _layout = new();
     private readonly TextBox _name = new() { MaxLength = SignatureService.MaxNameLength };
-    private readonly ComboBox _use = new() { ItemsSource = new[] { "Unterschrift", "Kürzel" }, MinWidth = 200 };
-    private readonly ComboBox _kind = new() { ItemsSource = new[] { "Zeichnen", "Tippen", "Bild" }, MinWidth = 200 };
+    private readonly ComboBox _use = new() { ItemsSource = new[] { T("Unterschrift", "Signature"), T("Kürzel", "Initials") }, MinWidth = 200 };
+    private readonly ComboBox _kind = new() { ItemsSource = new[] { T("Zeichnen", "Draw"), T("Tippen", "Type"), T("Bild", "Image") }, MinWidth = 200 };
     private readonly ComboBox _ink = new() { ItemsSource = SignatureInks.All.Select(ink => ink.Name).ToList(), MinWidth = 160 };
     private readonly Slider _width = new() { Minimum = 0.8, Maximum = 4, Width = 200, TickFrequency = 0.2, IsSnapToTickEnabled = true };
     private readonly SignaturePad _pad = new() { Height = 200 };
-    private readonly Button _clear = Ui.Button("x", "Leeren");
-    private readonly Button _undo = Ui.Button("undo", "Letzten Strich entfernen");
+    private readonly Button _clear = Ui.Button("x", T("Leeren", "Clear"));
+    private readonly Button _undo = Ui.Button("undo", T("Letzten Strich entfernen", "Remove last stroke"));
     private readonly TextBox _text = new() { MaxLength = SignatureService.MaxTextLength };
-    private readonly ComboBox _font = new() { ItemsSource = SignatureFonts.All.Select(font => font.Name).ToList(), MinWidth = 200 };
-    private readonly Button _chooseImage = Ui.Button("image", "Bild wählen …");
+    private readonly ComboBox _font = new() { ItemsSource = SignatureFonts.All.Select(font => SignatureFonts.DisplayName(font.Name)).ToList(), MinWidth = 200 };
+    private readonly Button _chooseImage = Ui.Button("image", T("Bild wählen …", "Choose image …"));
     private readonly SignaturePreview _preview = new() { Height = 90 };
-    private readonly CheckBox _isDefault = new() { Content = "Als Standard verwenden (wird mit einem Klick platziert)" };
+    private readonly CheckBox _isDefault = new() { Content = T("Als Standard verwenden (wird mit einem Klick platziert)", "Use as default (placed with one click)") };
     private readonly MatFormField _padField;
     private readonly MatFormField _inkField;
     private readonly MatFormField _textField;
@@ -237,11 +239,11 @@ public sealed class SignatureForm : UserControl
 
     public SignatureForm()
     {
-        AutomationProperties.SetName(_name, "Name");
-        AutomationProperties.SetName(_pad, "Unterschriftenfeld");
-        AutomationProperties.SetName(_text, "Text der Signatur");
-        var general = _layout.AddTab("Signatur");
-        _padField = _layout.Fields.Add(nameof(SavedSignature.Strokes), "Unterschrift", new StackPanel
+        AutomationProperties.SetName(_name, T("Name", "Name"));
+        AutomationProperties.SetName(_pad, T("Unterschriftenfeld", "Signature pad"));
+        AutomationProperties.SetName(_text, T("Text der Signatur", "Text of the signature"));
+        var general = _layout.AddTab(T("Signatur", "Signature"));
+        _padField = _layout.Fields.Add(nameof(SavedSignature.Strokes), T("Unterschrift", "Signature"), new StackPanel
         {
             Spacing = 8,
             Children =
@@ -250,11 +252,11 @@ public sealed class SignatureForm : UserControl
                     .Use(Border.BackgroundProperty, "Mat.Surface").Use(Border.BorderBrushProperty, "Mat.Border"),
                 new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { _undo, _clear } },
             },
-        }, "Mit Maus, Stift oder Finger – so groß wie es bequem ist; ThixPdf passt die Größe beim Platzieren an.", general);
-        _inkField = _layout.Fields.Add(nameof(SavedSignature.Color), "Tinte", new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { _ink, new TextBlock { Text = "Strichstärke", VerticalAlignment = VerticalAlignment.Center }, _width } }, tab: general);
-        _textField = _layout.Fields.Add(nameof(SavedSignature.Text), "Text", _text, "Ihr Name oder Ihre Initialen", general);
-        _fontField = _layout.Fields.Add(nameof(SavedSignature.Font), "Schriftstil", _font, tab: general);
-        _imageField = _layout.Fields.Add("Image", "Bild", _chooseImage, "PNG oder JPEG, am besten mit transparentem oder weißem Hintergrund, höchstens 1,5 MB.", general);
+        }, T("Mit Maus, Stift oder Finger – so groß wie es bequem ist; ThixPdf passt die Größe beim Platzieren an.", "With mouse, pen or finger – as large as is comfortable; ThixPdf adjusts the size when placing it."), general);
+        _inkField = _layout.Fields.Add(nameof(SavedSignature.Color), T("Tinte", "Ink"), new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { _ink, new TextBlock { Text = T("Strichstärke", "Stroke width"), VerticalAlignment = VerticalAlignment.Center }, _width } }, tab: general);
+        _textField = _layout.Fields.Add(nameof(SavedSignature.Text), T("Text", "Text"), _text, T("Ihr Name oder Ihre Initialen", "Your name or your initials"), general);
+        _fontField = _layout.Fields.Add(nameof(SavedSignature.Font), T("Schriftstil", "Handwriting style"), _font, tab: general);
+        _imageField = _layout.Fields.Add("Image", T("Bild", "Image"), _chooseImage, T("PNG oder JPEG, am besten mit transparentem oder weißem Hintergrund, höchstens 1,5 MB.", "PNG or JPEG, ideally with a transparent or white background, at most 1.5 MB."), general);
         var previewCard = new Border
         {
             Child = _preview,
@@ -265,15 +267,15 @@ public sealed class SignatureForm : UserControl
         EditLayout.ColumnOf(general).Children.AddRange(
         [
             FormFields.Pair(
-                _layout.Fields.Add(nameof(SavedSignature.Name), "Name", _name, "z. B. „Unterschrift“ oder „Kürzel MS“", general),
-                _layout.Fields.Add(nameof(SavedSignature.Use), "Verwendung", _use, tab: general)),
-            _layout.Fields.Add(nameof(SavedSignature.Kind), "Art", _kind, tab: general),
+                _layout.Fields.Add(nameof(SavedSignature.Name), T("Name", "Name"), _name, T("z. B. „Unterschrift“ oder „Kürzel MS“", "e.g. “Signature” or “Initials MS”"), general),
+                _layout.Fields.Add(nameof(SavedSignature.Use), T("Verwendung", "Use"), _use, tab: general)),
+            _layout.Fields.Add(nameof(SavedSignature.Kind), T("Art", "Kind"), _kind, tab: general),
             _padField,
             _inkField,
             _textField,
             _fontField,
             _imageField,
-            _layout.Fields.Add("Preview", "Vorschau", previewCard, tab: general),
+            _layout.Fields.Add("Preview", T("Vorschau", "Preview"), previewCard, tab: general),
             _isDefault,
         ]);
 
@@ -299,7 +301,7 @@ public sealed class SignatureForm : UserControl
             SavedSignature? saved = null;
             if (_layout.Run(() => saved = SignatureService.Save(Collect(forSave: true))))
             {
-                Closed?.Invoke($"„{saved!.Name}“ wurde gespeichert.");
+                Closed?.Invoke(F("„{0}“ wurde gespeichert.", "“{0}” was saved.", saved!.Name));
             }
         };
         _layout.Back.Click += (_, _) => Closed?.Invoke(null);
@@ -307,7 +309,7 @@ public sealed class SignatureForm : UserControl
         {
             if (_existing is { } signature && await DeleteAsync(this, signature, (text, severity) => _layout.Message.Show(text, severity)))
             {
-                Closed?.Invoke($"„{signature.Name}“ wurde gelöscht.");
+                Closed?.Invoke(F("„{0}“ wurde gelöscht.", "“{0}” was deleted.", signature.Name));
             }
         };
         Content = _layout;
@@ -341,8 +343,8 @@ public sealed class SignatureForm : UserControl
         _font.SelectedIndex = Math.Max(0, SignatureFonts.All.ToList().FindIndex(font => font.Name == signature.Font));
         _imageBase64 = signature.Kind == SignatureKind.Image ? signature.ImageBase64 : null;
         _isDefault.IsChecked = signature.IsDefault;
-        _layout.SetHead("signature", _existing?.Name ?? (use == SignatureUse.Initials ? "Neues Kürzel" : "Neue Signatur"),
-            _existing is null ? "Einmal anlegen, in jedem PDF mit einem Klick platzieren" : $"Geändert {Ui.FormatDateTime(signature.UpdateDate)}");
+        _layout.SetHead("signature", _existing?.Name ?? (use == SignatureUse.Initials ? T("Neues Kürzel", "New initials") : T("Neue Signatur", "New signature")),
+            _existing is null ? T("Einmal anlegen, in jedem PDF mit einem Klick platzieren", "Create once, place in any PDF with one click") : F("Geändert {0}", "Changed {0}", Ui.FormatDateTime(signature.UpdateDate)));
         _layout.Delete.IsVisible = _existing is not null;
         _layout.Save.IsEnabled = _layout.Delete.IsEnabled = SignatureService.IsAllowed;
         _isLoading = false;
@@ -351,9 +353,9 @@ public sealed class SignatureForm : UserControl
 
     public static async Task<bool> DeleteAsync(Control owner, SavedSignature signature, Action<string, InfoSeverity> show)
     {
-        if (Ui.WindowOf(owner) is not { } window || !await QuestionDialog.ConfirmAsync(window, "Signatur löschen?",
-                $"„{signature.Name}“ wird auf diesem Computer und – mit MatCloud – auf allen Ihren Geräten gelöscht. PDFs, in denen sie schon steht, bleiben, wie sie sind.",
-                "Löschen", isDestructive: true))
+        if (Ui.WindowOf(owner) is not { } window || !await QuestionDialog.ConfirmAsync(window, T("Signatur löschen?", "Delete signature?"),
+                F("„{0}“ wird auf diesem Computer und – mit MatCloud – auf allen Ihren Geräten gelöscht. PDFs, in denen sie schon steht, bleiben, wie sie sind.", "“{0}” is deleted on this computer and – with MatCloud – on all your devices. PDFs that already contain it stay as they are.", signature.Name),
+                T("Löschen", "Delete"), isDestructive: true))
         {
             return false;
         }
@@ -361,7 +363,7 @@ public sealed class SignatureForm : UserControl
         try
         {
             SignatureService.Delete(signature.Id);
-            show($"„{signature.Name}“ wurde gelöscht.", InfoSeverity.Success);
+            show(F("„{0}“ wurde gelöscht.", "“{0}” was deleted.", signature.Name), InfoSeverity.Success);
             return true;
         }
         catch (BusinessException exception)
@@ -433,9 +435,9 @@ public sealed class SignatureForm : UserControl
 
         var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Bild der Unterschrift wählen",
+            Title = T("Bild der Unterschrift wählen", "Choose an image of the signature"),
             AllowMultiple = false,
-            FileTypeFilter = [new FilePickerFileType("Bilder (PNG, JPEG)") { Patterns = ["*.png", "*.jpg", "*.jpeg"] }],
+            FileTypeFilter = [new FilePickerFileType(T("Bilder (PNG, JPEG)", "Images (PNG, JPEG)")) { Patterns = ["*.png", "*.jpg", "*.jpeg"] }],
         });
         if (files.Count == 0 || files[0].TryGetLocalPath() is not { } path)
         {
@@ -456,7 +458,7 @@ public sealed class SignatureForm : UserControl
         }
         catch (IOException exception)
         {
-            _layout.Message.Show($"Das Bild konnte nicht gelesen werden: {exception.Message}", InfoSeverity.Error);
+            _layout.Message.Show(F("Das Bild konnte nicht gelesen werden: {0}", "The image could not be read: {0}", exception.Message), InfoSeverity.Error);
         }
     }
 

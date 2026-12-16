@@ -37,12 +37,14 @@ public sealed partial class PdfEditor
 
         if (pages.Count >= Document.PageCount)
         {
-            _window.ShowMessage("Ein PDF braucht mindestens eine Seite – es können nicht alle Seiten gelöscht werden.", InfoSeverity.Warning, isClosable: true);
+            _window.ShowMessage(T("Ein PDF braucht mindestens eine Seite – es können nicht alle Seiten gelöscht werden.", "A PDF needs at least one page – not all pages can be deleted."), InfoSeverity.Warning, isClosable: true);
             return;
         }
 
-        var what = pages.Count == 1 ? $"Seite {pages[0] + 1}" : $"{pages.Count} Seiten";
-        if (!await QuestionDialog.ConfirmAsync(_window, "Seiten löschen?", $"{what} werden aus dem Dokument entfernt.", "Löschen", isDestructive: true))
+        var message = pages.Count == 1
+            ? F("Seite {0} werden aus dem Dokument entfernt.", "Page {0} is removed from the document.", pages[0] + 1)
+            : F("{0} Seiten werden aus dem Dokument entfernt.", "{0} pages are removed from the document.", pages.Count);
+        if (!await QuestionDialog.ConfirmAsync(_window, T("Seiten löschen?", "Delete pages?"), message, T("Löschen", "Delete"), isDestructive: true))
         {
             return;
         }
@@ -92,9 +94,9 @@ public sealed partial class PdfEditor
     {
         var files = await _window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = atEnd ? "PDFs anhängen" : "Seiten aus PDF einfügen",
+            Title = atEnd ? T("PDFs anhängen", "Append PDFs") : T("Seiten aus PDF einfügen", "Insert pages from PDF"),
             AllowMultiple = true,
-            FileTypeFilter = [new FilePickerFileType("PDF-Dokumente") { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] }],
+            FileTypeFilter = [new FilePickerFileType(T("PDF-Dokumente", "PDF documents")) { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] }],
         });
         var paths = files.Select(file => file.TryGetLocalPath()).OfType<string>().ToList();
         if (paths.Count == 0)
@@ -123,16 +125,16 @@ public sealed partial class PdfEditor
                 }, null, structure: true))
             {
                 GoToPage(at);
-                _window.ShowMessage($"{inserted} Seite(n) aus {paths.Count} Datei(en) eingefügt.", InfoSeverity.Success, isClosable: true);
+                _window.ShowMessage(F("{0} Seite(n) aus {1} Datei(en) eingefügt.", "{0} page(s) inserted from {1} file(s).", inserted, paths.Count), InfoSeverity.Success, isClosable: true);
             }
         }
         catch (PdfPasswordException)
         {
-            _window.ShowMessage("Ein gewähltes PDF ist mit einem Kennwort geschützt. Öffnen Sie es, entfernen Sie das Kennwort und versuchen Sie es noch einmal.", InfoSeverity.Error, isClosable: true);
+            _window.ShowMessage(T("Ein gewähltes PDF ist mit einem Kennwort geschützt. Öffnen Sie es, entfernen Sie das Kennwort und versuchen Sie es noch einmal.", "One of the chosen PDFs is protected with a password. Open it, remove the password and try again."), InfoSeverity.Error, isClosable: true);
         }
         catch (Exception exception) when (exception is PdfException or IOException)
         {
-            _window.ShowMessage($"Die Seiten lassen sich nicht einfügen: {exception.Message}", InfoSeverity.Error, isClosable: true);
+            _window.ShowMessage(F("Die Seiten lassen sich nicht einfügen: {0}", "The pages cannot be inserted: {0}", exception.Message), InfoSeverity.Error, isClosable: true);
         }
         finally
         {
@@ -147,15 +149,15 @@ public sealed partial class PdfEditor
     public async Task ExtractPagesAsync()
     {
         var initial = string.Join(", ", ChosenPages().Select(page => page + 1));
-        var pages = await PdfDialogs.PagesAsync(_window, "Seiten extrahieren", "Diese Seiten werden ein neues PDF; das Dokument selbst bleibt, wie es ist.",
-            Document.PageCount, initial, "Extrahieren", "export");
+        var pages = await PdfDialogs.PagesAsync(_window, T("Seiten extrahieren", "Extract pages"), T("Diese Seiten werden ein neues PDF; das Dokument selbst bleibt, wie es ist.", "These pages become a new PDF; the document itself stays as it is."),
+            Document.PageCount, initial, T("Extrahieren", "Extract"), "export");
         if (pages is null)
         {
             return;
         }
 
         var name = $"{Path.GetFileNameWithoutExtension(Document.Title)} (Auszug).pdf";
-        await SaveCopyAsync(name, () => Document.File.ExtractPages(pages), $"{pages.Count} Seite(n) extrahiert");
+        await SaveCopyAsync(name, () => Document.File.ExtractPages(pages), F("{0} Seite(n) extrahiert", "{0} page(s) extracted", pages.Count));
     }
 
     /// <summary>Teilen: every n pages a file next to the document (or in the chosen folder).</summary>
@@ -166,7 +168,7 @@ public sealed partial class PdfEditor
             return;
         }
 
-        var folders = await _window.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Ordner für die Teile wählen", AllowMultiple = false });
+        var folders = await _window.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = T("Ordner für die Teile wählen", "Choose a folder for the parts"), AllowMultiple = false });
         if (folders.Count == 0 || folders[0].TryGetLocalPath() is not { } folder)
         {
             return;
@@ -180,11 +182,11 @@ public sealed partial class PdfEditor
                 await File.WriteAllBytesAsync(path, Document.File.ExtractPages(parts[index]));
             }
 
-            _window.ShowMessage($"{parts.Count} Teile gespeichert in {folder}.", InfoSeverity.Success, isClosable: true, "Ordner öffnen", () => Ui.OpenExternal(folder));
+            _window.ShowMessage(F("{0} Teile gespeichert in {1}.", "{0} parts saved in {1}.", parts.Count, folder), InfoSeverity.Success, isClosable: true, T("Ordner öffnen", "Open folder"), () => Ui.OpenExternal(folder));
         }
         catch (Exception exception) when (exception is PdfException or IOException or UnauthorizedAccessException)
         {
-            _window.ShowMessage($"Die Teile lassen sich nicht speichern: {exception.Message}", InfoSeverity.Error, isClosable: true);
+            _window.ShowMessage(F("Die Teile lassen sich nicht speichern: {0}", "The parts cannot be saved: {0}", exception.Message), InfoSeverity.Error, isClosable: true);
         }
     }
 
@@ -227,7 +229,7 @@ public sealed partial class PdfEditor
         var removed = 0;
         if (Edit("Wasserzeichen entfernen", file => removed = file.RemoveWatermark()) && removed == 0)
         {
-            _window.ShowMessage("Das Dokument hat kein Wasserzeichen.", InfoSeverity.Info, isClosable: true);
+            _window.ShowMessage(T("Das Dokument hat kein Wasserzeichen.", "The document has no watermark."), InfoSeverity.Info, isClosable: true);
         }
     }
 
@@ -280,9 +282,9 @@ public sealed partial class PdfEditor
     /// <summary>Abflachen: annotations and form fields become part of the pages (nobody can move or change them any more).</summary>
     public async Task FlattenAsync()
     {
-        if (!await QuestionDialog.ConfirmAsync(_window, "Abflachen?",
-                "Kommentare, Stempel, Signaturen und Formularfelder werden fest in die Seiten übernommen – sie lassen sich danach nicht mehr verschieben oder ausfüllen.",
-                "Abflachen"))
+        if (!await QuestionDialog.ConfirmAsync(_window, T("Abflachen?", "Flatten?"),
+                T("Kommentare, Stempel, Signaturen und Formularfelder werden fest in die Seiten übernommen – sie lassen sich danach nicht mehr verschieben oder ausfüllen.", "Comments, stamps, signatures and form fields become a fixed part of the pages – afterwards they can no longer be moved or filled in."),
+                T("Abflachen", "Flatten")))
         {
             return;
         }
@@ -298,13 +300,13 @@ public sealed partial class PdfEditor
         var metadata = Document.File.GetMetadata();
         var facts = new List<(string, string)>
         {
-            ("Seiten", Document.PageCount.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-            ("Ort", Document.LocationText),
-            ("Erstellt mit", metadata.Creator ?? "–"),
-            ("PDF erzeugt von", metadata.Producer ?? "–"),
-            ("Formular", Document.File.FormType switch { PdfFormType.AcroForm => "Ja (AcroForm)", PdfFormType.XfaFull or PdfFormType.XfaForeground => "XFA (eingeschränkt)", _ => "Nein" }),
-            ("Digitale Signaturen", Document.File.SignatureCount.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-            ("Kennwortschutz", Document.HasPassword ? "Ja (AES-256)" : "Nein"),
+            (T("Seiten", "Pages"), Document.PageCount.ToString(System.Globalization.CultureInfo.CurrentCulture)),
+            (T("Ort", "Location"), Document.LocationText),
+            (T("Erstellt mit", "Created with"), metadata.Creator ?? "–"),
+            (T("PDF erzeugt von", "PDF produced by"), metadata.Producer ?? "–"),
+            (T("Formular", "Form"), Document.File.FormType switch { PdfFormType.AcroForm => T("Ja (AcroForm)", "Yes (AcroForm)"), PdfFormType.XfaFull or PdfFormType.XfaForeground => T("XFA (eingeschränkt)", "XFA (limited)"), _ => T("Nein", "No") }),
+            (T("Digitale Signaturen", "Digital signatures"), Document.File.SignatureCount.ToString(System.Globalization.CultureInfo.CurrentCulture)),
+            (T("Kennwortschutz", "Password protection"), Document.HasPassword ? T("Ja (AES-256)", "Yes (AES-256)") : T("Nein", "No")),
         };
         if (await PdfDialogs.PropertiesAsync(_window, metadata, facts) is { } changed && changed != metadata)
         {
@@ -315,7 +317,7 @@ public sealed partial class PdfEditor
     /// <summary>Exportieren › Bilder: every page (or the chosen ones) as PNG at 150 dpi into a folder.</summary>
     public async Task ExportImagesAsync()
     {
-        var folders = await _window.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Ordner für die Bilder wählen", AllowMultiple = false });
+        var folders = await _window.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = T("Ordner für die Bilder wählen", "Choose a folder for the images"), AllowMultiple = false });
         if (folders.Count == 0 || folders[0].TryGetLocalPath() is not { } folder)
         {
             return;
@@ -333,11 +335,11 @@ public sealed partial class PdfEditor
                     File.WriteAllBytes(Path.Combine(folder, $"{baseName} – Seite {page + 1}.png"), picture.EncodePng());
                 }
             });
-            _window.ShowMessage($"{pages.Count} Bild(er) gespeichert in {folder}.", InfoSeverity.Success, isClosable: true, "Ordner öffnen", () => Ui.OpenExternal(folder));
+            _window.ShowMessage(F("{0} Bild(er) gespeichert in {1}.", "{0} image(s) saved in {1}.", pages.Count, folder), InfoSeverity.Success, isClosable: true, T("Ordner öffnen", "Open folder"), () => Ui.OpenExternal(folder));
         }
         catch (Exception exception) when (exception is PdfException or IOException or UnauthorizedAccessException)
         {
-            _window.ShowMessage($"Die Bilder lassen sich nicht speichern: {exception.Message}", InfoSeverity.Error, isClosable: true);
+            _window.ShowMessage(F("Die Bilder lassen sich nicht speichern: {0}", "The images cannot be saved: {0}", exception.Message), InfoSeverity.Error, isClosable: true);
         }
     }
 
@@ -347,10 +349,10 @@ public sealed partial class PdfEditor
         var name = Path.ChangeExtension(Document.Title, ".txt");
         var file = await _window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Text exportieren",
+            Title = T("Text exportieren", "Export text"),
             SuggestedFileName = name,
             DefaultExtension = "txt",
-            FileTypeChoices = [new FilePickerFileType("Textdatei") { Patterns = ["*.txt"] }],
+            FileTypeChoices = [new FilePickerFileType(T("Textdatei", "Text file")) { Patterns = ["*.txt"] }],
         });
         if (file?.TryGetLocalPath() is not { } path)
         {
@@ -361,11 +363,11 @@ public sealed partial class PdfEditor
         {
             var text = string.Join("\n\f\n", Enumerable.Range(0, Document.PageCount).Select(page => Text(page)?.Text ?? ""));
             await File.WriteAllTextAsync(path, text, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
-            _window.ShowMessage($"Text gespeichert: {path}", InfoSeverity.Success, isClosable: true, "Öffnen", () => Ui.OpenExternal(path));
+            _window.ShowMessage(F("Text gespeichert: {0}", "Text saved: {0}", path), InfoSeverity.Success, isClosable: true, T("Öffnen", "Open"), () => Ui.OpenExternal(path));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            _window.ShowMessage($"Der Text lässt sich nicht speichern: {exception.Message}", InfoSeverity.Error, isClosable: true);
+            _window.ShowMessage(F("Der Text lässt sich nicht speichern: {0}", "The text cannot be saved: {0}", exception.Message), InfoSeverity.Error, isClosable: true);
         }
     }
 
@@ -374,10 +376,10 @@ public sealed partial class PdfEditor
     {
         var file = await _window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Speichern unter",
+            Title = T("Speichern unter", "Save as"),
             SuggestedFileName = suggestedName,
             DefaultExtension = "pdf",
-            FileTypeChoices = [new FilePickerFileType("PDF-Dokument") { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] }],
+            FileTypeChoices = [new FilePickerFileType(T("PDF-Dokument", "PDF document")) { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] }],
         });
         if (file?.TryGetLocalPath() is not { } path)
         {
@@ -388,11 +390,11 @@ public sealed partial class PdfEditor
         {
             await File.WriteAllBytesAsync(path, create());
             Log.Info($"A copy was written ({what})");
-            _window.ShowMessage($"{what}: {Path.GetFileName(path)}", InfoSeverity.Success, isClosable: true, "Öffnen", () => _ = DocumentApplication.Instance.OpenFilesAsync([path]));
+            _window.ShowMessage($"{what}: {Path.GetFileName(path)}", InfoSeverity.Success, isClosable: true, T("Öffnen", "Open"), () => _ = DocumentApplication.Instance.OpenFilesAsync([path]));
         }
         catch (Exception exception) when (exception is PdfException or IOException or UnauthorizedAccessException)
         {
-            _window.ShowMessage($"Die Datei lässt sich nicht speichern: {exception.Message}", InfoSeverity.Error, isClosable: true);
+            _window.ShowMessage(F("Die Datei lässt sich nicht speichern: {0}", "The file cannot be saved: {0}", exception.Message), InfoSeverity.Error, isClosable: true);
         }
     }
 }

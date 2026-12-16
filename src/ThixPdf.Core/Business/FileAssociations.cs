@@ -38,8 +38,8 @@ public static class FileAssociations
         foreach (var type in supported)
         {
             var progIdPath = $@"{ClassesPath}\{type.ProgId}";
-            registry.SetValue(progIdPath, "", type.Description);
-            registry.SetValue(progIdPath, "FriendlyTypeName", type.Description);
+            registry.SetValue(progIdPath, "", type.GermanDescription);
+            registry.SetValue(progIdPath, "FriendlyTypeName", type.GermanDescription);
             registry.SetValue($@"{progIdPath}\DefaultIcon", "", icon);
             registry.SetValue($@"{progIdPath}\shell\open\command", "", openCommand);
 
@@ -75,7 +75,7 @@ public static class FileAssociations
 
         var capabilities = CapabilitiesPath(definition);
         registry.SetValue(capabilities, "ApplicationName", definition.Name);
-        registry.SetValue(capabilities, "ApplicationDescription", definition.Description);
+        registry.SetValue(capabilities, "ApplicationDescription", definition.GermanDescription);
         foreach (var type in supported)
         {
             registry.SetValue($@"{capabilities}\FileAssociations", type.Extension, type.ProgId);
@@ -131,7 +131,7 @@ public static class FileAssociations
         AccessPolicy.EnsureFileAssociationsAllowed();
         if (!OperatingSystem.IsWindows())
         {
-            throw new BusinessException("Dateitypen liest macOS aus dem Programm selbst – hier ist nichts zu tun.");
+            throw new BusinessException(T("Dateitypen liest macOS aus dem Programm selbst – hier ist nichts zu tun.", "macOS reads the file types from the program itself – there is nothing to do here."));
         }
 
         var installed = InstallService.IsInstalled;

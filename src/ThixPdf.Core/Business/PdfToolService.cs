@@ -31,7 +31,7 @@ public static partial class PdfToolService
     {
         if (pageCount <= 0)
         {
-            throw new BusinessException("Das Dokument hat keine Seiten.", "Pages");
+            throw new BusinessException(T("Das Dokument hat keine Seiten.", "The document has no pages."), "Pages");
         }
 
         if (string.IsNullOrWhiteSpace(text))
@@ -45,7 +45,7 @@ public static partial class PdfToolService
             var match = RangeRegex().Match(part);
             if (!match.Success)
             {
-                throw new BusinessException($"„{part}“ ist keine Seitenangabe. Beispiel: 1-3, 5, 8-", "Pages");
+                throw new BusinessException(F("„{0}“ ist keine Seitenangabe. Beispiel: 1-3, 5, 8-", "“{0}” is not a page range. Example: 1-3, 5, 8-", part), "Pages");
             }
 
             var from = int.Parse(match.Groups["from"].Value, CultureInfo.InvariantCulture);
@@ -54,7 +54,7 @@ public static partial class PdfToolService
                 : from;
             if (from < 1 || to < 1 || from > pageCount || to > pageCount)
             {
-                throw new BusinessException($"Das Dokument hat {pageCount} Seiten – „{part}“ liegt außerhalb.", "Pages");
+                throw new BusinessException(F("Das Dokument hat {0} Seiten – „{1}“ liegt außerhalb.", "“{1}” is outside the pages of the document (1 to {0}).", pageCount, part), "Pages");
             }
 
             if (to < from)
@@ -71,7 +71,7 @@ public static partial class PdfToolService
             }
         }
 
-        return pages.Count > 0 ? pages : throw new BusinessException("Bitte geben Sie Seiten an.", "Pages");
+        return pages.Count > 0 ? pages : throw new BusinessException(T("Bitte geben Sie Seiten an.", "Please enter pages."), "Pages");
     }
 
     /// <summary>The name of a new form field: not empty, not too long, no dot (PDF builds hierarchies with it), not taken. Returns it trimmed.</summary>
@@ -80,22 +80,22 @@ public static partial class PdfToolService
         var trimmed = (name ?? "").Trim();
         if (trimmed.Length == 0)
         {
-            throw new BusinessException("Bitte geben Sie dem Feld einen Namen.", "Name");
+            throw new BusinessException(T("Bitte geben Sie dem Feld einen Namen.", "Please give the field a name."), "Name");
         }
 
         if (trimmed.Length > MaxFieldNameLength)
         {
-            throw new BusinessException($"Der Name darf höchstens {MaxFieldNameLength} Zeichen lang sein.", "Name");
+            throw new BusinessException(F("Der Name darf höchstens {0} Zeichen lang sein.", "The name can be at most {0} characters long.", MaxFieldNameLength), "Name");
         }
 
         if (trimmed.Contains('.'))
         {
-            throw new BusinessException("Der Name darf keinen Punkt enthalten.", "Name");
+            throw new BusinessException(T("Der Name darf keinen Punkt enthalten.", "The name can’t contain a period."), "Name");
         }
 
         if (existing.Any(other => string.Equals(other, trimmed, StringComparison.Ordinal)))
         {
-            throw new BusinessException($"Ein Feld „{trimmed}“ gibt es schon. Bitte wählen Sie einen anderen Namen.", "Name");
+            throw new BusinessException(F("Ein Feld „{0}“ gibt es schon. Bitte wählen Sie einen anderen Namen.", "A field “{0}” already exists. Please choose another name.", trimmed), "Name");
         }
 
         return trimmed;
@@ -128,7 +128,7 @@ public static partial class PdfToolService
     public static IReadOnlyList<string> OptionsOf(string? text)
     {
         var options = (text ?? "").Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Distinct(StringComparer.Ordinal).ToList();
-        return options.Count > 0 ? options : throw new BusinessException("Bitte geben Sie mindestens eine Auswahl an (eine je Zeile).", "Options");
+        return options.Count > 0 ? options : throw new BusinessException(T("Bitte geben Sie mindestens eine Auswahl an (eine je Zeile).", "Please enter at least one choice (one per line)."), "Options");
     }
 
     /// <summary>The new field as the engine takes it (all checks done).</summary>
@@ -160,22 +160,22 @@ public static partial class PdfToolService
         var text = (settings.Text ?? "").Trim();
         if (text.Length == 0)
         {
-            throw new BusinessException("Bitte geben Sie den Text des Wasserzeichens ein.", "Text");
+            throw new BusinessException(T("Bitte geben Sie den Text des Wasserzeichens ein.", "Please enter the text of the watermark."), "Text");
         }
 
         if (text.Length > MaxWatermarkLength)
         {
-            throw new BusinessException($"Der Text darf höchstens {MaxWatermarkLength} Zeichen lang sein.", "Text");
+            throw new BusinessException(F("Der Text darf höchstens {0} Zeichen lang sein.", "The text can be at most {0} characters long.", MaxWatermarkLength), "Text");
         }
 
         if (!double.IsFinite(settings.FontSize) || settings.FontSize < 8 || settings.FontSize > 200)
         {
-            throw new BusinessException("Die Schriftgröße muss zwischen 8 und 200 pt liegen.", "FontSize");
+            throw new BusinessException(T("Die Schriftgröße muss zwischen 8 und 200 pt liegen.", "The font size must be between 8 and 200 pt."), "FontSize");
         }
 
         if (settings.OpacityPercent is < 5 or > 100)
         {
-            throw new BusinessException("Die Deckkraft muss zwischen 5 und 100 % liegen.", "Opacity");
+            throw new BusinessException(T("Die Deckkraft muss zwischen 5 und 100 % liegen.", "The opacity must be between 5 and 100%."), "Opacity");
         }
 
         _ = PagesOf(settings.Pages, pageCount);
@@ -188,12 +188,12 @@ public static partial class PdfToolService
         var format = (settings.Format ?? "").Trim();
         if (!format.Contains("{page}", StringComparison.Ordinal))
         {
-            throw new BusinessException("Das Format braucht {page} für die Seitenzahl, z. B. „Seite {page} von {pages}“.", "Format");
+            throw new BusinessException(T("Das Format braucht {page} für die Seitenzahl, z. B. „Seite {page} von {pages}“.", "The format needs {page} for the page number, e.g. “Page {page} of {pages}”."), "Format");
         }
 
         if (!double.IsFinite(settings.FontSize) || settings.FontSize < 6 || settings.FontSize > 48)
         {
-            throw new BusinessException("Die Schriftgröße muss zwischen 6 und 48 pt liegen.", "FontSize");
+            throw new BusinessException(T("Die Schriftgröße muss zwischen 6 und 48 pt liegen.", "The font size must be between 6 and 48 pt."), "FontSize");
         }
 
         _ = PagesOf(settings.Pages, pageCount);
@@ -205,12 +205,12 @@ public static partial class PdfToolService
     {
         if (pageCount < 2)
         {
-            throw new BusinessException("Ein Dokument mit einer Seite lässt sich nicht teilen.", "PagesPerPart");
+            throw new BusinessException(T("Ein Dokument mit einer Seite lässt sich nicht teilen.", "A document with one page can’t be split."), "PagesPerPart");
         }
 
         if (pagesPerPart < 1 || pagesPerPart >= pageCount)
         {
-            throw new BusinessException($"Bitte wählen Sie 1 bis {pageCount - 1} Seiten je Teil.", "PagesPerPart");
+            throw new BusinessException(F("Bitte wählen Sie 1 bis {0} Seiten je Teil.", "Please choose 1 to {0} pages per part.", pageCount - 1), "PagesPerPart");
         }
 
         return [.. Enumerable.Range(0, (pageCount + pagesPerPart - 1) / pagesPerPart)
@@ -225,12 +225,12 @@ public static partial class PdfToolService
     {
         if (string.IsNullOrWhiteSpace(settings.CertificateFile) || !File.Exists(settings.CertificateFile))
         {
-            throw new BusinessException("Bitte wählen Sie Ihr Zertifikat (.pfx oder .p12).", "Certificate");
+            throw new BusinessException(T("Bitte wählen Sie Ihr Zertifikat (.pfx oder .p12).", "Please choose your certificate (.pfx or .p12)."), "Certificate");
         }
 
         if (new FileInfo(settings.CertificateFile).Length is 0 or > 1_000_000)
         {
-            throw new BusinessException("Diese Datei ist kein Zertifikat.", "Certificate");
+            throw new BusinessException(T("Diese Datei ist kein Zertifikat.", "This file is not a certificate."), "Certificate");
         }
 
         return settings with { Reason = settings.Reason.Trim(), Location = settings.Location.Trim() };

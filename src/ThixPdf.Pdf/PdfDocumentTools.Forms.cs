@@ -55,7 +55,7 @@ public static partial class PdfDocumentTools
         {
             if (existing is not null)
             {
-                throw new PdfException($"Ein Formularfeld mit dem Namen „{field.Name}“ ist bereits vorhanden.");
+                throw new PdfException(F("Ein Formularfeld mit dem Namen „{0}“ ist bereits vorhanden.", "A form field named “{0}” already exists.", field.Name));
             }
 
             var widget = CreateFieldWidget(context);
@@ -78,7 +78,7 @@ public static partial class PdfDocumentTools
         var found = fields is null ? null : FindField(fields, fieldName);
         if (found is null)
         {
-            throw new PdfException($"Das Formularfeld „{fieldName}“ wurde nicht gefunden.");
+            throw new PdfException(F("Das Formularfeld „{0}“ wurde nicht gefunden.", "The form field “{0}” was not found.", fieldName));
         }
 
         var (field, container) = found.Value;
@@ -238,7 +238,7 @@ public static partial class PdfDocumentTools
                 && group.Elements.GetArray("/Kids") is not null;
             if (!isRadioGroup)
             {
-                throw new PdfException($"Ein Formularfeld mit dem Namen „{field.Name}“ ist bereits vorhanden.");
+                throw new PdfException(F("Ein Formularfeld mit dem Namen „{0}“ ist bereits vorhanden.", "A form field named “{0}” already exists.", field.Name));
             }
         }
         else
@@ -277,7 +277,7 @@ public static partial class PdfDocumentTools
             : Enumerable.Range(1, 1000).Select(i => $"/Option{i}").First(name => !usedStates.Contains(name));
         if (usedStates.Contains(onState))
         {
-            throw new PdfException($"Die Optionsschaltfläche „{onState.TrimStart('/')}“ gibt es in der Gruppe „{field.Name}“ bereits.");
+            throw new PdfException(F("Die Optionsschaltfläche „{0}“ gibt es in der Gruppe „{1}“ bereits.", "The radio button “{0}” already exists in the group “{1}”.", onState.TrimStart('/'), field.Name));
         }
 
         var widget = NewWidget(context);
@@ -605,12 +605,12 @@ public static partial class PdfDocumentTools
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            throw new PdfException("Das Formularfeld braucht einen Namen.");
+            throw new PdfException(T("Das Formularfeld braucht einen Namen.", "The form field needs a name."));
         }
 
         if (name.Contains('.', StringComparison.Ordinal))
         {
-            throw new PdfException("Der Name eines Formularfelds darf keinen Punkt enthalten.");
+            throw new PdfException(T("Der Name eines Formularfelds darf keinen Punkt enthalten.", "The name of a form field can’t contain a period."));
         }
     }
 }

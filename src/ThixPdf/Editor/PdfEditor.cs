@@ -202,7 +202,7 @@ public sealed partial class PdfEditor : DocumentEditor
     public Guid? SignatureId { get; set; }
 
     /// <summary>The text of the page view's status: "Seite 2 von 12".</summary>
-    public string PageStatus => Document.PageCount == 0 ? "Keine Seiten" : $"Seite {_currentPage + 1} von {Document.PageCount}";
+    public string PageStatus => Document.PageCount == 0 ? T("Keine Seiten", "No pages") : F("Seite {0} von {1}", "Page {0} of {1}", _currentPage + 1, Document.PageCount);
 
     // ===== What the pages hold (read once per state) =====
 
@@ -338,11 +338,11 @@ public sealed partial class PdfEditor : DocumentEditor
     {
         statusBar.SetItem("page", PageStatus);
         var selection = SelectedAnnotation is { } selected && Annotation(selected) is { } info
-            ? $"{KindName(info.Kind)} ausgewählt"
-            : _frameEditor is not null ? "Text bearbeiten – Esc oder ein Klick daneben schließt den Rahmen"
+            ? F("{0} ausgewählt", "{0} selected", KindName(info.Kind))
+            : _frameEditor is not null ? T("Text bearbeiten – Esc oder ein Klick daneben schließt den Rahmen", "Editing text – Esc or a click beside it closes the frame")
             : SelectedElement is { } element && Element(element) is { } elementInfo ? ElementHint(elementInfo)
-            : SelectedField is { } field && Field(field) is { } formField ? $"Feld „{formField.Name}“ ausgewählt – ziehen verschiebt, Doppelklick öffnet die Eigenschaften"
-            : TextSelection is { Count: > 0 } text ? $"{text.Count} Zeichen markiert" : ToolHint();
+            : SelectedField is { } field && Field(field) is { } formField ? F("Feld „{0}“ ausgewählt – ziehen verschiebt, Doppelklick öffnet die Eigenschaften", "Field “{0}” selected – drag to move, double-click opens the properties", formField.Name)
+            : TextSelection is { Count: > 0 } text ? (text.Count == 1 ? T("1 Zeichen markiert", "1 character selected") : F("{0} Zeichen markiert", "{0} characters selected", text.Count)) : ToolHint();
         statusBar.SetItem("selection", selection);
     }
 
@@ -584,43 +584,43 @@ public sealed partial class PdfEditor : DocumentEditor
 
     public static string KindName(PdfAnnotationKind kind) => kind switch
     {
-        PdfAnnotationKind.Highlight => "Hervorhebung",
-        PdfAnnotationKind.Underline => "Unterstreichung",
-        PdfAnnotationKind.StrikeOut => "Durchstreichung",
-        PdfAnnotationKind.Squiggly => "Wellenlinie",
-        PdfAnnotationKind.Note => "Notiz",
-        PdfAnnotationKind.Ink => "Freihandzeichnung",
-        PdfAnnotationKind.Rectangle => "Rechteck",
-        PdfAnnotationKind.Ellipse => "Ellipse",
-        PdfAnnotationKind.Line => "Linie",
-        PdfAnnotationKind.Arrow => "Pfeil",
-        PdfAnnotationKind.TextBox => "Textfeld",
-        PdfAnnotationKind.Signature => "Signatur",
-        PdfAnnotationKind.Stamp => "Stempel",
-        PdfAnnotationKind.Image => "Bild",
-        _ => "Kommentar",
+        PdfAnnotationKind.Highlight => T("Hervorhebung", "Highlight"),
+        PdfAnnotationKind.Underline => T("Unterstreichung", "Underline"),
+        PdfAnnotationKind.StrikeOut => T("Durchstreichung", "Strikethrough"),
+        PdfAnnotationKind.Squiggly => T("Wellenlinie", "Squiggly"),
+        PdfAnnotationKind.Note => T("Notiz", "Note"),
+        PdfAnnotationKind.Ink => T("Freihandzeichnung", "Freehand drawing"),
+        PdfAnnotationKind.Rectangle => T("Rechteck", "Rectangle"),
+        PdfAnnotationKind.Ellipse => T("Ellipse", "Ellipse"),
+        PdfAnnotationKind.Line => T("Linie", "Line"),
+        PdfAnnotationKind.Arrow => T("Pfeil", "Arrow"),
+        PdfAnnotationKind.TextBox => T("Textfeld", "Text box"),
+        PdfAnnotationKind.Signature => T("Signatur", "Signature"),
+        PdfAnnotationKind.Stamp => T("Stempel", "Stamp"),
+        PdfAnnotationKind.Image => T("Bild", "Image"),
+        _ => T("Kommentar", "Comment"),
     };
 
     private static string ElementHint(PdfElementInfo element) => element.Kind == PdfElementKind.Image
-        ? "Bild ausgewählt – ziehen verschiebt, die Griffe ändern die Größe, Strg+Ziehen kopiert"
-        : "Textrahmen ausgewählt – Klicken oder Eingabe schreibt hinein, ziehen verschiebt";
+        ? T("Bild ausgewählt – ziehen verschiebt, die Griffe ändern die Größe, Strg+Ziehen kopiert", "Image selected – drag to move, the handles resize, Ctrl+drag copies")
+        : T("Textrahmen ausgewählt – Klicken oder Eingabe schreibt hinein, ziehen verschiebt", "Text frame selected – click or Enter to type in it, drag to move");
 
     private string ToolHint() => _tool switch
     {
-        EditorTool.Select when _isDesigningForm => "Felder anklicken und ziehen, die Griffe ändern die Größe, ein Doppelklick öffnet die Eigenschaften",
-        EditorTool.Select => FormFields(_currentPage).Count > 0 ? "Klicken Sie in ein Formularfeld, um es auszufüllen" : "",
-        EditorTool.Hand => "Ziehen, um die Seiten zu verschieben",
-        EditorTool.Highlight or EditorTool.Underline or EditorTool.StrikeOut or EditorTool.Squiggly => "Text markieren – oder einen Bereich aufziehen",
-        EditorTool.Note => "Klicken, wo die Notiz stehen soll",
-        EditorTool.Ink => "Zeichnen Sie mit gedrückter Maustaste",
-        EditorTool.Rectangle or EditorTool.Ellipse or EditorTool.Line or EditorTool.Arrow => "Form aufziehen",
-        EditorTool.TextBox or EditorTool.AddText => "Klicken oder ein Feld aufziehen, dann schreiben",
-        EditorTool.Stamp => "Klicken, wo der Stempel stehen soll",
-        EditorTool.Signature or EditorTool.Initials => "Klicken, wo die Signatur stehen soll",
-        EditorTool.Check or EditorTool.Cross or EditorTool.Date => "Klicken, wo es stehen soll",
-        EditorTool.Image => "Klicken, wo das Bild stehen soll",
-        EditorTool.Redact => "Bereich aufziehen, der geschwärzt wird",
-        EditorTool.Crop => "Bereich aufziehen, der von der Seite bleibt",
-        _ => "Feld aufziehen",
+        EditorTool.Select when _isDesigningForm => T("Felder anklicken und ziehen, die Griffe ändern die Größe, ein Doppelklick öffnet die Eigenschaften", "Click and drag fields, the handles resize, a double-click opens the properties"),
+        EditorTool.Select => FormFields(_currentPage).Count > 0 ? T("Klicken Sie in ein Formularfeld, um es auszufüllen", "Click a form field to fill it in") : "",
+        EditorTool.Hand => T("Ziehen, um die Seiten zu verschieben", "Drag to move the pages"),
+        EditorTool.Highlight or EditorTool.Underline or EditorTool.StrikeOut or EditorTool.Squiggly => T("Text markieren – oder einen Bereich aufziehen", "Select text – or drag out an area"),
+        EditorTool.Note => T("Klicken, wo die Notiz stehen soll", "Click where the note should go"),
+        EditorTool.Ink => T("Zeichnen Sie mit gedrückter Maustaste", "Draw while holding down the mouse button"),
+        EditorTool.Rectangle or EditorTool.Ellipse or EditorTool.Line or EditorTool.Arrow => T("Form aufziehen", "Drag out the shape"),
+        EditorTool.TextBox or EditorTool.AddText => T("Klicken oder ein Feld aufziehen, dann schreiben", "Click or drag out a box, then type"),
+        EditorTool.Stamp => T("Klicken, wo der Stempel stehen soll", "Click where the stamp should go"),
+        EditorTool.Signature or EditorTool.Initials => T("Klicken, wo die Signatur stehen soll", "Click where the signature should go"),
+        EditorTool.Check or EditorTool.Cross or EditorTool.Date => T("Klicken, wo es stehen soll", "Click where it should go"),
+        EditorTool.Image => T("Klicken, wo das Bild stehen soll", "Click where the image should go"),
+        EditorTool.Redact => T("Bereich aufziehen, der geschwärzt wird", "Drag out the area to redact"),
+        EditorTool.Crop => T("Bereich aufziehen, der von der Seite bleibt", "Drag out the area of the page to keep"),
+        _ => T("Feld aufziehen", "Drag out the field"),
     };
 }

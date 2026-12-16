@@ -20,7 +20,7 @@ public static class StampService
     public const string Grey = "#5B6470";
 
     /// <summary>The colours the form offers.</summary>
-    public static IReadOnlyList<(string Color, string Name)> Palette { get; } = [(Green, "Grün"), (Red, "Rot"), (Blue, "Blau"), (Grey, "Grau")];
+    public static IReadOnlyList<(string Color, string Name)> Palette => [(Green, T("Grün", "Green")), (Red, T("Rot", "Red")), (Blue, T("Blau", "Blue")), (Grey, T("Grau", "Gray"))];
 
     /// <summary>The standard stamps (fixed ids: the same on every device; deleting one deletes it everywhere).</summary>
     public static IReadOnlyList<SavedStamp> StandardStamps { get; } =
@@ -73,23 +73,23 @@ public static class StampService
         var text = (stamp.Text ?? "").Trim();
         if (text.Length == 0)
         {
-            throw new BusinessException("Bitte geben Sie den Text des Stempels ein.", "Text");
+            throw new BusinessException(T("Bitte geben Sie den Text des Stempels ein.", "Please enter the text of the stamp."), "Text");
         }
 
         if (text.Length > MaxTextLength)
         {
-            throw new BusinessException($"Der Text darf höchstens {MaxTextLength} Zeichen lang sein.", "Text");
+            throw new BusinessException(F("Der Text darf höchstens {0} Zeichen lang sein.", "The text can be at most {0} characters long.", MaxTextLength), "Text");
         }
 
         var subtext = (stamp.Subtext ?? "").Trim();
         if (subtext.Length > MaxSubtextLength)
         {
-            throw new BusinessException($"Die zweite Zeile darf höchstens {MaxSubtextLength} Zeichen lang sein.", "Subtext");
+            throw new BusinessException(F("Die zweite Zeile darf höchstens {0} Zeichen lang sein.", "The second line can be at most {0} characters long.", MaxSubtextLength), "Subtext");
         }
 
         if (!SignatureService.IsColor(stamp.Color))
         {
-            throw new BusinessException("Bitte wählen Sie eine Farbe.", "Color");
+            throw new BusinessException(T("Bitte wählen Sie eine Farbe.", "Please choose a color."), "Color");
         }
 
         EnsureStandardStamps();
@@ -129,7 +129,7 @@ public static class StampService
 
         if (!found)
         {
-            throw new BusinessException("Diesen Stempel gibt es nicht mehr.");
+            throw new BusinessException(T("Diesen Stempel gibt es nicht mehr.", "This stamp no longer exists."));
         }
 
         Log.Info("A stamp was deleted");

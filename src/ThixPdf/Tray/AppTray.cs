@@ -28,7 +28,7 @@ internal sealed class AppTray : IDisposable
         _menu = new MatTrayMenu(AppInfo.ProductName, AppInfo.Version, app.ExitApplication)
         {
             Open = () => app.HandleActivation([]),
-            OpenText = $"{AppInfo.ProductName} öffnen",
+            OpenText = F("{0} öffnen", "Open {0}", AppInfo.ProductName),
             Settings = () => app.ShowInWindow(window => window.ShowSettings(SettingsPage.GeneralTab)),
             LogFolder = () => Ui.OpenExternal(AppPaths.LogDirectory),
         };
@@ -73,20 +73,20 @@ internal sealed class AppTray : IDisposable
     private void Update()
     {
         _menu.State = MatState.Running;
-        _menu.TooltipText = "PDFs ansehen, bearbeiten und unterschreiben";
+        _menu.TooltipText = T("PDFs ansehen, bearbeiten und unterschreiben", "View, edit and sign PDFs");
         _menu.InstallUpdate = UpdateCoordinator.AvailableVersion is not null
             ? () => _app.ShowInWindow(window => window.ShowSettings(SettingsPage.UpdatesTab))
             : null;
         _menu.ClearOwn();
-        _menu.AddOwn("Neues PDF", () => _app.NewDocumentWindow());
-        _menu.AddOwn("PDF öffnen …", () => _app.ShowInWindow(window => _ = window.OpenWithDialogAsync()));
+        _menu.AddOwn(T("Neues PDF", "New PDF"), () => _app.NewDocumentWindow());
+        _menu.AddOwn(T("PDF öffnen …", "Open PDF …"), () => _app.ShowInWindow(window => _ = window.OpenWithDialogAsync()));
         _menu.AddOwnSeparator();
 
         var recent = RecentDocuments.List().Where(item => item.Exists).Take(DocumentsInMenu).ToList();
-        _menu.AddOwn("Zuletzt verwendet", null, enabled: false);
+        _menu.AddOwn(T("Zuletzt verwendet", "Recent"), null, enabled: false);
         if (recent.Count == 0)
         {
-            _menu.AddOwn("   Noch keine Dokumente", null, enabled: false);
+            _menu.AddOwn(T("   Noch keine Dokumente", "   No documents yet"), null, enabled: false);
         }
 
         foreach (var item in recent)

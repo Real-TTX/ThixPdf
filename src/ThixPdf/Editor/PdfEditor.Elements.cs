@@ -168,7 +168,7 @@ public sealed partial class PdfEditor
         }
         catch (PdfException exception)
         {
-            _window.ShowMessage($"Der Text lässt sich nicht bearbeiten: {exception.Message}", InfoSeverity.Error, isClosable: true);
+            _window.ShowMessage(F("Der Text lässt sich nicht bearbeiten: {0}", "The text cannot be edited: {0}", exception.Message), InfoSeverity.Error, isClosable: true);
             return;
         }
 
@@ -184,7 +184,7 @@ public sealed partial class PdfEditor
             // an existing frame is covered while it is written (the page still shows its old text); a new one lets the page show through
             Background = id is null ? null : frame.Fill is { } fill ? $"#{fill.R:X2}{fill.G:X2}{fill.B:X2}" : MarkupPalette.Paper,
         };
-        Avalonia.Automation.AutomationProperties.SetName(editor, "Textrahmen");
+        Avalonia.Automation.AutomationProperties.SetName(editor, T("Textrahmen", "Text frame"));
         if (caretAt is { } point)
         {
             editor.PlaceCaretAt(point.X - rect.X, point.Y - rect.Y);
@@ -391,7 +391,7 @@ public sealed partial class PdfEditor
     /// <summary>Einfügen › Bild: chosen in the system's dialog, at its natural size (at most half the page wide), centred on the point.</summary>
     private async Task PlaceImageAsync(int page, PdfPoint point)
     {
-        if (await PickImageAsync("Bild einfügen") is not { } picked)
+        if (await PickImageAsync(T("Bild einfügen", "Insert image")) is not { } picked)
         {
             return;
         }
@@ -412,7 +412,7 @@ public sealed partial class PdfEditor
     /// <summary>Bild › Ersetzen: another picture in the place of the selected one (same rectangle).</summary>
     public async Task ReplaceSelectedImageAsync()
     {
-        if (SelectedImage is not { } info || await PickImageAsync("Bild ersetzen") is not { } picked)
+        if (SelectedImage is not { } info || await PickImageAsync(T("Bild ersetzen", "Replace image")) is not { } picked)
         {
             return;
         }
@@ -436,7 +436,7 @@ public sealed partial class PdfEditor
         {
             Title = title,
             AllowMultiple = false,
-            FileTypeFilter = [new FilePickerFileType("Bilder") { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp"] }],
+            FileTypeFilter = [new FilePickerFileType(T("Bilder", "Images")) { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp"] }],
         });
         if (files.Count == 0 || files[0].TryGetLocalPath() is not { } path)
         {
@@ -449,7 +449,7 @@ public sealed partial class PdfEditor
         }
         catch (Exception exception) when (exception is PdfException or IOException)
         {
-            _window.ShowMessage($"Das Bild lässt sich nicht einfügen: {exception.Message}", InfoSeverity.Error, isClosable: true);
+            _window.ShowMessage(F("Das Bild lässt sich nicht einfügen: {0}", "The image cannot be inserted: {0}", exception.Message), InfoSeverity.Error, isClosable: true);
             return null;
         }
     }

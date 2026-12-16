@@ -73,7 +73,7 @@ public sealed unsafe partial class PdfFile : IDisposable
             if (file._document == 0)
             {
                 GC.SuppressFinalize(file);
-                throw new PdfException("Das Dokument konnte nicht erstellt werden.");
+                throw new PdfException(T("Das Dokument konnte nicht erstellt werden.", "The document couldn’t be created."));
             }
 
             file.InitFormEnvironment();
@@ -180,7 +180,7 @@ public sealed unsafe partial class PdfFile : IDisposable
             ? PdfiumNative.SaveIncremental | PdfiumNative.SaveSubsetNewFonts
             : PdfiumNative.SaveNoIncremental | PdfiumNative.SaveRemoveSecurity | PdfiumNative.SaveSubsetNewFonts;
         return NativeIo.SaveDocument(_document, flags)
-            ?? throw new PdfException("Das PDF konnte nicht gespeichert werden.");
+            ?? throw new PdfException(T("Das PDF konnte nicht gespeichert werden.", "The PDF couldn’t be saved."));
     }
 
     public PdfMetadata GetMetadata()
@@ -262,7 +262,7 @@ public sealed unsafe partial class PdfFile : IDisposable
             throw error switch
             {
                 PdfiumNative.ErrPassword => new PdfPasswordException(_password is not null),
-                PdfiumNative.ErrSecurity => new PdfException("Das Sicherheitsverfahren dieses PDFs wird nicht unterstützt."),
+                PdfiumNative.ErrSecurity => new PdfException(T("Das Sicherheitsverfahren dieses PDFs wird nicht unterstützt.", "The security method of this PDF is not supported.")),
                 _ => new PdfFormatException(),
             };
         }
@@ -388,7 +388,7 @@ public sealed unsafe partial class PdfFile : IDisposable
         var handle = PdfiumNative.FPDF_LoadPage(_document, pageIndex);
         if (handle == 0)
         {
-            throw new PdfFormatException($"Die Seite {pageIndex + 1} ist beschädigt und kann nicht geladen werden.");
+            throw new PdfFormatException(F("Die Seite {0} ist beschädigt und kann nicht geladen werden.", "Page {0} is damaged and can’t be loaded.", pageIndex + 1));
         }
 
         if (_formHandle != 0)

@@ -96,14 +96,14 @@ internal static unsafe class ContentMarks
         var mark = PdfiumNative.FPDFPageObj_AddMark(pageObject, name);
         if (mark == 0)
         {
-            throw new PdfException("Der Inhalt konnte nicht gekennzeichnet werden.");
+            throw new PdfException(T("Der Inhalt konnte nicht gekennzeichnet werden.", "The content couldn’t be marked."));
         }
 
         foreach (var (key, value) in parameters)
         {
             if (PdfiumNative.FPDFPageObjMark_SetStringParam(document, pageObject, mark, key, value) == 0)
             {
-                throw new PdfException("Der Inhalt konnte nicht gekennzeichnet werden.");
+                throw new PdfException(T("Der Inhalt konnte nicht gekennzeichnet werden.", "The content couldn’t be marked."));
             }
         }
 
@@ -115,7 +115,7 @@ internal static unsafe class ContentMarks
     {
         if (PdfiumNative.FPDFPageObj_AddExistingMark(pageObject, mark) == 0)
         {
-            throw new PdfException("Der Inhalt konnte nicht gekennzeichnet werden.");
+            throw new PdfException(T("Der Inhalt konnte nicht gekennzeichnet werden.", "The content couldn’t be marked."));
         }
     }
 
@@ -124,7 +124,7 @@ internal static unsafe class ContentMarks
     {
         if (PdfiumNative.FPDFPageObjMark_SetStringParam(document, pageObject, mark, key, value) == 0)
         {
-            throw new PdfException("Der Inhalt konnte nicht gekennzeichnet werden.");
+            throw new PdfException(T("Der Inhalt konnte nicht gekennzeichnet werden.", "The content couldn’t be marked."));
         }
     }
 

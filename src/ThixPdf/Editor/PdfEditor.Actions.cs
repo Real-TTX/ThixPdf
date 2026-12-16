@@ -59,7 +59,7 @@ public sealed partial class PdfEditor
         var stamp = (StampId is { } id ? StampService.Find(id) : null) ?? StampService.List().FirstOrDefault();
         if (stamp is null)
         {
-            _window.ShowMessage("Es gibt keinen Stempel. Legen Sie einen an unter Datei › Stempel.", InfoSeverity.Info, isClosable: true);
+            _window.ShowMessage(T("Es gibt keinen Stempel. Legen Sie einen an unter Datei › Stempel.", "There is no stamp. Create one under File › Stamps."), InfoSeverity.Info, isClosable: true);
             return;
         }
 
@@ -138,9 +138,9 @@ public sealed partial class PdfEditor
 
     private async Task RedactAsync(int page, PdfRect area)
     {
-        if (!await QuestionDialog.ConfirmAsync(_window, "Bereich schwärzen?",
-                "Text, Bilder und Linien in diesem Bereich werden aus der Seite entfernt und durch einen schwarzen Balken ersetzt. Nach dem Speichern lässt sich das nicht mehr rückgängig machen.",
-                "Schwärzen", isDestructive: true))
+        if (!await QuestionDialog.ConfirmAsync(_window, T("Bereich schwärzen?", "Redact area?"),
+                T("Text, Bilder und Linien in diesem Bereich werden aus der Seite entfernt und durch einen schwarzen Balken ersetzt. Nach dem Speichern lässt sich das nicht mehr rückgängig machen.", "Text, images and lines in this area are removed from the page and replaced by a black bar. Once saved, this cannot be undone."),
+                T("Schwärzen", "Redact"), isDestructive: true))
         {
             return;
         }
@@ -150,8 +150,8 @@ public sealed partial class PdfEditor
 
     private async Task CropAsync(int page, PdfRect area)
     {
-        var pages = await PdfDialogs.PagesAsync(_window, "Seiten zuschneiden", "Der aufgezogene Bereich bleibt von diesen Seiten sichtbar; der Rest wird ausgeblendet (nicht gelöscht).",
-            Document.PageCount, (page + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), "Zuschneiden", "crop");
+        var pages = await PdfDialogs.PagesAsync(_window, T("Seiten zuschneiden", "Crop pages"), T("Der aufgezogene Bereich bleibt von diesen Seiten sichtbar; der Rest wird ausgeblendet (nicht gelöscht).", "The area you dragged out stays visible on these pages; the rest is hidden (not deleted)."),
+            Document.PageCount, (page + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), T("Zuschneiden", "Crop"), "crop");
         if (pages is null)
         {
             return;
@@ -187,7 +187,7 @@ public sealed partial class PdfEditor
     /// <summary>Deletes the form field under the selection of the side bar (Formular › Feld löschen).</summary>
     public async Task RemoveFieldAsync(string name)
     {
-        if (!await QuestionDialog.ConfirmAsync(_window, "Feld löschen?", $"Das Formularfeld „{name}“ und sein Wert werden entfernt.", "Löschen", isDestructive: true))
+        if (!await QuestionDialog.ConfirmAsync(_window, T("Feld löschen?", "Delete field?"), F("Das Formularfeld „{0}“ und sein Wert werden entfernt.", "The form field “{0}” and its value are removed.", name), T("Löschen", "Delete"), isDestructive: true))
         {
             return;
         }
@@ -230,7 +230,7 @@ public sealed partial class PdfEditor
         }
 
         _pendingDigitalSignature = settings;
-        _window.ShowMessage("Ziehen Sie jetzt das Feld auf, in dem die Signatur sichtbar sein soll.", InfoSeverity.Info, isClosable: true);
+        _window.ShowMessage(T("Ziehen Sie jetzt das Feld auf, in dem die Signatur sichtbar sein soll.", "Now drag out the box in which the signature should be visible."), InfoSeverity.Info, isClosable: true);
         Tool = EditorTool.FieldSignature;
     }
 
@@ -253,14 +253,14 @@ public sealed partial class PdfEditor
         }
         catch (IOException exception)
         {
-            _window.ShowMessage($"Das Zertifikat lässt sich nicht lesen: {exception.Message}", InfoSeverity.Error, isClosable: true);
+            _window.ShowMessage(F("Das Zertifikat lässt sich nicht lesen: {0}", "The certificate cannot be read: {0}", exception.Message), InfoSeverity.Error, isClosable: true);
             return;
         }
 
         if (Transform("Digital signieren", bytes => PdfDocumentTools.SignDigitally(bytes, request)))
         {
             await _window.SaveAsync();
-            _window.ShowMessage("Das PDF ist digital signiert und gespeichert. Jede weitere Änderung wird angehängt, die Signatur bleibt prüfbar.", InfoSeverity.Success, isClosable: true);
+            _window.ShowMessage(T("Das PDF ist digital signiert und gespeichert. Jede weitere Änderung wird angehängt, die Signatur bleibt prüfbar.", "The PDF is digitally signed and saved. Every further change is appended, and the signature stays verifiable."), InfoSeverity.Success, isClosable: true);
         }
     }
 }

@@ -46,7 +46,7 @@ public sealed unsafe partial class PdfFile
         var textObject = PdfiumNative.FPDFPageObj_CreateTextObj(_document, font.Handle, (float)fontSize);
         if (textObject == 0)
         {
-            throw new PdfException("Der Text konnte nicht erstellt werden.");
+            throw new PdfException(T("Der Text konnte nicht erstellt werden.", "The text couldn’t be created."));
         }
 
         PdfiumNative.FPDFText_SetText(textObject, text);
@@ -67,14 +67,14 @@ public sealed unsafe partial class PdfFile
         var imageObject = PdfiumNative.FPDFPageObj_NewImageObj(_document);
         if (imageObject == 0)
         {
-            throw new PdfException("Das Bild konnte nicht eingefügt werden.");
+            throw new PdfException(T("Das Bild konnte nicht eingefügt werden.", "The image couldn’t be inserted."));
         }
 
         var loaded = image.CanPassThroughJpeg && NativeIo.LoadJpegInline(imageObject, image.EncodedData!);
         if (!loaded && !SetImageBitmap(imageObject, image.Decode()))
         {
             PdfiumNative.FPDFPageObj_Destroy(imageObject);
-            throw new PdfException("Das Bild konnte nicht eingefügt werden.");
+            throw new PdfException(T("Das Bild konnte nicht eingefügt werden.", "The image couldn’t be inserted."));
         }
 
         PdfiumNative.FPDFImageObj_SetMatrix(imageObject, unitToUser.A, unitToUser.B, unitToUser.C, unitToUser.D, unitToUser.E, unitToUser.F);
@@ -110,7 +110,7 @@ public sealed unsafe partial class PdfFile
         var path = PdfiumNative.FPDFPageObj_CreateNewPath((float)first.X, (float)first.Y);
         if (path == 0)
         {
-            throw new PdfException("Die Linie konnte nicht erstellt werden.");
+            throw new PdfException(T("Die Linie konnte nicht erstellt werden.", "The line couldn’t be created."));
         }
 
         if (points.Count == 1)
@@ -137,7 +137,7 @@ public sealed unsafe partial class PdfFile
         var path = PdfiumNative.FPDFPageObj_CreateNewRect(rect.Left, rect.Bottom, rect.Right - rect.Left, rect.Top - rect.Bottom);
         if (path == 0)
         {
-            throw new PdfException("Das Rechteck konnte nicht erstellt werden.");
+            throw new PdfException(T("Das Rechteck konnte nicht erstellt werden.", "The rectangle couldn’t be created."));
         }
 
         if (fill is { } fillColor)
@@ -159,7 +159,7 @@ public sealed unsafe partial class PdfFile
     {
         if (PdfiumNative.FPDFPage_GenerateContent(page) == 0)
         {
-            throw new PdfException("Der Seiteninhalt konnte nicht aktualisiert werden.");
+            throw new PdfException(T("Der Seiteninhalt konnte nicht aktualisiert werden.", "The page content couldn’t be updated."));
         }
     }
 

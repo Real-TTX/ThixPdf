@@ -27,8 +27,8 @@ public sealed class PdfSidebar : Border
     private readonly ListBox _thumbnails = new() { SelectionMode = SelectionMode.Multiple };
     private readonly TreeView _outline = new();
     private readonly ListBox _comments = new();
-    private readonly TextBlock _noOutline = new() { Text = "Dieses PDF hat keine Lesezeichen.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12) };
-    private readonly TextBlock _noComments = new() { Text = "Noch keine Kommentare. Markieren, Notizen, Stempel und Signaturen erscheinen hier.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12) };
+    private readonly TextBlock _noOutline = new() { Text = T("Dieses PDF hat keine Lesezeichen.", "This PDF has no bookmarks."), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12) };
+    private readonly TextBlock _noComments = new() { Text = T("Noch keine Kommentare. Markieren, Notizen, Stempel und Signaturen erscheinen hier.", "No comments yet. Highlights, notes, stamps and signatures appear here."), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12) };
     private bool _isUpdating;
 
     public PdfSidebar(PdfEditor editor)
@@ -37,7 +37,7 @@ public sealed class PdfSidebar : Border
         Width = DefaultWidth;
         BorderThickness = new Thickness(0);
         this.Use(BackgroundProperty, "Mat.Surface");
-        AutomationProperties.SetName(this, "Seitenleiste");
+        AutomationProperties.SetName(this, T("Seitenleiste", "Sidebar"));
 
         _thumbnails.ItemTemplate = new FuncDataTemplate<int>((page, _) => new PageThumbnail(editor, page), supportsRecycling: false);
         _thumbnails.SelectionChanged += (_, _) =>
@@ -49,7 +49,7 @@ public sealed class PdfSidebar : Border
 
             _editor.CommandsChanged();
         };
-        AutomationProperties.SetName(_thumbnails, "Seiten");
+        AutomationProperties.SetName(_thumbnails, T("Seiten", "Pages"));
 
         _outline.ItemTemplate = new FuncTreeDataTemplate<PdfOutlineItem>((item, _) => new TextBlock { Text = item.Title, TextTrimming = TextTrimming.CharacterEllipsis }, item => item.Children);
         _outline.SelectionChanged += (_, _) =>
@@ -59,7 +59,7 @@ public sealed class PdfSidebar : Border
                 _editor.GoToPage(item.PageIndex, item.TargetPoint);
             }
         };
-        AutomationProperties.SetName(_outline, "Lesezeichen");
+        AutomationProperties.SetName(_outline, T("Lesezeichen", "Bookmarks"));
 
         _comments.ItemTemplate = new FuncDataTemplate<CommentRow>((row, _) => CommentView(row), supportsRecycling: false);
         _comments.SelectionChanged += (_, _) =>
@@ -70,11 +70,11 @@ public sealed class PdfSidebar : Border
                 _editor.SelectAnnotation(new AnnotationRef(row.Page, row.Info.Index));
             }
         };
-        AutomationProperties.SetName(_comments, "Kommentare");
+        AutomationProperties.SetName(_comments, T("Kommentare", "Comments"));
 
-        _tabs.Items.Add(new TabItem { Header = "Seiten", Content = _thumbnails });
-        _tabs.Items.Add(new TabItem { Header = "Lesezeichen", Content = new Panel { Children = { _outline, _noOutline } } });
-        _tabs.Items.Add(new TabItem { Header = "Kommentare", Content = new Panel { Children = { _comments, _noComments } } });
+        _tabs.Items.Add(new TabItem { Header = T("Seiten", "Pages"), Content = _thumbnails });
+        _tabs.Items.Add(new TabItem { Header = T("Lesezeichen", "Bookmarks"), Content = new Panel { Children = { _outline, _noOutline } } });
+        _tabs.Items.Add(new TabItem { Header = T("Kommentare", "Comments"), Content = new Panel { Children = { _comments, _noComments } } });
         _tabs.SelectionChanged += (_, _) => RefreshVisibleTab();
         _tabs.Padding = new Thickness(6, 4, 6, 0);
         Child = _tabs;
@@ -201,7 +201,7 @@ public sealed class PdfSidebar : Border
 
     private static Control CommentView(CommentRow row)
     {
-        var title = $"Seite {row.Page + 1} · {PdfEditor.KindName(row.Info.Kind)}";
+        var title = F("Seite {0} · {1}", "Page {0} · {1}", row.Page + 1, PdfEditor.KindName(row.Info.Kind));
         var meta = string.Join(" · ", new[] { row.Info.Author, row.Info.Modified is { } modified ? Ui.FormatDateTime(modified) : null }.Where(part => !string.IsNullOrWhiteSpace(part)));
         var panel = new StackPanel
         {
@@ -242,7 +242,7 @@ public sealed class PageThumbnail : Control
     {
         _editor = editor;
         _page = page;
-        AutomationProperties.SetName(this, $"Seite {page + 1}");
+        AutomationProperties.SetName(this, F("Seite {0}", "Page {0}", page + 1));
         HorizontalAlignment = HorizontalAlignment.Center;
     }
 

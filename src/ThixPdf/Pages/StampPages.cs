@@ -50,16 +50,16 @@ public sealed class StampsPage : UserControl
 {
     private readonly ListLayout<SavedStamp> _layout;
     private readonly ComboBox _filter;
-    private readonly Button _new = Ui.Button("plus", "Neuer Stempel", "MatButton.Primary");
-    private readonly Button _edit = Ui.Button("edit", "Bearbeiten");
-    private readonly Button _delete = Ui.Button("trash", "Löschen", "MatButton.Danger");
+    private readonly Button _new = Ui.Button("plus", T("Neuer Stempel", "New stamp"), "MatButton.Primary");
+    private readonly Button _edit = Ui.Button("edit", T("Bearbeiten", "Edit"));
+    private readonly Button _delete = Ui.Button("trash", T("Löschen", "Delete"), "MatButton.Danger");
 
     public StampsPage()
     {
-        _layout = new ListLayout<SavedStamp>("Stempel",
-            "GENEHMIGT, GEPRÜFT, ENTWURF … und Ihre eigenen. Die zweite Zeile kann Ihren Namen und Datum oder Uhrzeit nennen. Mit MatCloud auf allen Geräten gleich.",
-            "Stempel suchen", "Stempel", Row);
-        _filter = _layout.Toolbar.AddChoice("Herkunft", ["Alle", "Standard", "Eigene"], 160);
+        _layout = new ListLayout<SavedStamp>(T("Stempel", "Stamps"),
+            T("GENEHMIGT, GEPRÜFT, ENTWURF … und Ihre eigenen. Die zweite Zeile kann Ihren Namen und Datum oder Uhrzeit nennen. Mit MatCloud auf allen Geräten gleich.", "GENEHMIGT, GEPRÜFT, ENTWURF … and your own. The second line can show your name and the date or time. The same on all devices with MatCloud."),
+            T("Stempel suchen", "Search stamps"), T("Stempel", "Stamps"), Row);
+        _filter = _layout.Toolbar.AddChoice(T("Herkunft", "Origin"), [T("Alle", "All"), T("Standard", "Standard"), T("Eigene", "Custom")], 160);
         _layout.Toolbar.Changed += (_, _) => Refresh();
         _layout.Actions.Children.AddRange([_new, _edit, _delete]);
         ActionBar.SetSeparated(_delete, true);
@@ -101,17 +101,17 @@ public sealed class StampsPage : UserControl
             2 => !stamp.IsStandard,
             _ => true,
         }).ToList();
-        var count = list.Count == all.Count ? (all.Count == 1 ? "1 Stempel" : $"{all.Count} Stempel") : $"{list.Count} von {all.Count} Stempeln";
+        var count = list.Count == all.Count ? (all.Count == 1 ? T("1 Stempel", "1 stamp") : F("{0} Stempel", "{0} stamps", all.Count)) : F("{0} von {1} Stempeln", "{0} of {1} stamps", list.Count, all.Count);
         var empty = all.Count == 0
-            ? new EmptyState("stamp", "Keine Stempel", "Legen Sie einen Stempel an – etwa BEZAHLT oder WEITERGELEITET.", NewButton())
-            : new EmptyState("search", "Nichts gefunden", "Kein Stempel passt zu Suche und Filter.");
+            ? new EmptyState("stamp", T("Keine Stempel", "No stamps"), T("Legen Sie einen Stempel an – etwa BEZAHLT oder WEITERGELEITET.", "Create a stamp – for example BEZAHLT or WEITERGELEITET."), NewButton())
+            : new EmptyState("search", T("Nichts gefunden", "Nothing found"), T("Kein Stempel passt zu Suche und Filter.", "No stamp matches the search and filter."));
         _layout.Show(list, stamp => stamp.Id, count, empty);
         ApplyButtons();
     }
 
     private Button NewButton()
     {
-        var button = Ui.Button("plus", "Neuer Stempel", "MatButton.Primary");
+        var button = Ui.Button("plus", T("Neuer Stempel", "New stamp"), "MatButton.Primary");
         button.Click += (_, _) => NewRequested?.Invoke(this, EventArgs.Empty);
         return button;
     }
@@ -137,9 +137,9 @@ public sealed class StampsPage : UserControl
         }.Use(Border.BackgroundProperty, "Mat.Bg");
         var shape = stamp.Shape switch
         {
-            StampShape.Rounded => "Abgerundet",
-            StampShape.Rectangle => "Rechteckig",
-            _ => "Nur Text",
+            StampShape.Rounded => T("Abgerundet", "Rounded"),
+            StampShape.Rectangle => T("Rechteckig", "Rectangular"),
+            _ => T("Nur Text", "Text only"),
         };
         var text = new StackPanel
         {
@@ -149,7 +149,7 @@ public sealed class StampsPage : UserControl
             Children =
             {
                 new TextBlock { Text = stamp.Text, FontWeight = FontWeight.SemiBold, FontSize = MatTokens.Type.FsLg, TextTrimming = TextTrimming.CharacterEllipsis },
-                new TextBlock { Text = $"{shape} · {(stamp.Subtext.Length > 0 ? stamp.Subtext : "ohne zweite Zeile")}", TextTrimming = TextTrimming.CharacterEllipsis }.Themed("MatText.Muted"),
+                new TextBlock { Text = $"{shape} · {(stamp.Subtext.Length > 0 ? stamp.Subtext : T("ohne zweite Zeile", "no second line"))}", TextTrimming = TextTrimming.CharacterEllipsis }.Themed("MatText.Muted"),
             },
         };
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), MinHeight = 60 };
@@ -157,7 +157,7 @@ public sealed class StampsPage : UserControl
         row.Children.Add(Ui.Cell(text, 0, 1));
         if (stamp.IsStandard)
         {
-            row.Children.Add(Ui.Cell(new StatePill("Standard", "check", Tone.Muted), 0, 2));
+            row.Children.Add(Ui.Cell(new StatePill(T("Standard", "Standard"), "check", Tone.Muted), 0, 2));
         }
 
         AutomationProperties.SetName(row, stamp.Text);
@@ -172,23 +172,23 @@ public sealed class StampForm : UserControl
     private readonly TextBox _text = new() { MaxLength = StampService.MaxTextLength };
     private readonly TextBox _subtext = new() { MaxLength = StampService.MaxSubtextLength };
     private readonly ComboBox _color = new() { ItemsSource = StampService.Palette.Select(color => color.Name).ToList(), MinWidth = 160 };
-    private readonly ComboBox _shape = new() { ItemsSource = new[] { "Abgerundet", "Rechteckig", "Nur Text" }, MinWidth = 160 };
+    private readonly ComboBox _shape = new() { ItemsSource = new[] { T("Abgerundet", "Rounded"), T("Rechteckig", "Rectangular"), T("Nur Text", "Text only") }, MinWidth = 160 };
     private readonly StampPreview _preview = new() { Height = 70 };
     private SavedStamp? _existing;
     private bool _isLoading;
 
     public StampForm()
     {
-        AutomationProperties.SetName(_text, "Text des Stempels");
-        var general = _layout.AddTab("Stempel");
+        AutomationProperties.SetName(_text, T("Text des Stempels", "Text of the stamp"));
+        var general = _layout.AddTab(T("Stempel", "Stamp"));
         EditLayout.ColumnOf(general).Children.AddRange(
         [
-            _layout.Fields.Add(nameof(SavedStamp.Text), "Text", _text, "Wird in Großbuchstaben gestempelt, z. B. „BEZAHLT“", general),
-            _layout.Fields.Add(nameof(SavedStamp.Subtext), "Zweite Zeile", _subtext, "{name} = Ihr Name, {date} = Datum, {time} = Uhrzeit – leer: keine zweite Zeile", general),
+            _layout.Fields.Add(nameof(SavedStamp.Text), T("Text", "Text"), _text, T("Wird in Großbuchstaben gestempelt, z. B. „BEZAHLT“", "Stamped in capital letters, e.g. “BEZAHLT”"), general),
+            _layout.Fields.Add(nameof(SavedStamp.Subtext), T("Zweite Zeile", "Second line"), _subtext, T("{name} = Ihr Name, {date} = Datum, {time} = Uhrzeit – leer: keine zweite Zeile", "{name} = your name, {date} = date, {time} = time – empty: no second line"), general),
             FormFields.Pair(
-                _layout.Fields.Add(nameof(SavedStamp.Color), "Farbe", _color, tab: general),
-                _layout.Fields.Add(nameof(SavedStamp.Shape), "Rahmen", _shape, tab: general)),
-            _layout.Fields.Add("Preview", "Vorschau", new Border
+                _layout.Fields.Add(nameof(SavedStamp.Color), T("Farbe", "Color"), _color, tab: general),
+                _layout.Fields.Add(nameof(SavedStamp.Shape), T("Rahmen", "Frame"), _shape, tab: general)),
+            _layout.Fields.Add("Preview", T("Vorschau", "Preview"), new Border
             {
                 Child = _preview,
                 Padding = new Thickness(16),
@@ -205,7 +205,7 @@ public sealed class StampForm : UserControl
             SavedStamp? saved = null;
             if (_layout.Run(() => saved = StampService.Save(Collect())))
             {
-                Closed?.Invoke($"Der Stempel „{saved!.Text}“ wurde gespeichert.");
+                Closed?.Invoke(F("Der Stempel „{0}“ wurde gespeichert.", "The stamp “{0}” was saved.", saved!.Text));
             }
         };
         _layout.Back.Click += (_, _) => Closed?.Invoke(null);
@@ -213,7 +213,7 @@ public sealed class StampForm : UserControl
         {
             if (_existing is { } stamp && await DeleteAsync(this, stamp, (text, severity) => _layout.Message.Show(text, severity)))
             {
-                Closed?.Invoke($"Der Stempel „{stamp.Text}“ wurde gelöscht.");
+                Closed?.Invoke(F("Der Stempel „{0}“ wurde gelöscht.", "The stamp “{0}” was deleted.", stamp.Text));
             }
         };
         Content = _layout;
@@ -235,7 +235,7 @@ public sealed class StampForm : UserControl
         _subtext.Text = stamp.Subtext;
         _color.SelectedIndex = Math.Max(0, StampService.Palette.ToList().FindIndex(color => string.Equals(color.Color, stamp.Color, StringComparison.OrdinalIgnoreCase)));
         _shape.SelectedIndex = (int)stamp.Shape;
-        _layout.SetHead("stamp", _existing is null ? "Neuer Stempel" : stamp.Text, _existing?.IsStandard == true ? "Ein Standardstempel – Änderungen gelten auf allen Geräten" : "Ein eigener Stempel");
+        _layout.SetHead("stamp", _existing is null ? T("Neuer Stempel", "New stamp") : stamp.Text, _existing?.IsStandard == true ? T("Ein Standardstempel – Änderungen gelten auf allen Geräten", "A standard stamp – changes apply on all devices") : T("Ein eigener Stempel", "A stamp of your own"));
         _layout.Delete.IsVisible = _existing is not null;
         _isLoading = false;
         OnInput();
@@ -243,9 +243,9 @@ public sealed class StampForm : UserControl
 
     public static async Task<bool> DeleteAsync(Control owner, SavedStamp stamp, Action<string, InfoSeverity> show)
     {
-        if (Ui.WindowOf(owner) is not { } window || !await QuestionDialog.ConfirmAsync(window, "Stempel löschen?",
-                $"Der Stempel „{stamp.Text}“ wird auf diesem Computer und – mit MatCloud – auf allen Ihren Geräten gelöscht. PDFs, auf denen er schon steht, bleiben, wie sie sind.",
-                "Löschen", isDestructive: true))
+        if (Ui.WindowOf(owner) is not { } window || !await QuestionDialog.ConfirmAsync(window, T("Stempel löschen?", "Delete stamp?"),
+                F("Der Stempel „{0}“ wird auf diesem Computer und – mit MatCloud – auf allen Ihren Geräten gelöscht. PDFs, auf denen er schon steht, bleiben, wie sie sind.", "The stamp “{0}” is deleted on this computer and – with MatCloud – on all your devices. PDFs that already carry it stay as they are.", stamp.Text),
+                T("Löschen", "Delete"), isDestructive: true))
         {
             return false;
         }
@@ -253,7 +253,7 @@ public sealed class StampForm : UserControl
         try
         {
             StampService.Delete(stamp.Id);
-            show($"Der Stempel „{stamp.Text}“ wurde gelöscht.", InfoSeverity.Success);
+            show(F("Der Stempel „{0}“ wurde gelöscht.", "The stamp “{0}” was deleted.", stamp.Text), InfoSeverity.Success);
             return true;
         }
         catch (BusinessException exception)
@@ -279,7 +279,7 @@ public sealed class StampForm : UserControl
         }
 
         var stamp = Collect();
-        _preview.Stamp = stamp.Text.Trim().Length > 0 ? stamp with { Text = stamp.Text.Trim() } : stamp with { Text = "STEMPEL" };
+        _preview.Stamp = stamp.Text.Trim().Length > 0 ? stamp with { Text = stamp.Text.Trim() } : stamp with { Text = T("STEMPEL", "STAMP") };
         _preview.Subtext = StampService.FormatSubtext(stamp.Subtext.Trim(), SettingsService.AuthorName, AppClock.Now);
     }
 }

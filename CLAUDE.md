@@ -12,13 +12,13 @@ certificate), **create forms** (text, check box, radio, list, signature fields),
 (AES-256), print, export as pictures or text. A **document program** (MatDesign DESK-11): a window per document with the ribbon, the backstage and
 the status bar – the shell comes from **ThixOffice** (the reference document program), the PDF from the engine. **MatCloud** (sibling
 repository `../MatCloud`, app id `pdf`, contract 1.9.0): PDFs open and save in **MatDrive** (a guest of the Drive like ThixWrite), signatures and
-stamps travel in the **general sync** (collections `signatures`, `stamps`). UI language German (the document programs say **"Sie"**); code,
-comments and identifiers English.
+stamps travel in the **general sync** (collections `signatures`, `stamps`). UI in **German and English** (MatDesign docs/LANGUAGES.md; the German texts say **"Sie"**): the system decides, the setting
+Sprache/Language (Einstellungen › Allgemein) overrides it at the next start; code, comments and identifiers English.
 
 Tray-Standard (entschieden 13.12.2026): "Anwendung ins Tray minimieren" off, autostart off – a document program (a settings.json without
 the value reads it as off, an autostart already set up stays).
 
-Stack: **.NET 10** (`global.json` 10.0.100, latestMinor), C#, **Avalonia 11.3.22** with **MatDesktop 0.5.1** (a COPY in `src/ThixPdf/MatDesktop/`),
+Stack: **.NET 10** (`global.json` 10.0.100, latestMinor), C#, **Avalonia 11.3.22** with **MatDesktop 0.6.1** (a COPY in `src/ThixPdf/MatDesktop/`),
 **PDFium** (bblanchon.PDFium.* 160.0.8179, own `LibraryImport` bindings), **PDFsharp 6.2.4 – pinned: 6.5.0 and later are AGPL-3.0, never update**,
 SkiaSharp 2.88.9 (the one Avalonia uses), xunit + Avalonia.Headless.
 
@@ -38,11 +38,13 @@ SkiaSharp 2.88.9 (the one Avalonia uses), xunit + Avalonia.Headless.
   Tests never touch real documents, settings, the registry, the Keychain or LaunchAgents.
 - **Snapshots:** `dotnet run --project src/ThixPdf -- --snapshot docs/images` draws every window headless (light, dark) from the sample lease
   (`SamplePdf`) and a sample library (`PdfSnapshots`): `thixpdf-main`, `-main-comment`, `-main-form`, `-main-sign`, `-main-pages`, the backstage
-  pages (`-backstage-signatures`, `-signature-form`, `-stamps`, `-print`, the shell's), dialogs, setup. A new scene: `App.SnapshotScenes` + `PdfSnapshots`.
+  pages (`-backstage-signatures`, `-signature-form`, `-stamps`, `-print`, the shell's), dialogs, setup. A new scene: `App.Scenes` + `PdfSnapshots`.
+  `--language en` draws them in English (German without it); the UI tests' `LanguageTests` draws the same pictures in English (`TestApp` in its PDF mode,
+  `Snapshot.InspectForTests`) and fails for a German word.
 - `ThixPdf.exe --self-test <report>` checks the published (trimmed) program: the shell's checks plus `PdfSelfTest` (PDFium draws, text, annotations
   and forms across a save, PDFsharp fields, AES-256, a digital signature with a certificate made for the test). CI runs it after every Windows publish.
 - **The MatCloud contract** (`src/ThixPdf.Core/MatCloud/`) is a COPY: change it in MatCloud, copy with `node ../MatCloud/tools/contract-copy.js src/ThixPdf.Core`.
-- **MatDesktop** (`src/ThixPdf/MatDesktop/`) is a COPY from MatDesign (branch `dev`, 0.5.1): `node ../MatDesign/tools/matdesktop-copy.js src/ThixPdf`.
+- **MatDesktop** (`src/ThixPdf/MatDesktop/`) is a COPY from MatDesign (branch `dev`, 0.6.1): `node ../MatDesign/tools/matdesktop-copy.js src/ThixPdf`.
   The menu of the program on macOS (`DisableDefaultApplicationMenuItems` in `AppProgram.BuildAvaloniaApp`'s own `MacOSPlatformOptions` – not `UseMatAppMenu`, the Dock option lives there too –, `MatAppMenu.Install` in `DocumentApplication.Initialize`):
   "Über ThixPdf" opens Info and "Einstellungen …" (⌘,) Einstellungen › Allgemein in the backstage of the window in front (`ShowInWindow`: a new one when none is open);
   "ThixPdf beenden" (⌘Q) stays MatAppMenu's own (the windows are asked to close, each about its changes; `ExitApplication` would not ask).
@@ -106,6 +108,20 @@ tests/                   ThixPdf.Pdf.Tests, ThixPdf.Tests, ThixPdf.UiTests
 
 ## Conventions
 
+- **Texts: German and English.** Every text a person reads is a pair, German first: `T("Speichern", "Save")` / `F("{0} Seiten", "{0} pages", n)`
+  in `src/ThixPdf` (global static using of `MatDesktop.MatLanguage`; `MatLanguage.T` in a generic class with a type parameter `T`), the same in
+  `src/ThixPdf.Core` (`CoreLanguage`) and in the engine (`PdfLanguage`, the messages of `PdfException`), `{mat:T Speichern, Save}` in AXAML; search words
+  of a command `IsGerman ? [...] : [...]`. `DocumentApplication.ApplyLanguage` (in `Initialize`, from `AppSettings.Language`; `LanguageForTests` first) sets
+  the cultures of the process; `AppProgram.Run` starts with `MatRestart.WaitForPrevious`; "Jetzt neu starten" is `DocumentApplication.RestartAsync` (the
+  windows close, the PDFs open again in the new process). `AppDefinition`/`DocumentType` carry `EnglishDescription` (…`BlankDocumentLabel`, …`CloudPurpose`);
+  the registry and the shortcut store the German one (`GermanDescription`). **Document content stays as it is:** everything written INTO a PDF – the
+  signature appearance ("Digital signiert von", "Datum:", "Grund:"), the default reason, the default header/footer "Seite {page} von {pages}" and
+  watermark "VERTRAULICH", default field names (Textfeld, Kontrollkästchen, Optionsgruppe …) and states ("Ja", "Option1"), the date of the Date tool,
+  stamp texts – and the undo descriptions (`Edit("Schwärzen", …)`, only logged). Data too: the standard stamps (GENEHMIGT …, fixed ids, synced), the
+  stored names of the handwriting styles (`SignatureFonts`, shown through `DisplayName`), file names written to disk ("(Teil 2).pdf", "(Auszug).pdf",
+  "– Seite 3.png"), the sample lease, the problem reports, log lines. Never change the German text of a pair without the tests (they read German:
+  `GermanTexts` pins it in every test project; `THIXPDF_TEST_SYSTEM_CULTURE=en-US` plays an English CI runner – run the tests once with it before a
+  push). The self test runs in German.
 - **Microsoft C# coding conventions**, file-scoped namespaces, `_camelCase` fields, human-readable names, early returns, no needless nesting.
 - **Business layer = static classes.** The UI never touches files, the registry, HTTP or the engine's bytes directly for a rule: checks **and
   permission checks** (AccessPolicy: LockConfiguration, DisableUpdates, DisableCloud, DisableFileAssociations, DisablePrinting,

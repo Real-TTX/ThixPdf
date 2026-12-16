@@ -71,7 +71,7 @@ public sealed unsafe partial class PdfFile
         {
             if (PdfiumNative.FPDF_MovePages(_document, pointer, new CULong((uint)indices.Length), destinationIndex) == 0)
             {
-                throw new PdfException("Die Seiten konnten nicht verschoben werden.");
+                throw new PdfException(T("Die Seiten konnten nicht verschoben werden.", "The pages couldn’t be moved."));
             }
         }
     }
@@ -95,7 +95,7 @@ public sealed unsafe partial class PdfFile
         var page = PdfiumNative.FPDFPage_New(_document, index, width, height);
         if (page == 0)
         {
-            throw new PdfException("Die Seite konnte nicht eingefügt werden.");
+            throw new PdfException(T("Die Seite konnte nicht eingefügt werden.", "The page couldn’t be inserted."));
         }
 
         PdfiumNative.FPDF_ClosePage(page);
@@ -155,7 +155,7 @@ public sealed unsafe partial class PdfFile
             var length = indices?.Length ?? 0;
             if (PdfiumNative.FPDF_ImportPagesByIndex(_document, source._document, pointer, new CULong((uint)length), insertAt) == 0)
             {
-                throw new PdfException("Die Seiten konnten nicht übernommen werden.");
+                throw new PdfException(T("Die Seiten konnten nicht übernommen werden.", "The pages couldn’t be imported."));
             }
         }
     }
@@ -180,7 +180,7 @@ public sealed unsafe partial class PdfFile
         var target = PdfiumNative.FPDF_CreateNewDocument();
         if (target == 0)
         {
-            throw new PdfException("Das Dokument konnte nicht erstellt werden.");
+            throw new PdfException(T("Das Dokument konnte nicht erstellt werden.", "The document couldn’t be created."));
         }
 
         try
@@ -189,12 +189,12 @@ public sealed unsafe partial class PdfFile
             {
                 if (PdfiumNative.FPDF_ImportPagesByIndex(target, _document, pointer, new CULong((uint)indices.Length), 0) == 0)
                 {
-                    throw new PdfException("Die Seiten konnten nicht übernommen werden.");
+                    throw new PdfException(T("Die Seiten konnten nicht übernommen werden.", "The pages couldn’t be imported."));
                 }
             }
 
             return NativeIo.SaveDocument(target, PdfiumNative.SaveNoIncremental | PdfiumNative.SaveSubsetNewFonts)
-                ?? throw new PdfException("Das PDF konnte nicht gespeichert werden.");
+                ?? throw new PdfException(T("Das PDF konnte nicht gespeichert werden.", "The PDF couldn’t be saved."));
         }
         finally
         {
@@ -244,7 +244,7 @@ public sealed unsafe partial class PdfFile
             RefreshAnnotationAppearances(page);
             if (PdfiumNative.FPDFPage_Flatten(page, PdfiumNative.FlattenNormalDisplay) == PdfiumNative.FlattenFail)
             {
-                throw new PdfException("Die Anmerkungen konnten nicht in die Seite übernommen werden.");
+                throw new PdfException(T("Die Anmerkungen konnten nicht in die Seite übernommen werden.", "The annotations couldn’t be merged into the page."));
             }
 
             ForgetPage(index);

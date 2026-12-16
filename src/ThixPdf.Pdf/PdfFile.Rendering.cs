@@ -68,7 +68,7 @@ public sealed unsafe partial class PdfFile
             var bitmap = PdfiumNative.FPDFBitmap_CreateEx(clip.Width, clip.Height, PdfiumNative.BitmapFormatBgra, buffer, (int)stride);
             if (bitmap == 0)
             {
-                throw new PdfException("Für die Darstellung der Seite ist nicht genug Speicher vorhanden.");
+                throw new PdfException(T("Für die Darstellung der Seite ist nicht genug Speicher vorhanden.", "There is not enough memory to display the page."));
             }
 
             try

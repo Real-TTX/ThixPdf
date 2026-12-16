@@ -17,11 +17,11 @@ public static class DocumentPassword
     /// <summary>The longest password (AES-256 of PDF 2.0 takes 127 bytes of UTF-8; a few more characters are refused in words).</summary>
     public const int MaxPasswordLength = 127;
 
-    internal const string TooLongText = "Das Kennwort darf höchstens 127 Zeichen lang sein.";
+    internal static string TooLongText => T("Das Kennwort darf höchstens 127 Zeichen lang sein.", "The password can be at most 127 characters long.");
 
-    internal const string EmptyText = "Bitte geben Sie ein Kennwort ein.";
+    internal static string EmptyText => T("Bitte geben Sie ein Kennwort ein.", "Please enter a password.");
 
-    internal const string MismatchText = "Die Kennwörter stimmen nicht überein.";
+    internal static string MismatchText => T("Die Kennwörter stimmen nicht überein.", "The passwords don’t match.");
 
     /// <summary>
     /// Checks a new password: <paramref name="password"/> typed twice; empty removes the protection of a document that has one
@@ -60,7 +60,7 @@ public static class DocumentPassword
 /// <see cref="FileName"/> is the name the person knows the file by ("Vertrag.pdf").
 /// </summary>
 public sealed class PasswordRequiredException(string fileName)
-    : BusinessException($"„{fileName}“ ist mit einem Kennwort geschützt.", DocumentPassword.PasswordField)
+    : BusinessException(F("„{0}“ ist mit einem Kennwort geschützt.", "“{0}” is protected with a password.", fileName), DocumentPassword.PasswordField)
 {
     public string FileName { get; } = fileName;
 }
@@ -68,5 +68,5 @@ public sealed class PasswordRequiredException(string fileName)
 /// <summary>The password does not open the protected document. Nothing else is tried.</summary>
 public sealed class WrongPasswordException() : BusinessException(Text, DocumentPassword.PasswordField)
 {
-    public const string Text = "Das Kennwort ist falsch. Achten Sie auf Groß- und Kleinschreibung.";
+    public static string Text => T("Das Kennwort ist falsch. Achten Sie auf Groß- und Kleinschreibung.", "The password is wrong. Check upper and lower case.");
 }

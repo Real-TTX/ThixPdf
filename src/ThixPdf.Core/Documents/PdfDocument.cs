@@ -75,7 +75,7 @@ public sealed class PdfDocument : AppDocument, IDisposable
     public string? RedoDescription => _redo.TryPeek(out var next) ? next.Description : null;
 
     /// <summary>The words when a change would rewrite a digitally signed file (its signature would no longer be valid).</summary>
-    public const string SignedRefusal = "Dieses PDF ist digital signiert. Formularfelder anlegen, erneut digital signieren oder das PDF ersetzen würde die Datei neu schreiben und die Signatur ungültig machen. Kommentare, Ausfüllen und Seitenwerkzeuge gehen weiter – sie werden angehängt.";
+    public static string SignedRefusal => T("Dieses PDF ist digital signiert. Formularfelder anlegen, erneut digital signieren oder das PDF ersetzen würde die Datei neu schreiben und die Signatur ungültig machen. Kommentare, Ausfüllen und Seitenwerkzeuge gehen weiter – sie werden angehängt.", "This PDF is digitally signed. Creating form fields, signing it digitally again or replacing the PDF would rewrite the file and invalidate the signature. Comments, filling in and the page tools still work – they are appended.");
 
     /// <summary>How undo keeps the state: a signed file incrementally (its signed bytes stay the start of the file), every other one in full.</summary>
     private PdfSaveMode SnapshotMode => HasDigitalSignatures ? PdfSaveMode.Incremental : PdfSaveMode.Full;
@@ -191,7 +191,7 @@ public sealed class PdfDocument : AppDocument, IDisposable
         }
         catch (PdfException exception)
         {
-            throw new BusinessException($"„{fileName}“ lässt sich nicht öffnen: {exception.Message}");
+            throw new BusinessException(F("„{0}“ lässt sich nicht öffnen: {1}", "“{0}” can’t be opened: {1}", fileName, exception.Message));
         }
 
         var old = _file;

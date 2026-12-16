@@ -644,7 +644,7 @@ public sealed partial class PdfEditor
 
         var isNote = info.Kind == PdfAnnotationKind.Note;
         var rect = isNote ? new PdfRect(info.Rect.Right + 4, info.Rect.Y, 220, 110) : info.Rect;
-        var box = NewEditorBox(info.Contents ?? "", isNote ? "Notiz" : "Text");
+        var box = NewEditorBox(info.Contents ?? "", isNote ? T("Notiz", "Note") : T("Text", "Text"));
         OpenEditor(reference.Page, rect, box, () =>
         {
             var text = box.Text ?? "";
@@ -660,7 +660,7 @@ public sealed partial class PdfEditor
     /// <summary>A new text comment (a text box annotation) is written in place; committed when the field loses the keyboard.</summary>
     private void OpenTextEditor(int page, PdfRect rect)
     {
-        var box = NewEditorBox("", "Textkommentar");
+        var box = NewEditorBox("", T("Textkommentar", "Text comment"));
         box.FontSize = FontSize * Panel.Scale;
         var color = InkColor;
         var size = FontSize;
@@ -866,7 +866,7 @@ public sealed partial class PdfEditor
         }
 
         if (link.Uri is { Length: > 0 } uri
-            && await QuestionDialog.ConfirmAsync(_window, "Link öffnen?", $"Diese Adresse im Browser öffnen?\n{uri}", "Öffnen"))
+            && await QuestionDialog.ConfirmAsync(_window, T("Link öffnen?", "Open link?"), F("Diese Adresse im Browser öffnen?\n{0}", "Open this address in the browser?\n{0}", uri), T("Öffnen", "Open")))
         {
             Ui.OpenExternal(uri);
         }
@@ -1002,7 +1002,7 @@ public sealed partial class PdfEditor
         if (text.Length > 0 && TopLevel.GetTopLevel(Panel)?.Clipboard is { } clipboard)
         {
             await clipboard.SetTextAsync(text);
-            _window.ShowMessage($"{text.Length} Zeichen kopiert.", InfoSeverity.Success, isClosable: true);
+            _window.ShowMessage(text.Length == 1 ? T("1 Zeichen kopiert.", "1 character copied.") : F("{0} Zeichen kopiert.", "{0} characters copied.", text.Length), InfoSeverity.Success, isClosable: true);
         }
     }
 

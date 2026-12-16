@@ -67,7 +67,7 @@ public static class Ui
             return string.Concat(modifiers.Concat(parts.Where(part => !order.Contains(part)).Select(part => part switch
             {
                 "Enter" => "↩",
-                "Space" => "Leertaste",
+                "Space" => T("Leertaste", "Space"),
                 "Left" => "←",
                 "Right" => "→",
                 { Length: 2 } digit when digit[0] == 'D' && char.IsAsciiDigit(digit[1]) => digit[1..], // the digit keys are D0–D9
@@ -77,12 +77,12 @@ public static class Ui
 
         return string.Join('+', parts.Select(part => part switch
         {
-            "Ctrl" => "Strg",
-            "Shift" => "Umschalt",
-            "Enter" => "Eingabe",
-            "Space" => "Leertaste",
-            "Left" => "Nach-links",
-            "Right" => "Nach-rechts",
+            "Ctrl" => T("Strg", "Ctrl"),
+            "Shift" => T("Umschalt", "Shift"),
+            "Enter" => T("Eingabe", "Enter"),
+            "Space" => T("Leertaste", "Space"),
+            "Left" => T("Nach-links", "Left"),
+            "Right" => T("Nach-rechts", "Right"),
             { Length: 2 } digit when digit[0] == 'D' && char.IsAsciiDigit(digit[1]) => digit[1..], // the digit keys are D0–D9
             _ => part,
         }));
@@ -184,10 +184,10 @@ public static class Ui
         var day = today ?? DateTime.Today;
         if (local.Date == day)
         {
-            return $"Heute, {local:HH:mm}";
+            return F("Heute, {0:HH:mm}", "Today, {0:t}", local);
         }
 
-        return local.Date == day.AddDays(-1) ? $"Gestern, {local:HH:mm}" : local.ToString("dd.MM.yyyy, HH:mm", System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
+        return local.Date == day.AddDays(-1) ? F("Gestern, {0:HH:mm}", "Yesterday, {0:t}", local) : IsGerman ? local.ToString("dd.MM.yyyy, HH:mm", System.Globalization.CultureInfo.GetCultureInfo("de-DE")) : local.ToString("g", System.Globalization.CultureInfo.CurrentCulture);
     }
     /// <summary>A button with an icon and a text (and a named look).</summary>
     public static Button Button(string icon, string text, string? theme = null)

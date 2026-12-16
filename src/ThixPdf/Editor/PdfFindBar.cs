@@ -18,12 +18,12 @@ public sealed class PdfFindBar : FindBarBase
     private CancellationTokenSource? _search;
 
     public PdfFindBar(PdfEditor editor)
-        : this(editor, new CheckBox { Content = "Groß-/Kleinschreibung" }, new CheckBox { Content = "Ganzes Wort" })
+        : this(editor, new CheckBox { Content = T("Groß-/Kleinschreibung", "Match case") }, new CheckBox { Content = T("Ganzes Wort", "Whole word") })
     {
     }
 
     private PdfFindBar(PdfEditor editor, CheckBox matchCase, CheckBox wholeWord)
-        : base("Im Dokument suchen", matchCase, wholeWord)
+        : base(T("Im Dokument suchen", "Search in the document"), matchCase, wholeWord)
     {
         _editor = editor;
         _matchCase = matchCase;
@@ -70,7 +70,7 @@ public sealed class PdfFindBar : FindBarBase
     protected override void UpdateCount()
     {
         var hits = _editor.SearchHits.Count;
-        SetCount(SearchText is null ? "" : hits == 0 ? "Keine Treffer" : CountOf(hits, _editor.CurrentHit + 1));
+        SetCount(SearchText is null ? "" : hits == 0 ? T("Keine Treffer", "No results") : CountOf(hits, _editor.CurrentHit + 1));
     }
 
     protected override void FocusDocument() => _editor.FocusDocument();

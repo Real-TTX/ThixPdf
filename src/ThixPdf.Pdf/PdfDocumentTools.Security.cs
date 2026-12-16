@@ -18,7 +18,7 @@ public static partial class PdfDocumentTools
         var owner = string.IsNullOrEmpty(ownerPassword) ? Convert.ToHexString(RandomNumberGenerator.GetBytes(16)) : ownerPassword;
         if (userPassword.Length == 0 && owner.Length == 0)
         {
-            throw new PdfException("Bitte ein Kennwort angeben.");
+            throw new PdfException(T("Bitte ein Kennwort angeben.", "Please enter a password."));
         }
 
         var settings = document.SecuritySettings;

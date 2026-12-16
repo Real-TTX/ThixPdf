@@ -54,7 +54,7 @@ public sealed class PdfBitmap
         {
             using var pixmap = new SKPixmap(info, handle.AddrOfPinnedObject(), Stride);
             using var data = pixmap.Encode(format, quality)
-                ?? throw new PdfException("Das Bild konnte nicht gespeichert werden.");
+                ?? throw new PdfException(T("Das Bild konnte nicht gespeichert werden.", "The image couldn’t be saved."));
             return data.ToArray();
         }
         finally

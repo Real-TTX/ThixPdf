@@ -53,7 +53,7 @@ public abstract class AppDocument
     public bool IsInDrive => Drive is not null;
 
     /// <summary>Where the document lives, for people: the file path, "MatDrive: /Verträge/Mietvertrag.pdf" or "Noch nicht gespeichert".</summary>
-    public string LocationText => Drive is { } drive ? $"MatDrive: {drive.DisplayPath}" : FilePath ?? "Noch nicht gespeichert";
+    public string LocationText => Drive is { } drive ? $"MatDrive: {drive.DisplayPath}" : FilePath ?? T("Noch nicht gespeichert", "Not saved yet");
 
     /// <summary>
     /// True for a document protected with a password (Schützen › Kennwort): its saves (and recovery files) are encrypted. The password

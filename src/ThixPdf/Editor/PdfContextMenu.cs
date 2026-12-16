@@ -43,7 +43,7 @@ public static class PdfContextMenu
             PdfCommandIds.AddText,
             PdfCommandIds.Note,
             PdfCommandIds.TextBox,
-            new CommandMenu.Submenu("Seite", "file", [PdfCommandIds.RotateLeft, PdfCommandIds.RotateRight, null, PdfCommandIds.InsertBlank, PdfCommandIds.Extract, null, PdfCommandIds.DeletePages]),
+            new CommandMenu.Submenu(T("Seite", "Page"), "file", [PdfCommandIds.RotateLeft, PdfCommandIds.RotateRight, null, PdfCommandIds.InsertBlank, PdfCommandIds.Extract, null, PdfCommandIds.DeletePages]),
             null,
             PdfCommandIds.Find,
             PdfCommandIds.Print,

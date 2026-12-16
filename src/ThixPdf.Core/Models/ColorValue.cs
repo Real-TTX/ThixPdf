@@ -30,21 +30,21 @@ public readonly record struct ColorValue(byte R, byte G, byte B, byte A = 255)
 /// <summary>The colours the tools of Kommentieren offer (like the markers on a desk), in the order of the ribbon.</summary>
 public static class MarkupPalette
 {
-    public static IReadOnlyList<(string Name, string Color)> Highlight { get; } =
+    public static IReadOnlyList<(string Name, string Color)> Highlight =>
     [
-        ("Gelb", "#FFE14D"),
-        ("Grün", "#7CE38B"),
-        ("Blau", "#7CC7FF"),
-        ("Rosa", "#FF8FC7"),
+        (T("Gelb", "Yellow"), "#FFE14D"),
+        (T("Grün", "Green"), "#7CE38B"),
+        (T("Blau", "Blue"), "#7CC7FF"),
+        (T("Rosa", "Pink"), "#FF8FC7"),
         ("Orange", "#FFB35C"),
     ];
 
-    public static IReadOnlyList<(string Name, string Color)> Ink { get; } =
+    public static IReadOnlyList<(string Name, string Color)> Ink =>
     [
-        ("Rot", "#D7263D"),
-        ("Blau", "#1F4FA8"),
-        ("Grün", "#1E7B34"),
-        ("Schwarz", "#151515"),
+        (T("Rot", "Red"), "#D7263D"),
+        (T("Blau", "Blue"), "#1F4FA8"),
+        (T("Grün", "Green"), "#1E7B34"),
+        (T("Schwarz", "Black"), "#151515"),
         ("Orange", "#E8710A"),
     ];
 

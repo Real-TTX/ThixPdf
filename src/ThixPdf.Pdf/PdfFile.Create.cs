@@ -82,7 +82,7 @@ public sealed unsafe partial class PdfFile
         var page = PdfiumNative.FPDFPage_New(_document, pageIndex, pageWidth, pageHeight);
         if (page == 0)
         {
-            throw new PdfException("Die Seite konnte nicht erstellt werden.");
+            throw new PdfException(T("Die Seite konnte nicht erstellt werden.", "The page couldn’t be created."));
         }
 
         try

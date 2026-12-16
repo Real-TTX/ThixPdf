@@ -17,8 +17,8 @@ public class PdfException : Exception
 /// <summary>The document is password protected and no or a wrong password was given.</summary>
 public sealed class PdfPasswordException : PdfException
 {
-    public const string PasswordRequiredMessage = "Dieses PDF ist mit einem Kennwort geschützt.";
-    public const string WrongPasswordMessage = "Das Kennwort ist falsch.";
+    public static string PasswordRequiredMessage => T("Dieses PDF ist mit einem Kennwort geschützt.", "This PDF is protected with a password.");
+    public static string WrongPasswordMessage => T("Das Kennwort ist falsch.", "The password is wrong.");
 
     public PdfPasswordException(bool isWrongPassword)
         : base(isWrongPassword ? WrongPasswordMessage : PasswordRequiredMessage)
@@ -33,7 +33,7 @@ public sealed class PdfPasswordException : PdfException
 /// <summary>The data is not a valid PDF or is damaged.</summary>
 public sealed class PdfFormatException : PdfException
 {
-    public const string DefaultMessage = "Die Datei ist kein gültiges PDF oder beschädigt.";
+    public static string DefaultMessage => T("Die Datei ist kein gültiges PDF oder beschädigt.", "The file is not a valid PDF or is damaged.");
 
     public PdfFormatException()
         : base(DefaultMessage)

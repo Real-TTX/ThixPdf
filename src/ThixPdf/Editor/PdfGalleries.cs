@@ -24,8 +24,8 @@ public static class PdfGalleries
 
     public static Control? Create(DocumentWindow window, string id) => id switch
     {
-        StampGallery => new RibbonFlyoutButton(window, PdfCommandIds.Stamp, "Stempel", "stamp", button => Stamps(window, button), tooltip: "Stempel setzen"),
-        SignatureGallery => new RibbonFlyoutButton(window, PdfCommandIds.Signature, "Signatur", "signature", button => Signatures(window, button), tooltip: "Unterschrift oder Kürzel setzen"),
+        StampGallery => new RibbonFlyoutButton(window, PdfCommandIds.Stamp, T("Stempel", "Stamp"), "stamp", button => Stamps(window, button), tooltip: T("Stempel setzen", "Place a stamp")),
+        SignatureGallery => new RibbonFlyoutButton(window, PdfCommandIds.Signature, T("Signatur", "Signature"), "signature", button => Signatures(window, button), tooltip: T("Unterschrift oder Kürzel setzen", "Place a signature or initials")),
         _ => null,
     };
 
@@ -53,24 +53,24 @@ public static class PdfGalleries
             grid.Children.Add(entry);
         }
 
-        var manage = Ui.Button("settings", "Stempel verwalten …");
+        var manage = Ui.Button("settings", T("Stempel verwalten …", "Manage stamps …"));
         manage.Click += (_, _) =>
         {
             button.Close();
             window.ShowBackstage(App.StampsPageId);
         };
-        return new StackPanel { Spacing = 8, Margin = new Thickness(8), Children = { Heading("Stempel – danach auf die Seite klicken"), grid, manage } };
+        return new StackPanel { Spacing = 8, Margin = new Thickness(8), Children = { Heading(T("Stempel – danach auf die Seite klicken", "Stamp – then click on the page")), grid, manage } };
     }
 
     private static Control Signatures(DocumentWindow window, RibbonFlyoutButton button)
     {
         var editor = window.Editor as PdfEditor;
         var panel = new StackPanel { Spacing = 6, Margin = new Thickness(8), MinWidth = 300 };
-        panel.Children.Add(Heading("Signatur – danach auf die Seite klicken"));
+        panel.Children.Add(Heading(T("Signatur – danach auf die Seite klicken", "Signature – then click on the page")));
         var signatures = SignatureService.List(sort: SignatureSort.Kind);
         if (signatures.Count == 0)
         {
-            panel.Children.Add(new TextBlock { Text = SignatureService.IsAllowed ? "Noch keine Signatur gespeichert." : "Signaturen werden auf diesem Computer nicht gespeichert (Richtlinie).", TextWrapping = TextWrapping.Wrap, MaxWidth = 280 }.Themed("MatText.Muted"));
+            panel.Children.Add(new TextBlock { Text = SignatureService.IsAllowed ? T("Noch keine Signatur gespeichert.", "No signature saved yet.") : T("Signaturen werden auf diesem Computer nicht gespeichert (Richtlinie).", "Signatures are not saved on this computer (policy)."), TextWrapping = TextWrapping.Wrap, MaxWidth = 280 }.Themed("MatText.Muted"));
         }
 
         foreach (var signature in signatures)
@@ -83,7 +83,7 @@ public static class PdfGalleries
                 Children =
                 {
                     new TextBlock { Text = signature.Name, FontWeight = FontWeight.SemiBold },
-                    new TextBlock { Text = (signature.Use == SignatureUse.Initials ? "Kürzel" : "Unterschrift") + (signature.IsDefault ? " · Standard" : ""), FontSize = MatTokens.Type.FsSm }.Themed("MatText.Muted"),
+                    new TextBlock { Text = (signature.Use == SignatureUse.Initials ? T("Kürzel", "Initials") : T("Unterschrift", "Signature")) + (signature.IsDefault ? T(" · Standard", " · Default") : ""), FontSize = MatTokens.Type.FsSm }.Themed("MatText.Muted"),
                 },
             };
             var entry = new Button
@@ -109,7 +109,7 @@ public static class PdfGalleries
             panel.Children.Add(entry);
         }
 
-        var draw = Ui.Button("pen-line", "Neue Unterschrift zeichnen …");
+        var draw = Ui.Button("pen-line", T("Neue Unterschrift zeichnen …", "Draw a new signature …"));
         draw.Click += async (_, _) =>
         {
             button.Close();
@@ -122,12 +122,12 @@ public static class PdfGalleries
                 }
                 else
                 {
-                    window.ShowMessage("Klicken Sie auf die Stelle, an der die Unterschrift stehen soll.", InfoSeverity.Info, isClosable: true);
+                    window.ShowMessage(T("Klicken Sie auf die Stelle, an der die Unterschrift stehen soll.", "Click the spot where the signature should go."), InfoSeverity.Info, isClosable: true);
                     editor.PlaceOnNextClick(drawn);
                 }
             }
         };
-        var manage = Ui.Button("settings", "Signaturen verwalten …");
+        var manage = Ui.Button("settings", T("Signaturen verwalten …", "Manage signatures …"));
         manage.Click += (_, _) =>
         {
             button.Close();

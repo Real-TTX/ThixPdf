@@ -40,7 +40,10 @@ public partial class App : DocumentApplication
 
     public override string SampleDocumentName => "Mietvertrag Musterstraße 12";
 
-    public override IReadOnlyList<string> SnapshotScenes => [CommentScene, FormScene, SignScene, PagesScene, DesignScene, FormDesignScene, SignaturesScene, SignatureFormScene, StampsScene, PrintScene];
+    /// <summary>The scenes of the snapshots (also drawn by the UI tests' app in its PDF mode: LanguageTests).</summary>
+    public static IReadOnlyList<string> Scenes { get; } = [CommentScene, FormScene, SignScene, PagesScene, DesignScene, FormDesignScene, SignaturesScene, SignatureFormScene, StampsScene, PrintScene];
+
+    public override IReadOnlyList<string> SnapshotScenes => Scenes;
 
     public override void Initialize()
     {
@@ -68,15 +71,15 @@ public partial class App : DocumentApplication
     /// <summary>Drucken, Signaturen and Stempel in the backstage (also used by the UI tests' app).</summary>
     public static IEnumerable<BackstageItem> BackstageItemsOf(DocumentWindow window) =>
     [
-        new(PrintPageId, "Drucken", "print", () => new PrintPage(window, new PdfPrintSource((PdfEditor)window.Editor)), Shortcut: window.Commands.Find(PdfCommandIds.Print)?.CurrentShortcut),
-        new(SignaturesPageId, "Signaturen", "signature", () => new SignaturesHost()),
-        new(StampsPageId, "Stempel", "stamp", () => new StampsHost()),
+        new(PrintPageId, T("Drucken", "Print"), "print", () => new PrintPage(window, new PdfPrintSource((PdfEditor)window.Editor)), Shortcut: window.Commands.Find(PdfCommandIds.Print)?.CurrentShortcut),
+        new(SignaturesPageId, T("Signaturen", "Signatures"), "signature", () => new SignaturesHost()),
+        new(StampsPageId, T("Stempel", "Stamps"), "stamp", () => new StampsHost()),
     ];
 
     public override IEnumerable<NewTile> NewTiles(DocumentWindow window) =>
     [
-        new("Aus Bildern", "image", "Fotos oder Scans (PNG, JPEG) werden ein PDF – eine Seite je Bild.", () => NewFromImagesAsync(window)),
-        new("Zusammenführen", "files", "Mehrere PDFs werden ein neues PDF, in der gewählten Reihenfolge.", () => NewFromPdfsAsync(window)),
+        new(T("Aus Bildern", "From images"), "image", T("Fotos oder Scans (PNG, JPEG) werden ein PDF – eine Seite je Bild.", "Photos or scans (PNG, JPEG) become a PDF – one page per image."), () => NewFromImagesAsync(window)),
+        new(T("Zusammenführen", "Merge"), "files", T("Mehrere PDFs werden ein neues PDF, in der gewählten Reihenfolge.", "Several PDFs become one new PDF, in the order you choose."), () => NewFromPdfsAsync(window)),
     ];
 
     public override IEnumerable<(string Name, Func<Task<string>> Check)> SelfTestChecks() => [("PDF engine (open, render, text, annotate, forms, pages, password, signature)", PdfSelfTest.RunAsync)];
@@ -93,9 +96,9 @@ public partial class App : DocumentApplication
     {
         var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Bilder für das PDF wählen",
+            Title = T("Bilder für das PDF wählen", "Choose images for the PDF"),
             AllowMultiple = true,
-            FileTypeFilter = [new FilePickerFileType("Bilder") { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp"] }],
+            FileTypeFilter = [new FilePickerFileType(T("Bilder", "Images")) { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp"] }],
         });
         var paths = files.Select(file => file.TryGetLocalPath()).OfType<string>().ToList();
         if (paths.Count == 0)
@@ -103,7 +106,7 @@ public partial class App : DocumentApplication
             return;
         }
 
-        await CreateDocumentFromAsync(owner, "Aus Bildern", async () =>
+        await CreateDocumentFromAsync(owner, T("Aus Bildern", "From images"), async () =>
         {
             var images = new List<byte[]>();
             foreach (var path in paths)
@@ -121,9 +124,9 @@ public partial class App : DocumentApplication
     {
         var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "PDFs zum Zusammenführen wählen",
+            Title = T("PDFs zum Zusammenführen wählen", "Choose PDFs to merge"),
             AllowMultiple = true,
-            FileTypeFilter = [new FilePickerFileType("PDF-Dokumente") { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] }],
+            FileTypeFilter = [new FilePickerFileType(T("PDF-Dokumente", "PDF documents")) { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] }],
         });
         var paths = files.Select(file => file.TryGetLocalPath()).OfType<string>().ToList();
         if (paths.Count == 0)
@@ -131,7 +134,7 @@ public partial class App : DocumentApplication
             return;
         }
 
-        await CreateDocumentFromAsync(owner, "Zusammenführen", async () =>
+        await CreateDocumentFromAsync(owner, T("Zusammenführen", "Merge"), async () =>
         {
             using var merged = PdfFile.CreateEmpty();
             foreach (var path in paths)
@@ -155,11 +158,11 @@ public partial class App : DocumentApplication
         }
         catch (PdfPasswordException)
         {
-            owner.ShowMessage("Ein gewähltes PDF ist mit einem Kennwort geschützt. Öffnen Sie es und entfernen Sie das Kennwort zuerst.", InfoSeverity.Error, isClosable: true);
+            owner.ShowMessage(T("Ein gewähltes PDF ist mit einem Kennwort geschützt. Öffnen Sie es und entfernen Sie das Kennwort zuerst.", "One of the chosen PDFs is protected with a password. Open it and remove the password first."), InfoSeverity.Error, isClosable: true);
         }
         catch (Exception exception) when (exception is PdfException or IOException)
         {
-            owner.ShowMessage($"Das PDF lässt sich nicht erstellen: {exception.Message}", InfoSeverity.Error, isClosable: true);
+            owner.ShowMessage(F("Das PDF lässt sich nicht erstellen: {0}", "The PDF can’t be created: {0}", exception.Message), InfoSeverity.Error, isClosable: true);
         }
     }
 }

@@ -197,7 +197,7 @@ public sealed class SignaturePad : Control
         context.DrawLine(line, new Point(box.X, baseline), new Point(box.Right, baseline));
         if (_strokes.Count == 0)
         {
-            var hint = new FormattedText("Hier unterschreiben", System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+            var hint = new FormattedText(T("Hier unterschreiben", "Sign here"), System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
                 Typeface.Default, 13, DocumentPaint.Theme(this, "Mat.TextFaint"));
             context.DrawText(hint, new Point(box.X, baseline + 6));
             context.DrawText(new FormattedText("✕", System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, 16,

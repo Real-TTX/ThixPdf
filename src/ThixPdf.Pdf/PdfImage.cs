@@ -56,12 +56,12 @@ public sealed class PdfImage
     {
         ArgumentNullException.ThrowIfNull(data);
         using var stream = new SKMemoryStream(data);
-        using var codec = SKCodec.Create(stream) ?? throw new PdfException("Das Bild konnte nicht gelesen werden.");
+        using var codec = SKCodec.Create(stream) ?? throw new PdfException(T("Das Bild konnte nicht gelesen werden.", "The image couldn’t be read."));
         var width = codec.Info.Width;
         var height = codec.Info.Height;
         if (width <= 0 || height <= 0)
         {
-            throw new PdfException("Das Bild konnte nicht gelesen werden.");
+            throw new PdfException(T("Das Bild konnte nicht gelesen werden.", "The image couldn’t be read."));
         }
 
         var origin = codec.EncodedOrigin;
@@ -131,7 +131,7 @@ public sealed class PdfImage
         }
 
         using var stream = new SKMemoryStream(_encoded!);
-        using var codec = SKCodec.Create(stream) ?? throw new PdfException("Das Bild konnte nicht gelesen werden.");
+        using var codec = SKCodec.Create(stream) ?? throw new PdfException(T("Das Bild konnte nicht gelesen werden.", "The image couldn’t be read."));
         var sourceWidth = codec.Info.Width;
         var sourceHeight = codec.Info.Height;
         var info = new SKImageInfo(sourceWidth, sourceHeight, SKColorType.Bgra8888, SKAlphaType.Unpremul);
@@ -142,7 +142,7 @@ public sealed class PdfImage
             var result = codec.GetPixels(info, handle.AddrOfPinnedObject());
             if (result != SKCodecResult.Success && result != SKCodecResult.IncompleteInput)
             {
-                throw new PdfException("Das Bild konnte nicht gelesen werden.");
+                throw new PdfException(T("Das Bild konnte nicht gelesen werden.", "The image couldn’t be read."));
             }
         }
         finally

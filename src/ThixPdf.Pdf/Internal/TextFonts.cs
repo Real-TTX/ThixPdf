@@ -145,7 +145,7 @@ internal sealed class TextFontCache
         var handle = PdfiumNative.FPDFText_LoadStandardFont(document, name);
         if (handle == 0)
         {
-            throw new PdfException("Die Schrift konnte nicht geladen werden.");
+            throw new PdfException(T("Die Schrift konnte nicht geladen werden.", "The font couldn’t be loaded."));
         }
 
         var font = TextFont.Standard(handle);

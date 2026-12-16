@@ -26,7 +26,7 @@ public static class DocumentService
     {
         var fullPath = FullPath(path);
         var type = AppInfo.Definition.SupportedTypeOf(fullPath)
-                   ?? throw new BusinessException($"{AppInfo.ProductName} kann „{Path.GetFileName(fullPath)}“ (noch) nicht öffnen. Unterstützt: {SupportedList()}.");
+                   ?? throw new BusinessException(F("{0} kann „{1}“ (noch) nicht öffnen. Unterstützt: {2}.", "{0} can’t open “{1}” (yet). Supported: {2}.", AppInfo.ProductName, Path.GetFileName(fullPath), SupportedList()));
         var document = Load(fullPath, type, create, password);
         RecentDocuments.Add(fullPath);
         return document;
@@ -45,7 +45,7 @@ public static class DocumentService
             }
             catch (Exception exception) when (exception is IOException or FormatException or InvalidDataException or System.Text.DecoderFallbackException)
             {
-                throw new BusinessException($"„{Path.GetFileName(fullPath)}“ ist beschädigt oder kein gültiges Dokument ({exception.Message}).");
+                throw new BusinessException(F("„{0}“ ist beschädigt oder kein gültiges Dokument ({1}).", "“{0}” is damaged or not a valid document ({1}).", Path.GetFileName(fullPath), exception.Message));
             }
         }
 
@@ -58,12 +58,12 @@ public static class DocumentService
     {
         if (document.IsInDrive)
         {
-            throw new BusinessException("Dieses Dokument liegt in MatDrive und wird dort gespeichert.");
+            throw new BusinessException(T("Dieses Dokument liegt in MatDrive und wird dort gespeichert.", "This document is in MatDrive and is saved there."));
         }
 
         if (document.FilePath is null)
         {
-            throw new BusinessException("Das Dokument hat noch keinen Speicherort. Bitte „Speichern unter“ verwenden.");
+            throw new BusinessException(T("Das Dokument hat noch keinen Speicherort. Bitte „Speichern unter“ verwenden.", "The document has no location yet. Please use “Save as”."));
         }
 
         SaveAs(document, document.FilePath);
@@ -123,7 +123,7 @@ public static class DocumentService
 
     /// <summary>"„Bericht.txt“ kann nicht mit einem Kennwort geschützt werden. Ohne Kennwort speichern?"</summary>
     public static string PasswordLossQuestion(string path) =>
-        $"„{Path.GetFileName(path.Trim())}“ kann nicht mit einem Kennwort geschützt werden. Ohne Kennwort speichern?";
+        F("„{0}“ kann nicht mit einem Kennwort geschützt werden. Ohne Kennwort speichern?", "“{0}” can’t be protected with a password. Save without a password?", Path.GetFileName(path.Trim()));
 
     /// <summary>
     /// "Kennwort" (Schützen): the password typed twice protects the document from its next save on; both empty remove the
@@ -147,7 +147,7 @@ public static class DocumentService
 
         if (AppInfo.Definition.SupportedTypeOf(fullPath) is null)
         {
-            throw new BusinessException($"Als „{Path.GetExtension(fullPath)}“ kann {AppInfo.ProductName} (noch) nicht speichern. Möglich: {SaveAsList()}.", "FileName");
+            throw new BusinessException(F("Als „{0}“ kann {1} (noch) nicht speichern. Möglich: {2}.", "{1} can’t save as “{0}” (yet). Possible: {2}.", Path.GetExtension(fullPath), AppInfo.ProductName, SaveAsList()), "FileName");
         }
 
         return fullPath;
@@ -189,7 +189,7 @@ public static class DocumentService
     public static T Recover<T>(RecoveryInfo info, Func<string, T> create, string? password = null)
         where T : AppDocument
     {
-        var document = create($"{Path.GetFileNameWithoutExtension(info.Title)} (wiederhergestellt)");
+        var document = create(F("{0} (wiederhergestellt)", "{0} (recovered)", Path.GetFileNameWithoutExtension(info.Title)));
         using (var content = DocumentFiles.ReadRecovery(info.Id))
         {
             try
@@ -198,7 +198,7 @@ public static class DocumentService
             }
             catch (Exception exception) when (exception is IOException or FormatException or InvalidDataException or System.Text.DecoderFallbackException)
             {
-                throw new BusinessException($"Die Wiederherstellungsdatei von „{info.Title}“ ist beschädigt ({exception.Message}).");
+                throw new BusinessException(F("Die Wiederherstellungsdatei von „{0}“ ist beschädigt ({1}).", "The recovery file of “{0}” is damaged ({1}).", info.Title, exception.Message));
             }
         }
 
@@ -223,7 +223,7 @@ public static class DocumentService
     {
         if (string.IsNullOrWhiteSpace(path))
         {
-            throw new BusinessException("Bitte einen Dateinamen angeben.", "FileName");
+            throw new BusinessException(T("Bitte einen Dateinamen angeben.", "Please enter a file name."), "FileName");
         }
 
         try
@@ -232,7 +232,7 @@ public static class DocumentService
         }
         catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
         {
-            throw new BusinessException("Dieser Dateiname ist ungültig.", "FileName");
+            throw new BusinessException(T("Dieser Dateiname ist ungültig.", "This file name is not valid."), "FileName");
         }
     }
 }

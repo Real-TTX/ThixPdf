@@ -61,13 +61,13 @@ public static partial class PdfDocumentTools
         }
         catch (CryptographicException exception)
         {
-            throw new PdfException("Das Kennwort des Zertifikats ist falsch oder die Zertifikatsdatei ist ungültig.", exception);
+            throw new PdfException(T("Das Kennwort des Zertifikats ist falsch oder die Zertifikatsdatei ist ungültig.", "The password of the certificate is wrong or the certificate file is not valid."), exception);
         }
 
         if (!certificate.HasPrivateKey)
         {
             certificate.Dispose();
-            throw new PdfException("Das Zertifikat enthält keinen privaten Schlüssel und kann nicht zum Signieren verwendet werden.");
+            throw new PdfException(T("Das Zertifikat enthält keinen privaten Schlüssel und kann nicht zum Signieren verwendet werden.", "The certificate contains no private key and can’t be used for signing."));
         }
 
         return certificate;

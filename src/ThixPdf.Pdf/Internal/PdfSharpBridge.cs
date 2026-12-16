@@ -9,7 +9,7 @@ namespace ThixPdf.Pdf.Internal;
 /// </summary>
 internal static class PdfSharpBridge
 {
-    public const string ProcessingFailedMessage = "Das PDF konnte nicht verarbeitet werden.";
+    public static string ProcessingFailedMessage => T("Das PDF konnte nicht verarbeitet werden.", "The PDF couldn’t be processed.");
 
     /// <summary>Opens <paramref name="pdf"/> with PDFium and returns unencrypted, normalised bytes.</summary>
     public static byte[] Normalize(byte[] pdf, string? password)

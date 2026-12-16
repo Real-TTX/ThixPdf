@@ -10,13 +10,13 @@ namespace ThixPdf.Editor;
 /// </summary>
 public sealed class PdfPrintSource(PdfEditor editor) : IPrintSource
 {
-    public IReadOnlyList<string> Scopes { get; } = ["Dokument und Kommentare", "Nur das Dokument"];
+    public IReadOnlyList<string> Scopes { get; } = [T("Dokument und Kommentare", "Document and comments"), T("Nur das Dokument", "Document only")];
 
     public int Scope { get; set; }
 
-    public IReadOnlyList<string> Variants { get; } = ["Farbe", "Graustufen"];
+    public IReadOnlyList<string> Variants { get; } = [T("Farbe", "Color"), T("Graustufen", "Grayscale")];
 
-    public string VariantLabel => "Farbe";
+    public string VariantLabel => T("Farbe", "Color");
 
     public int Variant { get; set; }
 

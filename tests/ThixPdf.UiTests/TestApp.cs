@@ -108,7 +108,31 @@ public sealed class TestApp : DocumentApplication
         });
     }
 
-    protected override void FillSampleDocument(AppDocument document) => ((TestTextDocument)document).Set("Beispiel");
+    protected override void FillSampleDocument(AppDocument document)
+    {
+        if (document is PdfDocument pdf)
+        {
+            pdf.Load(SamplePdf.Contract());
+            return;
+        }
+
+        ((TestTextDocument)document).Set("Beispiel");
+    }
+
+    // ThixPdf's snapshots in the PDF mode (LanguageTests draws them in English)
+    public override string SampleDocumentName => PdfMode ? "Mietvertrag Musterstraße 12" : base.SampleDocumentName;
+
+    public override IReadOnlyList<string> SnapshotScenes => PdfMode ? ThixPdf.App.Scenes : base.SnapshotScenes;
+
+    public override TopLevel ShowSnapshotScene(DocumentWindow window, string name) => PdfMode ? PdfSnapshots.Show(this, window, name) : base.ShowSnapshotScene(window, name);
+
+    public override void EndSnapshotScene(DocumentWindow window, string name, TopLevel shown)
+    {
+        if (PdfMode)
+        {
+            PdfSnapshots.End(window, name, shown);
+        }
+    }
 }
 
 /// <summary>Text with an undo stack of whole texts.</summary>

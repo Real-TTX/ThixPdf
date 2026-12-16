@@ -170,7 +170,7 @@ public sealed unsafe partial class PdfFile
         if (PdfiumNative.FORM_SetIndexSelected(_formHandle, page, optionIndex, 1) == 0)
         {
             PdfiumNative.FORM_ForceToKillFocus(_formHandle);
-            throw new PdfException("Die Auswahl konnte nicht gesetzt werden.");
+            throw new PdfException(T("Die Auswahl konnte nicht gesetzt werden.", "The choice couldn’t be set."));
         }
 
         PdfiumNative.FORM_ForceToKillFocus(_formHandle);
@@ -180,7 +180,7 @@ public sealed unsafe partial class PdfFile
     {
         if (_formHandle == 0)
         {
-            throw new PdfException("Das Dokument enthält kein Formular.");
+            throw new PdfException(T("Das Dokument enthält kein Formular.", "The document contains no form."));
         }
 
         var count = PdfiumNative.FPDFPage_GetAnnotCount(page);
@@ -203,7 +203,7 @@ public sealed unsafe partial class PdfFile
         if ((PdfiumNative.FPDFAnnot_GetFormFieldFlags(_formHandle, handle) & FieldFlagReadOnly) != 0)
         {
             annotation.Dispose();
-            throw new PdfException("Das Formularfeld ist schreibgeschützt.");
+            throw new PdfException(T("Das Formularfeld ist schreibgeschützt.", "The form field is read-only."));
         }
 
         return annotation;
@@ -214,7 +214,7 @@ public sealed unsafe partial class PdfFile
         PdfiumNative.FORM_ForceToKillFocus(_formHandle);
         if (PdfiumNative.FORM_SetFocusedAnnot(_formHandle, annotation) == 0)
         {
-            throw new PdfException("Das Formularfeld kann nicht bearbeitet werden.");
+            throw new PdfException(T("Das Formularfeld kann nicht bearbeitet werden.", "The form field can’t be edited."));
         }
     }
 }

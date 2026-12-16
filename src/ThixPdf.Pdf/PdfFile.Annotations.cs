@@ -367,7 +367,7 @@ public sealed unsafe partial class PdfFile
             }
             else
             {
-                throw new PdfException("Die Farbe dieser Anmerkung kann nicht geändert werden.");
+                throw new PdfException(T("Die Farbe dieser Anmerkung kann nicht geändert werden.", "The color of this annotation can’t be changed."));
             }
         }
 
@@ -399,7 +399,7 @@ public sealed unsafe partial class PdfFile
         {
             if (PdfiumNative.FPDFPage_RemoveAnnot(page, index) == 0)
             {
-                throw new PdfException("Die Anmerkung konnte nicht entfernt werden.");
+                throw new PdfException(T("Die Anmerkung konnte nicht entfernt werden.", "The annotation couldn’t be removed."));
             }
         }
     }
@@ -517,7 +517,7 @@ public sealed unsafe partial class PdfFile
         var annotation = PdfiumNative.FPDFPage_CreateAnnot(page, subtype);
         if (annotation == 0)
         {
-            throw new PdfException("Die Anmerkung konnte nicht erstellt werden.");
+            throw new PdfException(T("Die Anmerkung konnte nicht erstellt werden.", "The annotation couldn’t be created."));
         }
 
         int index;
@@ -572,7 +572,7 @@ public sealed unsafe partial class PdfFile
     {
         if (PdfiumNative.FPDFAnnot_SetColor(annotation, colorType, color.R, color.G, color.B, color.A) == 0)
         {
-            throw new PdfException("Die Farbe der Anmerkung konnte nicht gesetzt werden.");
+            throw new PdfException(T("Die Farbe der Anmerkung konnte nicht gesetzt werden.", "The color of the annotation couldn’t be set."));
         }
     }
 
@@ -580,7 +580,7 @@ public sealed unsafe partial class PdfFile
     {
         if (PdfiumNative.FPDFAnnot_SetRect(annotation, &rect) == 0)
         {
-            throw new PdfException("Die Position der Anmerkung konnte nicht gesetzt werden.");
+            throw new PdfException(T("Die Position der Anmerkung konnte nicht gesetzt werden.", "The position of the annotation couldn’t be set."));
         }
     }
 
@@ -661,7 +661,7 @@ public sealed unsafe partial class PdfFile
             {
                 if (PdfiumNative.FPDFAnnot_AddInkStroke(annotation, pointer, (nuint)points.Length) < 0)
                 {
-                    throw new PdfException("Die Freihandlinie konnte nicht gespeichert werden.");
+                    throw new PdfException(T("Die Freihandlinie konnte nicht gespeichert werden.", "The freehand line couldn’t be saved."));
                 }
             }
         }
@@ -779,7 +779,7 @@ public sealed unsafe partial class PdfFile
                     PdfiumNative.FPDFPageObj_Destroy(objects[j]);
                 }
 
-                throw new PdfException("Die Darstellung der Anmerkung konnte nicht erstellt werden.");
+                throw new PdfException(T("Die Darstellung der Anmerkung konnte nicht erstellt werden.", "The appearance of the annotation couldn’t be created."));
             }
         }
 

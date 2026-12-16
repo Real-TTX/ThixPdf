@@ -131,10 +131,10 @@ public sealed class DocumentWindow : MatWindow
         };
 
         _unsavedMarker.Use(Shape.FillProperty, "Mat.Accent");
-        ToolTip.SetTip(_unsavedMarker, "Ungespeicherte Änderungen");
+        ToolTip.SetTip(_unsavedMarker, T("Ungespeicherte Änderungen", "Unsaved changes"));
         _protectedMarker.Use(MatIcon.ForegroundProperty, "Mat.TextMuted");
-        ToolTip.SetTip(_protectedMarker, "Mit Kennwort geschützt");
-        AutomationProperties.SetName(_protectedMarker, "Mit Kennwort geschützt");
+        ToolTip.SetTip(_protectedMarker, T("Mit Kennwort geschützt", "Protected with a password"));
+        AutomationProperties.SetName(_protectedMarker, T("Mit Kennwort geschützt", "Protected with a password"));
 
         var layout = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,Auto,*,Auto") };
         var editorArea = new Border { Child = _editorHost, ClipToBounds = true }.Use(Border.BackgroundProperty, "Mat.Bg");
@@ -272,7 +272,7 @@ public sealed class DocumentWindow : MatWindow
             return await SaveAsAsync();
         }
 
-        return await GuardAsync("Speichern", () => DocumentService.Save(Document));
+        return await GuardAsync(T("Speichern", "Save"), () => DocumentService.Save(Document));
     }
 
     /// <summary>
@@ -300,7 +300,7 @@ public sealed class DocumentWindow : MatWindow
 
         if (result.Outcome == DriveSaveOutcome.ChangedMeanwhile)
         {
-            throw new BusinessException($"{result.Message} Bitte versuchen Sie es noch einmal.");
+            throw new BusinessException(F("{0} Bitte versuchen Sie es noch einmal.", "{0} Please try again.", result.Message));
         }
 
         ShowDriveMessage(null);
@@ -326,7 +326,7 @@ public sealed class DocumentWindow : MatWindow
             case DriveConflictChoice.Overwrite:
                 return await SaveToDriveAsync(() => DriveService.OverwriteAsync(Document, conflict.Current));
             default:
-                ShowDriveMessage($"„{drive.Name}“ ist auf diesem Computer gespeichert. Die Fassung in MatDrive wurde inzwischen geändert – „Konflikt“ oben rechts fragt erneut.");
+                ShowDriveMessage(F("„{0}“ ist auf diesem Computer gespeichert. Die Fassung in MatDrive wurde inzwischen geändert – „Konflikt“ oben rechts fragt erneut.", "“{0}” is saved on this computer. The version in MatDrive has changed in the meantime – “Conflict” at the top right asks again.", drive.Name));
                 return true;
         }
     }
@@ -359,7 +359,7 @@ public sealed class DocumentWindow : MatWindow
         catch (BusinessException exception)
         {
             RefreshDocumentState();
-            await QuestionDialog.ShowMessageAsync(this, "Hochladen nicht möglich", exception.Message);
+            await QuestionDialog.ShowMessageAsync(this, T("Hochladen nicht möglich", "Could not upload"), exception.Message);
             UpdateRetryTimer();
             return !Document.IsDirty;
         }
@@ -478,7 +478,7 @@ public sealed class DocumentWindow : MatWindow
     /// <summary>Saves the document as <paramref name="path"/> (the Speichern-unter page, tests). True when it is saved.</summary>
     public async Task<bool> SaveToAsync(string path)
     {
-        return await _editor.ConfirmSaveAsync(path) && await GuardAsync("Speichern unter", () => DocumentService.SaveAs(Document, path));
+        return await _editor.ConfirmSaveAsync(path) && await GuardAsync(T("Speichern unter", "Save as"), () => DocumentService.SaveAs(Document, path));
     }
 
     /// <summary>True when the document's type can carry a password (a new document is saved in the app's own type).</summary>
@@ -501,8 +501,8 @@ public sealed class DocumentWindow : MatWindow
         }
 
         ShowMessage(Document.HasPassword
-            ? $"„{Document.Title}“ wird beim nächsten Speichern mit dem Kennwort verschlüsselt."
-            : $"Der Kennwortschutz von „{Document.Title}“ wird beim nächsten Speichern entfernt.", InfoSeverity.Info, isClosable: true);
+            ? F("„{0}“ wird beim nächsten Speichern mit dem Kennwort verschlüsselt.", "“{0}” will be encrypted with the password the next time you save it.", Document.Title)
+            : F("Der Kennwortschutz von „{0}“ wird beim nächsten Speichern entfernt.", "The password protection of “{0}” will be removed the next time you save it.", Document.Title), InfoSeverity.Info, isClosable: true);
         return true;
     }
 
@@ -626,143 +626,143 @@ public sealed class DocumentWindow : MatWindow
     /// <summary>Neu, Öffnen, Speichern, Speichern unter, Kennwort, Schließen: the flows of a document app.</summary>
     private void RegisterDocumentCommands()
     {
-        Commands.Add(new AppCommand(CommonCommandIds.New, "Neu", () => _app.NewDocumentWindow())
+        Commands.Add(new AppCommand(CommonCommandIds.New, T("Neu", "New"), () => _app.NewDocumentWindow())
         {
             Icon = "file-new",
             Shortcut = "Ctrl+N",
-            Description = "Erstellt ein neues, leeres Dokument in einem eigenen Fenster.",
-            Keywords = ["leer", "erstellen", "anlegen", "dokument"],
+            Description = T("Erstellt ein neues, leeres Dokument in einem eigenen Fenster.", "Creates a new blank document in a window of its own."),
+            Keywords = IsGerman ? ["leer", "erstellen", "anlegen", "dokument"] : ["blank", "create", "new", "document"],
         });
-        Commands.Add(new AppCommand(CommonCommandIds.Open, "Öffnen", () => ShowBackstage(OpenPageId))
+        Commands.Add(new AppCommand(CommonCommandIds.Open, T("Öffnen", "Open"), () => ShowBackstage(OpenPageId))
         {
             Icon = "folder-open",
             Shortcut = "Ctrl+O",
-            Description = "Öffnet ein Dokument – zuletzt verwendet, aus MatDrive oder auf diesem Computer.",
-            Keywords = ["laden", "datei", "zuletzt", "cloud", "matdrive"],
+            Description = T("Öffnet ein Dokument – zuletzt verwendet, aus MatDrive oder auf diesem Computer.", "Opens a document – a recent one, from MatDrive or on this computer."),
+            Keywords = IsGerman ? ["laden", "datei", "zuletzt", "cloud", "matdrive"] : ["load", "file", "recent", "cloud", "matdrive"],
         });
-        Commands.Add(new AppCommand(CommonCommandIds.Save, "Speichern", SaveAsync)
+        Commands.Add(new AppCommand(CommonCommandIds.Save, T("Speichern", "Save"), SaveAsync)
         {
             Icon = "save",
             Shortcut = "Ctrl+S",
-            Description = "Speichert das Dokument unter seinem Namen.",
-            Keywords = ["sichern", "ablegen"],
+            Description = T("Speichert das Dokument unter seinem Namen.", "Saves the document under its name."),
+            Keywords = IsGerman ? ["sichern", "ablegen"] : ["store", "keep"],
         });
-        Commands.Add(new AppCommand(CommonCommandIds.SaveAs, "Speichern unter", SaveAsAsync)
+        Commands.Add(new AppCommand(CommonCommandIds.SaveAs, T("Speichern unter", "Save as"), SaveAsAsync)
         {
             Icon = "save-as",
             Shortcut = "F12",
             MacShortcut = "Ctrl+Shift+S",
-            Description = "Speichert das Dokument unter einem neuen Namen oder an einem anderen Ort.",
-            Keywords = ["kopie", "umbenennen", "exportieren", "sichern"],
+            Description = T("Speichert das Dokument unter einem neuen Namen oder an einem anderen Ort.", "Saves the document under a new name or in another place."),
+            Keywords = IsGerman ? ["kopie", "umbenennen", "exportieren", "sichern"] : ["copy", "rename", "export", "store"],
         });
-        Commands.Add(new AppCommand(CommonCommandIds.Encrypt, "Mit Kennwort schützen", EncryptAsync)
+        Commands.Add(new AppCommand(CommonCommandIds.Encrypt, T("Mit Kennwort schützen", "Protect with Password"), EncryptAsync)
         {
             Icon = "lock",
-            Description = "Schützt das PDF mit einem Kennwort (AES-256) – ohne das Kennwort lässt es sich nicht öffnen.",
-            Keywords = ["kennwort", "passwort", "verschlüsseln", "schützen", "dokument schützen", "entschlüsseln", "kennwort entfernen"],
+            Description = T("Schützt das PDF mit einem Kennwort (AES-256) – ohne das Kennwort lässt es sich nicht öffnen.", "Protects the PDF with a password (AES-256) – without the password it can’t be opened."),
+            Keywords = IsGerman ? ["kennwort", "passwort", "verschlüsseln", "schützen", "dokument schützen", "entschlüsseln", "kennwort entfernen"] : ["password", "encrypt", "protect", "protect document", "decrypt", "remove password"],
             CanExecute = () => CanProtectDocument,
             IsChecked = () => Document.HasPassword,
         });
-        Commands.Add(new AppCommand(CommonCommandIds.Close, "Schließen", CloseDocumentAsync)
+        Commands.Add(new AppCommand(CommonCommandIds.Close, T("Schließen", "Close"), CloseDocumentAsync)
         {
             Icon = "x",
             Shortcut = "Ctrl+W",
-            Description = "Schließt dieses Dokument und sein Fenster.",
-            Keywords = ["beenden", "fenster"],
+            Description = T("Schließt dieses Dokument und sein Fenster.", "Closes this document and its window."),
+            Keywords = IsGerman ? ["beenden", "fenster"] : ["quit", "window"],
         });
     }
 
     /// <summary>The commands every window has: undo, the backstage, the ribbon, zoom, settings, info, updates.</summary>
     private void RegisterWindowCommands()
     {
-        Commands.Add(new AppCommand(CommonCommandIds.Undo, "Rückgängig", () => Document.Undo())
+        Commands.Add(new AppCommand(CommonCommandIds.Undo, T("Rückgängig", "Undo"), () => Document.Undo())
         {
             Icon = "undo",
             Shortcut = "Ctrl+Z",
             CanExecute = () => Document.CanUndo,
-            Keywords = ["zurück", "widerrufen"],
+            Keywords = IsGerman ? ["zurück", "widerrufen"] : ["back", "revert"],
             YieldsToTextField = true,
         });
-        Commands.Add(new AppCommand(CommonCommandIds.Redo, "Wiederholen", () => Document.Redo())
+        Commands.Add(new AppCommand(CommonCommandIds.Redo, T("Wiederholen", "Redo"), () => Document.Redo())
         {
             Icon = "redo",
             Shortcut = "Ctrl+Y",
             MacShortcut = "Ctrl+Shift+Z",
             CanExecute = () => Document.CanRedo,
-            Keywords = ["wiederherstellen"],
+            Keywords = IsGerman ? ["wiederherstellen"] : ["restore", "repeat"],
             YieldsToTextField = true,
         });
-        Commands.Add(new AppCommand(CommonCommandIds.Backstage, "Datei", () => ShowBackstage(null))
+        Commands.Add(new AppCommand(CommonCommandIds.Backstage, T("Datei", "File"), () => ShowBackstage(null))
         {
             Icon = "file",
             IsSearchable = false,
         });
-        Commands.Add(new AppCommand(CommonCommandIds.ToggleRibbon, "Menüband reduzieren", () => Ribbon.ToggleCollapsed())
+        Commands.Add(new AppCommand(CommonCommandIds.ToggleRibbon, T("Menüband reduzieren", "Collapse the Ribbon"), () => Ribbon.ToggleCollapsed())
         {
             Icon = "chevron-up",
             Shortcut = "Ctrl+F1",
             MacShortcut = "Ctrl+Alt+R", // ⌥⌘R, MatRibbon's key on macOS
-            Description = "Zeigt vom Menüband nur die Registerkarten – oder wieder alles.",
-            Keywords = ["menüband", "ausblenden", "einblenden", "ribbon", "platz"],
+            Description = T("Zeigt vom Menüband nur die Registerkarten – oder wieder alles.", "Shows only the tabs of the ribbon – or everything again."),
+            Keywords = IsGerman ? ["menüband", "ausblenden", "einblenden", "ribbon", "platz"] : ["ribbon", "hide", "show", "collapse", "space"],
             IsChecked = () => Ribbon.IsCollapsed,
         });
-        Commands.Add(new AppCommand(CommonCommandIds.ZoomIn, "Vergrößern", () => _editor.Zoom = Math.Floor((_editor.Zoom / 10) + 1) * 10)
+        Commands.Add(new AppCommand(CommonCommandIds.ZoomIn, T("Vergrößern", "Zoom In"), () => _editor.Zoom = Math.Floor((_editor.Zoom / 10) + 1) * 10)
         {
             Icon = "zoom-in",
-            Description = "Zeigt das Dokument größer an.",
-            Keywords = ["zoom", "größer", "lupe"],
+            Description = T("Zeigt das Dokument größer an.", "Shows the document larger."),
+            Keywords = IsGerman ? ["zoom", "größer", "lupe"] : ["zoom", "larger", "magnify"],
             CanExecute = () => _editor.Zoom < DocumentEditor.MaxZoom,
         });
-        Commands.Add(new AppCommand(CommonCommandIds.ZoomOut, "Verkleinern", () => _editor.Zoom = Math.Ceiling((_editor.Zoom / 10) - 1) * 10)
+        Commands.Add(new AppCommand(CommonCommandIds.ZoomOut, T("Verkleinern", "Zoom Out"), () => _editor.Zoom = Math.Ceiling((_editor.Zoom / 10) - 1) * 10)
         {
             Icon = "zoom-out",
-            Description = "Zeigt das Dokument kleiner an.",
-            Keywords = ["zoom", "kleiner", "lupe"],
+            Description = T("Zeigt das Dokument kleiner an.", "Shows the document smaller."),
+            Keywords = IsGerman ? ["zoom", "kleiner", "lupe"] : ["zoom", "smaller", "magnify"],
             CanExecute = () => _editor.Zoom > DocumentEditor.MinZoom,
         });
-        Commands.Add(new AppCommand(CommonCommandIds.Zoom100, "100 %", () => _editor.Zoom = 100)
+        Commands.Add(new AppCommand(CommonCommandIds.Zoom100, T("100 %", "100%"), () => _editor.Zoom = 100)
         {
             Icon = "search",
-            Description = "Zeigt das Dokument in Originalgröße.",
-            Keywords = ["zoom", "originalgröße", "hundert"],
+            Description = T("Zeigt das Dokument in Originalgröße.", "Shows the document at its actual size."),
+            Keywords = IsGerman ? ["zoom", "originalgröße", "hundert"] : ["zoom", "actual size", "hundred"],
         });
-        Commands.Add(new AppCommand(CommonCommandIds.Settings, "Einstellungen", () => ShowBackstage(SettingsPageId))
+        Commands.Add(new AppCommand(CommonCommandIds.Settings, T("Einstellungen", "Settings"), () => ShowBackstage(SettingsPageId))
         {
             Icon = "settings",
-            Description = "Erscheinungsbild, Speichern, Updates.",
-            Keywords = ["optionen", "erscheinungsbild", "dunkel", "hell", "speicherort", "autostart"],
+            Description = T("Erscheinungsbild, Speichern, Updates.", "Appearance, saving, updates."),
+            Keywords = IsGerman ? ["optionen", "erscheinungsbild", "dunkel", "hell", "speicherort", "autostart"] : ["options", "appearance", "dark", "light", "save location", "autostart", "language"],
         });
-        Commands.Add(new AppCommand(CommonCommandIds.About, "Info", () => ShowBackstage(AboutPageId))
+        Commands.Add(new AppCommand(CommonCommandIds.About, T("Info", "About"), () => ShowBackstage(AboutPageId))
         {
             Icon = "info",
-            Description = $"Version und Kanal von {AppInfo.ProductName}.",
-            Keywords = ["version", "über", "hilfe"],
+            Description = F("Version und Kanal von {0}.", "Version and channel of {0}.", AppInfo.ProductName),
+            Keywords = IsGerman ? ["version", "über", "hilfe"] : ["version", "about", "help"],
         });
-        Commands.Add(new AppCommand(CommonCommandIds.CheckForUpdates, "Nach Updates suchen", () => ShowSettings(SettingsPage.UpdatesTab))
+        Commands.Add(new AppCommand(CommonCommandIds.CheckForUpdates, T("Nach Updates suchen", "Check for updates"), () => ShowSettings(SettingsPage.UpdatesTab))
         {
             Icon = "download",
-            Keywords = ["update", "aktualisieren", "version"],
+            Keywords = IsGerman ? ["update", "aktualisieren", "version"] : ["update", "upgrade", "version"],
         });
     }
 
     private BackstageContent BuildBackstage() => IsWorkspace
         ? new(
             [.. _app.CreateBackstageItems(this)],
-            new BackstageItem(SettingsPageId, "Einstellungen", "settings", () => new SettingsPage(this)),
-            new BackstageItem(AboutPageId, "Info", "info", () => new AboutPage(this)),
+            new BackstageItem(SettingsPageId, T("Einstellungen", "Settings"), "settings", () => new SettingsPage(this)),
+            new BackstageItem(AboutPageId, T("Info", "About"), "info", () => new AboutPage(this)),
             AppInfo.Version,
             AppInfo.Channel)
         : new(
         [
-            new BackstageItem(NewPageId, "Neu", "file-new", () => new NewPage(this), Shortcut: ShortcutOf(CommonCommandIds.New)),
-            new BackstageItem(OpenPageId, "Öffnen", "folder-open", () => new OpenPage(this), Shortcut: ShortcutOf(CommonCommandIds.Open)),
-            new BackstageItem(SaveItemId, "Speichern", "save", Run: async () => await SaveAsync(), Shortcut: ShortcutOf(CommonCommandIds.Save)),
-            new BackstageItem(SaveAsPageId, "Speichern unter", "save-as", () => new SaveAsPage(this), Shortcut: ShortcutOf(CommonCommandIds.SaveAs)),
+            new BackstageItem(NewPageId, T("Neu", "New"), "file-new", () => new NewPage(this), Shortcut: ShortcutOf(CommonCommandIds.New)),
+            new BackstageItem(OpenPageId, T("Öffnen", "Open"), "folder-open", () => new OpenPage(this), Shortcut: ShortcutOf(CommonCommandIds.Open)),
+            new BackstageItem(SaveItemId, T("Speichern", "Save"), "save", Run: async () => await SaveAsync(), Shortcut: ShortcutOf(CommonCommandIds.Save)),
+            new BackstageItem(SaveAsPageId, T("Speichern unter", "Save as"), "save-as", () => new SaveAsPage(this), Shortcut: ShortcutOf(CommonCommandIds.SaveAs)),
             .. _app.CreateBackstageItems(this),
-            new BackstageItem(CloseItemId, "Schließen", "x", Run: CloseDocumentAsync, Shortcut: ShortcutOf(CommonCommandIds.Close)),
+            new BackstageItem(CloseItemId, T("Schließen", "Close"), "x", Run: CloseDocumentAsync, Shortcut: ShortcutOf(CommonCommandIds.Close)),
         ],
-        new BackstageItem(SettingsPageId, "Einstellungen", "settings", () => new SettingsPage(this)),
-        new BackstageItem(AboutPageId, "Info", "info", () => new AboutPage(this)),
+        new BackstageItem(SettingsPageId, T("Einstellungen", "Settings"), "settings", () => new SettingsPage(this)),
+        new BackstageItem(AboutPageId, T("Info", "About"), "info", () => new AboutPage(this)),
         AppInfo.Version,
         AppInfo.Channel);
 
@@ -802,7 +802,7 @@ public sealed class DocumentWindow : MatWindow
         document.Changed += OnDocumentChanged;
         if (document.IsRecovered)
         {
-            ShowMessage("Dieses Dokument wurde nach einem unerwarteten Ende wiederhergestellt. Speichern Sie es, um es zu behalten.", InfoSeverity.Warning);
+            ShowMessage(T("Dieses Dokument wurde nach einem unerwarteten Ende wiederhergestellt. Speichern Sie es, um es zu behalten.", "This document was recovered after an unexpected shutdown. Save it to keep it."), InfoSeverity.Warning);
         }
         else if (_editor.OpeningWarning is { } warning)
         {
@@ -810,7 +810,7 @@ public sealed class DocumentWindow : MatWindow
         }
         else if (document.DriveState == DriveSyncState.NotUploaded)
         {
-            ShowDriveMessage("Dieses Dokument hat Änderungen, die noch nicht in MatDrive sind. Sie werden hochgeladen, sobald die MatCloud erreichbar ist.", InfoSeverity.Warning);
+            ShowDriveMessage(T("Dieses Dokument hat Änderungen, die noch nicht in MatDrive sind. Sie werden hochgeladen, sobald die MatCloud erreichbar ist.", "This document has changes that aren’t in MatDrive yet. They’ll be uploaded as soon as MatCloud can be reached."), InfoSeverity.Warning);
             Dispatcher.UIThread.Post(() => _ = RetryUploadQuietlyAsync(), DispatcherPriority.Background);
         }
         else
@@ -987,14 +987,14 @@ public sealed class DocumentWindow : MatWindow
     {
         if (_upload is { IsCompleted: false } running)
         {
-            ShowMessage("Das Dokument wird noch in MatDrive hochgeladen – das Fenster schließt danach.", InfoSeverity.Info);
+            ShowMessage(T("Das Dokument wird noch in MatDrive hochgeladen – das Fenster schließt danach.", "The document is still being uploaded to MatDrive – the window closes afterwards."), InfoSeverity.Info);
             await running;
         }
 
         while (Document.DriveState is DriveSyncState.NotUploaded or DriveSyncState.Conflict)
         {
             var isConflict = Document.DriveState == DriveSyncState.Conflict;
-            var message = isConflict ? "Die Fassung in MatDrive wurde inzwischen geändert." : "";
+            var message = isConflict ? T("Die Fassung in MatDrive wurde inzwischen geändert.", "The version in MatDrive has changed in the meantime.") : "";
             switch (await DriveDialogs.AskPendingUploadAsync(this, Document.Drive!.Name, message))
             {
                 case PendingUploadChoice.Retry when isConflict:
@@ -1034,7 +1034,7 @@ public sealed class DocumentWindow : MatWindow
         }
         catch (BusinessException exception)
         {
-            await QuestionDialog.ShowMessageAsync(this, $"{action} nicht möglich", exception.Message);
+            await QuestionDialog.ShowMessageAsync(this, F("{0} nicht möglich", "{0} failed", action), exception.Message);
             return false;
         }
     }
