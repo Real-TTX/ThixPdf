@@ -27,6 +27,9 @@ public static class Snapshot
 {
     public const string Argument = "--snapshot";
 
+    /// <summary>"--language de|en": the language of the pictures (German without it).</summary>
+    public const string LanguageArgument = "--language";
+
     public const string Version = "0.1.0";
 
     public const string Channel = "release";
@@ -72,7 +75,7 @@ public static class Snapshot
         var index = Array.IndexOf(args, Argument);
         if (index + 1 >= args.Length || args[index + 1].StartsWith("--", StringComparison.Ordinal))
         {
-            Console.Error.WriteLine($"Usage: {AppInfo.ProductName} {Argument} <folder>");
+            Console.Error.WriteLine($"Usage: {AppInfo.ProductName} {Argument} <folder> [{LanguageArgument} de|en]");
             return 2;
         }
 
@@ -82,6 +85,8 @@ public static class Snapshot
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
             .SetupWithoutStarting();
         AvaloniaSynchronizationContext.InstallIfNeeded();
+        var language = Array.IndexOf(args, LanguageArgument) is var at and >= 0 && at + 1 < args.Length ? MatLanguage.Normalize(args[at + 1]) ?? MatLanguage.German : MatLanguage.German;
+        DocumentApplication.ApplyLanguage(language);
 
         int exitCode;
         try
@@ -425,6 +430,8 @@ public static class Snapshot
         var missing = Path.Combine(Documents, "Archiv", "Entwurf alt" + extension);
         FileSystemProbe.UseForSnapshots(path => path != missing, folder => folder.StartsWith(Documents, StringComparison.OrdinalIgnoreCase), Documents);
         UserIdentity.UseForSnapshots("Anna Berger");
+        // the setting Sprache is the one the pictures are drawn in (the row shows it chosen, without "Jetzt neu starten")
+        SettingsService.Update(settings => settings with { Language = MatLanguage.Setting });
         var now = DateTimeOffset.Now;
         RecentDocuments.Add(missing, now.AddDays(-40));
         RecentDocuments.Add(Path.Combine(Documents, "Rechnungen", "Mahnung Kunde 0815" + extension), now.AddDays(-9));

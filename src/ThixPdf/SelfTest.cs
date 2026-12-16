@@ -24,6 +24,8 @@ public static class SelfTest
 
     public static async Task<int> RunAsync(DocumentApplication app, string reportPath)
     {
+        // the checks look for German texts, whatever the system speaks
+        DocumentApplication.ApplyLanguage(MatDesktop.MatLanguage.German);
         app.KeepsRunningWithoutWindows = true;
         var definition = app.Definition;
         var report = new StringBuilder($"{definition.Name} {AppInfo.Version} self test, data folder {AppPaths.DataDirectory}{Environment.NewLine}");

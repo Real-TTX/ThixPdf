@@ -98,4 +98,8 @@
     <EmbeddedResource Include="installer.json" LogicalName="installer.json" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Include="MatDesktop.MatLanguage" Static="true" />
+  </ItemGroup>
+
 </Project>

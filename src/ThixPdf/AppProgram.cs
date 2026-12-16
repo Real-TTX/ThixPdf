@@ -22,6 +22,8 @@ public static class AppProgram
     public static int Run<TApp>(string[] args, AppDefinition definition)
         where TApp : DocumentApplication, new()
     {
+        // "Jetzt neu starten" of the setting Sprache: the new process waits here until the old one has ended (then it is the first instance)
+        args = MatRestart.WaitForPrevious(args);
         AppInfo.Initialize(definition, typeof(TApp).Assembly);
         var isSnapshot = args.Contains(Snapshot.Argument);
         var isSelfTest = args.Contains(SelfTest.Argument);

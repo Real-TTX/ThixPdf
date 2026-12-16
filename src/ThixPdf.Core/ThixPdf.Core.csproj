@@ -29,4 +29,8 @@
     <ProjectReference Include="..\ThixPdf.Pdf\ThixPdf.Pdf.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Include="ThixPdf.Core.Infrastructure.CoreLanguage" Static="true" />
+  </ItemGroup>
+
 </Project>

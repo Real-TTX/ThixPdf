@@ -31,4 +31,8 @@
     <InternalsVisibleTo Include="ThixPdf.Pdf.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Include="ThixPdf.Pdf.PdfLanguage" Static="true" />
+  </ItemGroup>
+
 </Project>
