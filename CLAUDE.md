@@ -150,6 +150,6 @@ tests/                   ThixPdf.Pdf.Tests, ThixPdf.Tests, ThixPdf.UiTests
   branch names), no "generated with" lines.**
 - `.github/workflows/desktop.yml` (every branch; publishing only main/dev): Windows (test with blame-hang, publish win-x64 single file, self test,
   `ThixPdfSetup.exe`), macOS (test, publish osx-arm64/osx-x64, `scripts/package-macos.sh`), publish (manifest `thixpdf-update.json` with the
-  packages that were built and `installer` from `src/ThixPdf/installer.json`; rolling releases `release-channel` / `nightly-channel`; main also
-  `v<version>`). `publish` needs only a green Windows job.
+  packages of both systems and `installer` from `src/ThixPdf/installer.json`; rolling releases `release-channel` / `nightly-channel`; main also
+  `v<version>`). `publish` needs a green Windows and a green macOS job (no release without the macOS packages).
 - MatCloud knows the app id `pdf` since contract 1.9.0 (CloudApps.Pdf, a guest of the Drive).
