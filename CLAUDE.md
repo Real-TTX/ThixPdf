@@ -14,6 +14,7 @@ the status bar – the shell comes from **ThixOffice** (the reference document p
 repository `../MatCloud`, app id `pdf`, contract 1.9.0): PDFs open and save in **MatDrive** (a guest of the Drive like ThixWrite), signatures and
 stamps travel in the **general sync** (collections `signatures`, `stamps`). UI in **German and English** (MatDesign docs/LANGUAGES.md; the German texts say **"Sie"**): the system decides, the setting
 Sprache/Language (Einstellungen › Allgemein) overrides it at the next start; code, comments and identifiers English.
+The sign-in at MatCloud starts with `https://matcloud.info` (`CloudService.DefaultServerUrl`) while no cloud was used yet; the address used before stays, also after signing out.
 
 Tray-Standard (entschieden 13.12.2026): "Anwendung ins Tray minimieren" off, autostart off – a document program (a settings.json without
 the value reads it as off, an autostart already set up stays).
