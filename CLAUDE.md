@@ -18,7 +18,7 @@ Sprache/Language (Einstellungen › Allgemein) overrides it at the next start; c
 Tray-Standard (entschieden 13.12.2026): "Anwendung ins Tray minimieren" off, autostart off – a document program (a settings.json without
 the value reads it as off, an autostart already set up stays).
 
-Stack: **.NET 10** (`global.json` 10.0.100, latestMinor), C#, **Avalonia 11.3.22** with **MatDesktop 0.6.1** (a COPY in `src/ThixPdf/MatDesktop/`),
+Stack: **.NET 10** (`global.json` 10.0.100, latestMinor), C#, **Avalonia 11.3.22** with **MatDesktop 0.6.2** (a COPY in `src/ThixPdf/MatDesktop/`),
 **PDFium** (bblanchon.PDFium.* 160.0.8179, own `LibraryImport` bindings), **PDFsharp 6.2.4 – pinned: 6.5.0 and later are AGPL-3.0, never update**,
 SkiaSharp 2.88.9 (the one Avalonia uses), xunit + Avalonia.Headless.
 
@@ -44,7 +44,7 @@ SkiaSharp 2.88.9 (the one Avalonia uses), xunit + Avalonia.Headless.
 - `ThixPdf.exe --self-test <report>` checks the published (trimmed) program: the shell's checks plus `PdfSelfTest` (PDFium draws, text, annotations
   and forms across a save, PDFsharp fields, AES-256, a digital signature with a certificate made for the test). CI runs it after every Windows publish.
 - **The MatCloud contract** (`src/ThixPdf.Core/MatCloud/`) is a COPY: change it in MatCloud, copy with `node ../MatCloud/tools/contract-copy.js src/ThixPdf.Core`.
-- **MatDesktop** (`src/ThixPdf/MatDesktop/`) is a COPY from MatDesign (branch `dev`, 0.6.1): `node ../MatDesign/tools/matdesktop-copy.js src/ThixPdf`.
+- **MatDesktop** (`src/ThixPdf/MatDesktop/`) is a COPY from MatDesign (branch `dev`, 0.6.2): `node ../MatDesign/tools/matdesktop-copy.js src/ThixPdf`.
   The menu of the program on macOS (`DisableDefaultApplicationMenuItems` in `AppProgram.BuildAvaloniaApp`'s own `MacOSPlatformOptions` – not `UseMatAppMenu`, the Dock option lives there too –, `MatAppMenu.Install` in `DocumentApplication.Initialize`):
   "Über ThixPdf" opens Info and "Einstellungen …" (⌘,) Einstellungen › Allgemein in the backstage of the window in front (`ShowInWindow`: a new one when none is open);
   "ThixPdf beenden" (⌘Q) stays MatAppMenu's own (the windows are asked to close, each about its changes; `ExitApplication` would not ask).
