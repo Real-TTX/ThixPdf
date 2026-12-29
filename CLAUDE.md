@@ -5,7 +5,7 @@ The plan and the gaps are in `docs/PLAN.md` (German).
 
 ## What ThixPdf is
 
-The **PDF program** of the Thix apps for **Windows and macOS** (like PDF X, Acrobat Reader, PDF-XChange): view, search, comment (highlight,
+The **PDF program** of the Thix apps for **Windows, macOS and Linux** (like PDF X, Acrobat Reader, PDF-XChange): view, search, comment (highlight,
 underline, strike-through, notes, text boxes, freehand, shapes, stamps), **fill forms**, **sign** (drawn, typed or a picture; digitally with a
 certificate), **create forms** (text, check box, radio, list, signature fields), **edit** (text, images, redaction, watermark, page numbers),
 **page tools** (rotate, delete, move, insert, merge, extract, split, crop), **create PDFs** (blank, from pictures, merged), protect with a password
@@ -53,6 +53,11 @@ SkiaSharp 2.88.9 (the one Avalonia uses), xunit + Avalonia.Headless.
 - Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` into `branding/png` and `src/ThixPdf/Assets` (`--preview <png>`).
 - `THIXPDF_DATA_DIR=<folder>` runs an own instance with its own data.
 - `scripts/package-macos.sh` builds `ThixPdf.app` (PDF as a document type, rank Alternate), the update zip and the dmg.
+- **Linux** (x86-64): `scripts/package-linux.sh` builds `ThixPdf-linux-x64.tar.gz` with its `install.sh` (no root,
+  `~/.local/opt/ThixPdf`; the app's own values in `scripts/linux-app.conf`), `scripts/smoke-linux.sh` installs and starts it on an
+  empty desktop in the CI job `linux`. It prints with CUPS. The three scripts and `LinuxApp.cs` are COPIES from MatLauncher
+  (`tools/linux`; package, places and limits: its docs/LINUX.md): never edit them here, change them there and run `node
+  tools/linux/copy.mjs ../ThixPdf`.
 
 ## Map
 
@@ -150,7 +155,7 @@ tests/                   ThixPdf.Pdf.Tests, ThixPdf.Tests, ThixPdf.UiTests
 - Branches: `main` = release, `dev` = nightly. **Commits are authored by Matthias Schmoldt only – no co-author trailers, no other names (also not in
   branch names), no "generated with" lines.**
 - `.github/workflows/desktop.yml` (every branch; publishing only main/dev): Windows (test with blame-hang, publish win-x64 single file, self test,
-  `ThixPdfSetup.exe`), macOS (test, publish osx-arm64/osx-x64, `scripts/package-macos.sh`), publish (manifest `thixpdf-update.json` with the
+  `ThixPdfSetup.exe`), macOS (test, publish osx-arm64/osx-x64, `scripts/package-macos.sh`), Linux (test, publish linux-x64, `package-linux.sh` → tar.gz, `smoke-linux.sh`), publish (manifest `thixpdf-update.json` with the
   packages of both systems and `installer` from `src/ThixPdf/installer.json`; rolling releases `release-channel` / `nightly-channel`; main also
-  `v<version>`). `publish` needs a green Windows and a green macOS job (no release without the macOS packages).
+  `v<version>`). `publish` needs a green Windows, macOS and Linux job (no release without the packages of every system).
 - MatCloud knows the app id `pdf` since contract 1.9.0 (CloudApps.Pdf, a guest of the Drive).
