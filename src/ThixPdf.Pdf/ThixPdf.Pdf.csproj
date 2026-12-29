@@ -22,6 +22,7 @@
 
     <!-- SkiaSharp 2.88.9 is the exact version Avalonia 11.3.22 uses - keep them in sync. -->
     <PackageReference Include="SkiaSharp" Version="2.88.9" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="2.88.9" />
 
     <!-- PDFsharp 6.2.4 depends on System.Security.Cryptography.Pkcs 8.0.1 (known vulnerabilities): lift it to a patched version. -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
