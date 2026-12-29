@@ -256,6 +256,11 @@ internal static class SystemFonts
                 "/usr/share/fonts/liberation-sans/LiberationSans-Regular.ttf",
                 "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
                 "/usr/share/fonts/noto/NotoSans-Regular.ttf",
+                "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf",
+                "/usr/share/fonts/liberation-sans-fonts/LiberationSans-Regular.ttf",
+                "/usr/share/fonts/liberation/LiberationSans-Regular.ttf",
+                "/usr/share/fonts/truetype/DejaVuSans.ttf",
+                "/usr/share/fonts/truetype/LiberationSans-Regular.ttf",
             ]);
         }
 

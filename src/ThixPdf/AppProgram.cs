@@ -50,6 +50,7 @@ public static class AppProgram
         where TApp : Application, new() =>
         AppBuilder.Configure<TApp>()
             .UsePlatformDetect()
+            .UseMatFonts()
             // "Anwendung ins Tray minimieren" on: it starts in the menu bar only, the Dock shows it while a window is open (TrayBehavior); off: an
             // ordinary app in the Dock. The XAML previewer has no app named yet: in the Dock. The menu of the program with its own items
             // (MatAppMenu reads DisableDefaultApplicationMenuItems; not UseMatAppMenu: Avalonia keeps only the last MacOSPlatformOptions).

@@ -59,7 +59,7 @@ internal static class SignatureAppearanceRenderer
     private static void DrawText(SKCanvas canvas, string text, SKRect area)
     {
         var lines = text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
-        using var typeface = SKTypeface.FromFamilyName("Arial") ?? SKTypeface.Default;
+        using var typeface = TextTypeface();
         using var paint = new SKPaint { Typeface = typeface, TextSize = 100, Color = new SKColor(0x10, 0x10, 0x10), IsAntialias = true };
         var widest = lines.Max(line => paint.MeasureText(line));
         var sizeByHeight = area.Height / (lines.Length * 1.25f);
@@ -71,6 +71,15 @@ internal static class SignatureAppearanceRenderer
         {
             canvas.DrawText(lines[i], area.Left, top + i * lineHeight + paint.TextSize, paint);
         }
+    }
+
+    /// <summary>Arial, on Linux its twin or the font that can draw a letter (SkiaSharp's default font may have none there).</summary>
+    private static SKTypeface TextTypeface()
+    {
+        var fonts = SKFontManager.Default;
+        return Usable(fonts.MatchFamily("Arial")) ?? Usable(fonts.MatchFamily("Liberation Sans")) ?? fonts.MatchCharacter('a') ?? SKTypeface.Default;
+
+        static SKTypeface? Usable(SKTypeface? typeface) => typeface is { GlyphCount: > 0 } ? typeface : null;
     }
 
     private static SKImage Rotate(SKImage source, int quarterTurns)
