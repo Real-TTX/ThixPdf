@@ -2,7 +2,7 @@
 
 # ThixPdf
 
-**PDFs ansehen, kommentieren, ausfüllen, unterschreiben, bearbeiten und erstellen – für Windows und macOS.** Ein Dokumentprogramm der
+**PDFs ansehen, kommentieren, ausfüllen, unterschreiben, bearbeiten und erstellen – für Windows, macOS und Linux.** Ein Dokumentprogramm der
 Thix-Familie: ein Fenster je PDF, Menüband, Backstage („Datei“) und Statusleiste wie in ThixWrite, ThixCalc und ThixShow. Ihre PDFs liegen auf
 Wunsch in **MatDrive**, Ihre Signaturen und Stempel sind über die **MatCloud** auf allen Geräten gleich.
 
@@ -36,6 +36,7 @@ Wunsch in **MatDrive**, Ihre Signaturen und Stempel sind über die **MatCloud** 
 
 - **Windows:** `ThixPdfSetup.exe` aus den [Releases](https://github.com/Real-TTX/ThixPdf/releases) – installiert für Ihr Konto, ohne Administratorrechte.
 - **macOS:** `ThixPdf-macOS-arm64.dmg` (Apple Silicon) bzw. `-x64.dmg` (Intel) öffnen und ThixPdf in „Programme“ ziehen.
+- **Linux** (x64): `ThixPdf-linux-x64.tar.gz` entpacken und `./install.sh` starten – ohne Root-Rechte; `./install.sh --remove` entfernt es wieder.
 
 Kanäle: `main` → Release (`0.1.<build>-<datum>`), `dev` → Nightly (`nightly-<build>-<datum>`); installierte Versionen aktualisieren sich selbst.
 
