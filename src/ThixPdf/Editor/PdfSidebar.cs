@@ -77,6 +77,7 @@ public sealed class PdfSidebar : Border
         _tabs.Items.Add(new TabItem { Header = T("Kommentare", "Comments"), Content = new Panel { Children = { _comments, _noComments } } });
         _tabs.SelectionChanged += (_, _) => RefreshVisibleTab();
         _tabs.Padding = new Thickness(6, 4, 6, 0);
+        _tabs.Loaded += (_, _) => Width = Math.Max(DefaultWidth, Math.Ceiling(_tabs.GetRealizedContainers().Sum(tab => tab.DesiredSize.Width)) + 1); // in one row, in the wide font of Ubuntu, too
         Child = _tabs;
         editor.Renderer.PictureReady += (_, _) =>
         {
