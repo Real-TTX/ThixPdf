@@ -88,7 +88,7 @@ public static class LibrarySyncService
     /// <summary>One round without the long poll (tests, "Jetzt abgleichen").</summary>
     public static async Task SyncOnceAsync(CancellationToken cancellationToken = default)
     {
-        using var client = CloudService.CreateClient();
+        using var client = await CloudService.CreateClientAsync(cancellationToken);
         await RoundAsync(client, cancellationToken);
         LastSync = AppClock.Now;
     }
@@ -124,7 +124,7 @@ public static class LibrarySyncService
                     continue;
                 }
 
-                using var client = CloudService.CreateClient();
+                using var client = await CloudService.CreateClientAsync(stop);
                 await RoundAsync(client, stop);
                 LastSync = AppClock.Now;
                 delay = TimeSpan.Zero;
